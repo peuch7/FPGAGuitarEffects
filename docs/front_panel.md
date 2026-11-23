@@ -201,7 +201,7 @@ Every preset, with `*` on the one the chain matches; `EMPTY CHAIN` (the dry sign
 | `TFT_MADCTL` | `0xA0` | the screen is upside down: `0x60` |
 | `TFT_PIN_RST` | `9` | RST isn't wired: `-1` |
 | `PANEL_ENC_MAIN`, `PANEL_ENC_KNOB0` | `4`, `0` | the encoders are wired in another order |
-| `PANEL_ENC_REVERSE` | `0x00` | an encoder counts the wrong way: set bit k for encoder k |
+| `PANEL_ENC_REVERSE` | `0x1F` | an encoder counts the wrong way: toggle bit k for encoder k |
 | `PANEL_STEPS_PER_DETENT` | `4` | it takes two clicks to move by one: `2` |
 | `PANEL_POLL_HZ` | `2000` | rarely; 1000–4000 all work |
 
