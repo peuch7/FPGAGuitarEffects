@@ -8,9 +8,8 @@
 // names overdrive.sv uses. Slot numbers match effects/overdrive/effect.json.
 //
 //   slot 0  drive      Gain into the tanh curve.
-//   slot 1  tone       Same one-pole tilt as distortion.
-//   slot 2  level      Output attenuation.
-//   slot 3  asymmetry  0 = symmetric; higher adds even harmonics.
+//   slot 1  level      Output attenuation.
+//   slot 2  asymmetry  0 = symmetric; higher adds even harmonics.
 
 module overdrive_top (
     input  logic                            clk,
@@ -29,9 +28,8 @@ module overdrive_top (
         .sample_in        (sample_in),
         .sample_in_valid  (sample_in_valid),
         .drive            (`PARAM(0)),
-        .tone             (`PARAM(1)),
-        .level            (`PARAM(2)),
-        .asymmetry        (`PARAM(3)),
+        .level            (`PARAM(1)),
+        .asymmetry        (`PARAM(2)),
 
         .sample_out       (sample_out),
         .sample_out_valid (sample_out_valid)

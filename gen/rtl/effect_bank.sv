@@ -169,6 +169,52 @@ module effect_bank (
         .sample_out_valid (reverb_out_valid)
     );
 
+    // ---- lowpass (id 7) ----------------------------------------------
+    logic [`PARAM_BUS_WIDTH-1:0]     lowpass_knobs;
+    logic signed [`SAMPLE_WIDTH-1:0] lowpass_out;
+    logic                            lowpass_out_valid;
+    wire                             lowpass_selected = (fx_sel == `FX_LOWPASS);
+
+    always_ff @(posedge clk) begin
+        if (!rst_n)
+            lowpass_knobs <= '0;
+        else if (fx_params_load && lowpass_selected)
+            lowpass_knobs <= fx_params;
+    end
+
+    lowpass_top u_lowpass (
+        .clk              (clk),
+        .rst_n            (rst_n),
+        .sample_in        (fx_sample),
+        .sample_in_valid  (fx_valid && lowpass_selected),
+        .params           (lowpass_knobs),
+        .sample_out       (lowpass_out),
+        .sample_out_valid (lowpass_out_valid)
+    );
+
+    // ---- highpass (id 8) ----------------------------------------------
+    logic [`PARAM_BUS_WIDTH-1:0]     highpass_knobs;
+    logic signed [`SAMPLE_WIDTH-1:0] highpass_out;
+    logic                            highpass_out_valid;
+    wire                             highpass_selected = (fx_sel == `FX_HIGHPASS);
+
+    always_ff @(posedge clk) begin
+        if (!rst_n)
+            highpass_knobs <= '0;
+        else if (fx_params_load && highpass_selected)
+            highpass_knobs <= fx_params;
+    end
+
+    highpass_top u_highpass (
+        .clk              (clk),
+        .rst_n            (rst_n),
+        .sample_in        (fx_sample),
+        .sample_in_valid  (fx_valid && highpass_selected),
+        .params           (highpass_knobs),
+        .sample_out       (highpass_out),
+        .sample_out_valid (highpass_out_valid)
+    );
+
     always_comb begin
         case (fx_sel)
             `FX_OVERDRIVE:   begin fx_result = overdrive_out; fx_result_valid = overdrive_out_valid; end
@@ -177,6 +223,8 @@ module effect_bank (
             `FX_ECHO:        begin fx_result = echo_out; fx_result_valid = echo_out_valid; end
             `FX_CHORUS:      begin fx_result = chorus_out; fx_result_valid = chorus_out_valid; end
             `FX_REVERB:      begin fx_result = reverb_out; fx_result_valid = reverb_out_valid; end
+            `FX_LOWPASS:     begin fx_result = lowpass_out; fx_result_valid = lowpass_out_valid; end
+            `FX_HIGHPASS:    begin fx_result = highpass_out; fx_result_valid = highpass_out_valid; end
             default:         begin fx_result = fx_sample; fx_result_valid = fx_valid; end
         endcase
     end

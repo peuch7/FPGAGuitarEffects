@@ -22,7 +22,8 @@
       "index": 1,
       "default": 0.4,
       "scale": "q16",
-      "doc": "How much of the delayed signal is written back into the line. 0 = one repeat."
+      "max": 32768,
+      "doc": "How much of the delayed signal is written back into the line. Maximum 50%; 0 = one repeat."
     },
     {
       "name": "mix",

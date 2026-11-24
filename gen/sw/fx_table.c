@@ -4,9 +4,8 @@
 
 static const fx_knob_t knobs_overdrive[] = {
     { "drive", 0, FX_SCALE_RAW, 1, 65535, 1024, 0.00390625, 0.0, "x", "Gain into the tanh curve. Q8.8: 1.0 (raw 256) = unity, 8.0 (raw 2048) = 8x." },
-    { "tone", 1, FX_SCALE_Q16, 0, 65535, 32768, 1.0, 0.0, "", "Same one-pole tilt as distortion. (Not implemented in the RTL yet.)" },
-    { "level", 2, FX_SCALE_Q16, 0, 65535, 32768, 1.0, 0.0, "", "Output attenuation." },
-    { "asymmetry", 3, FX_SCALE_Q16, 0, 65535, 0, 1.0, 0.0, "", "0 = symmetric; higher adds even harmonics. (Not implemented in the RTL yet.)" },
+    { "level", 1, FX_SCALE_Q16, 0, 65535, 32768, 1.0, 0.0, "", "Output attenuation." },
+    { "asymmetry", 2, FX_SCALE_Q16, 0, 65535, 0, 1.0, 0.0, "", "0 = symmetric; higher adds even harmonics." },
 };
 
 static const fx_knob_t knobs_distortion[] = {
@@ -17,7 +16,7 @@ static const fx_knob_t knobs_distortion[] = {
 
 static const fx_knob_t knobs_delay[] = {
     { "delay_samples", 0, FX_SCALE_RAW, 0, 48000, 12000, 1.0, 0.0, "samples", "Delay length. 48000 samples = 1.0 s at 48 kHz." },
-    { "feedback", 1, FX_SCALE_Q16, 0, 65535, 26214, 1.0, 0.0, "", "How much of the delayed signal is written back into the line. 0 = one repeat." },
+    { "feedback", 1, FX_SCALE_Q16, 0, 32768, 26214, 1.0, 0.0, "", "How much of the delayed signal is written back into the line. Maximum 50%; 0 = one repeat." },
     { "mix", 2, FX_SCALE_Q16, 0, 65535, 32768, 1.0, 0.0, "", "Dry/wet balance. 0 = dry only, 1.0 = delayed only." },
 };
 
@@ -41,20 +40,30 @@ static const fx_knob_t knobs_reverb[] = {
     { "mix", 2, FX_SCALE_Q16, 0, 65535, 19660, 1.0, 0.0, "", "Dry/wet balance." },
 };
 
+static const fx_knob_t knobs_lowpass[] = {
+    { "cutoff_hz", 0, FX_SCALE_RAW, 100, 10000, 1000, 1.0, 0.0, "Hz", "Cutoff frequency from 100 to 10000 Hz." },
+};
+
+static const fx_knob_t knobs_highpass[] = {
+    { "cutoff_hz", 0, FX_SCALE_RAW, 100, 10000, 1000, 1.0, 0.0, "Hz", "Cutoff frequency from 100 to 10000 Hz." },
+};
+
 const fx_effect_t fx_effects[] = {
-    { "overdrive", 1, 4, knobs_overdrive, "soft-clipping (tanh) overdrive" },
+    { "overdrive", 1, 3, knobs_overdrive, "soft-clipping (tanh) overdrive" },
     { "distortion", 2, 3, knobs_distortion, "hard-clipping distortion with a tone control" },
     { "delay", 3, 3, knobs_delay, "Fixed delay line with feedback and a dry/wet mix." },
     { "echo", 4, 4, knobs_echo, "a fixed number of discrete decaying repeats (feed-forward taps)" },
     { "chorus", 5, 4, knobs_chorus, "LFO-modulated short delay mixed with the dry signal" },
     { "reverb", 6, 3, knobs_reverb, "Schroeder reverb: four parallel combs into two allpass stages" },
+    { "lowpass", 7, 1, knobs_lowpass, "Adjustable first-order low-pass filter." },
+    { "highpass", 8, 1, knobs_highpass, "Adjustable first-order high-pass filter." },
 };
-const unsigned fx_n_effects = 6;
+const unsigned fx_n_effects = 8;
 
 const fx_preset_t fx_presets[] = {
     { "ambient", "Chorus into a long, soft delay into a big reverb.", 3, { { 5, { 80, 250, 26214, 80, 0, 0, 0, 0 } }, { 3, { 21600, 29491, 22937, 0, 0, 0, 0, 0 } }, { 6, { 55705, 19660, 26214, 0, 0, 0, 0, 0 } } } },
     { "clean", "No effects: the dry signal, straight through.", 0, { { 0 } } },
-    { "pedalboard", "Overdrive (8x) into delay into reverb.", 3, { { 1, { 2048, 36044, 45874, 0, 0, 0, 0, 0 } }, { 3, { 14400, 22937, 19660, 0, 0, 0, 0, 0 } }, { 6, { 49151, 26214, 16384, 0, 0, 0, 0, 0 } } } },
+    { "pedalboard", "Overdrive (8x) into delay into reverb.", 3, { { 1, { 2048, 45874, 0, 0, 0, 0, 0, 0 } }, { 3, { 14400, 22937, 19660, 0, 0, 0, 0, 0 } }, { 6, { 49151, 26214, 16384, 0, 0, 0, 0, 0 } } } },
 };
 const unsigned fx_n_presets = 3;
 

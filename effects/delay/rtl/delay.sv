@@ -57,7 +57,7 @@ module delay (
     
     //we know this will fit in 40 bits (24 + 16), not 41
     //endpoint attenuation negligible (1/2^16)
-    assign sample_out_unscaled = cur_sample * $signed({1'b0, (16'hFFFF - mix)}) +
+    assign sample_out_unscaled = cur_sample * $signed({1'b0, (16'hFFFF)}) +
                                  old_sample * $signed({1'b0, mix});
                                  
     assign to_be_stored_unscaled = sample_in  * $signed({1'b0, (16'hFFFF - feedback)}) + 

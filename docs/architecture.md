@@ -66,7 +66,7 @@ the audio side has no derived clocks to time.
 **Why the router runs on MCLK rather than a faster clock:**
 - The I2S modules already produce and consume samples in that domain, so audio
   never needs a clock-domain crossing.
-- 256 clocks per sample is plenty: the full six-effect chain takes 84.
+- 256 clocks per sample is plenty: the measured worst seven-stage chain takes 96.
 - Timing closure at 12.288 MHz is trivial.
 
 ## Resets
@@ -123,7 +123,7 @@ many effects there are.
 **Time: 256 MCLK clocks per sample.**
 - The router spends 6 clocks per sample, plus about 9 clocks per effect in the chain,
   plus each effect's own latency.
-- The six current effects, all in one chain, take 84 clocks.
+- The measured worst seven-stage chain takes 96 clocks.
 - A chain holds at most 7 effects.
 - `fx.py check` measures every effect and checks the worst possible chain.
 

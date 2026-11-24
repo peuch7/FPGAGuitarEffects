@@ -17,6 +17,10 @@ effects/chorus/rtl/chorus.sv
 effects/chorus/rtl/chorus_top.sv
 effects/reverb/rtl/reverb.sv
 effects/reverb/rtl/reverb_top.sv
+effects/lowpass/rtl/lowpass.sv
+effects/lowpass/rtl/lowpass_top.sv
+effects/highpass/rtl/highpass.sv
+effects/highpass/rtl/highpass_top.sv
 gen/rtl/effect_bank.sv
 rtl/bclk_div.sv
 rtl/i2s_rx.sv

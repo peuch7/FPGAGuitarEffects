@@ -144,7 +144,7 @@ The result must lie in the knob's raw `min`..`max`.
   "name": "pedalboard",
   "description": "Overdrive (8x) into delay into reverb.",
   "stages": [
-    {"effect": "overdrive", "params": {"drive": 2048, "tone": 0.55, "level": 0.7}},
+    {"effect": "overdrive", "params": {"drive": 2048, "level": 0.7}},
     {"effect": "delay", "params": {"delay_samples": 14400, "feedback": 0.35, "mix": 0.3}}
   ]
 }

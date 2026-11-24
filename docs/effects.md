@@ -20,16 +20,22 @@ about 9 clocks of router overhead plus the effect's own latency, as measured by
   `%` is in natural units; a plain integer is the raw field
   ([fx_tool.md](fx_tool.md#knob-values)).
 
+The `lowpass` and `highpass` effects each have one raw `cutoff_hz` knob in the
+100..10000 Hz range, defaulting to 1000 Hz. Their RTL comes from
+`Effects_to_implement/` and uses a first-order IIR filter at 48 kHz.
+
 ## Summary
 
 | id | effect | what it does | clocks per stage | block RAM (est.) | status |
 |---:|---|---|---:|---:|---|
-| 1 | overdrive | soft clipping through a tanh curve | 11 | 0 (LUT ROM) | `tone`, `asymmetry` not implemented |
+| 1 | overdrive | soft clipping through a tanh curve | 13 | 0 (LUT ROM) | complete |
 | 2 | distortion | hard clipping, one-pole tone filter | 10 | 0 | complete |
 | 3 | delay | 1 s delay line with feedback | 11 | ~36 RAMB36 | complete; see the feedback note |
 | 4 | echo | (planned) discrete decaying repeats | 10 | 0 | **stub: passes audio through** |
 | 5 | chorus | LFO-modulated short delay | 22 | ~2.5 RAMB36 | complete |
 | 6 | reverb | Schroeder reverb, 4 combs + 2 all-passes | 14 | ~10 RAMB36 | complete |
+| 7 | lowpass | adjustable first-order low-pass | 10 | 0 | complete |
+| 8 | highpass | adjustable first-order high-pass | 10 | 0 | complete |
 
 ---
 
@@ -42,28 +48,25 @@ y = tanh(drive · x) · level
 ```
 
 **Pipeline:**
-1. **Clock 1** registers `x · drive`. `drive` is Q8.8, so the product's binary point
-   puts 1.0 at 2³¹.
-2. **Clock 2** looks the product up in a 256-entry tanh table covering −4..+4, with
-   8-bit linear interpolation between entries. Beyond ±4 the output is the table's
-   end value (tanh(±4) ≈ ±0.9993). The result is scaled by `level` and registered.
+1. **Clock 1** captures the sample, drive, asymmetry gain, and normalization gain.
+2. **Clock 2** multiplies the input by its asymmetric drive coefficient.
+3. **Clock 3** looks the result up in the 256-entry tanh table and applies
+   drive-dependent output normalization.
+4. **Clock 4** applies `level` and registers the output.
 
 | slot | knob | scale | range | default | meaning |
 |---|---|---|---|---|---|
 | 0 | `drive` | raw, factor 1/256 | 0.0039..256 x (raw 1..65535) | 4.0 x (raw 1024) | gain into the curve; 1.0 = unity |
-| 1 | `tone` | q16 | 0..1 | 0.5 | **ignored by the RTL** |
-| 2 | `level` | q16 | 0..1 | 0.5 | output level |
-| 3 | `asymmetry` | q16 | 0..1 | 0 | **ignored by the RTL** |
+| 1 | `level` | q16 | 0..1 | 0.5 | output level |
+| 2 | `asymmetry` | q16 | 0..1 | 0 | positive/negative drive balance |
 
-**Latency:** 2 clocks. **Memory:** the 256 × 24-bit table is read at two addresses
+**Latency:** 4 clocks. **Memory:** the 256 × 24-bit table is read at two addresses
 combinationally, so Vivado builds it from LUTs.
 
 **Notes:**
 - `drive` is a gain in natural units: `drive=8.0` is 8x. A plain integer is the raw
   Q8.8 field, so `drive=8` is 1/32x and makes the output about 30 dB quieter.
-- `tone` and `asymmetry` exist in the spec so presets and the CLI keep their slots.
-  Implementing them means adding the distortion-style tone filter and an input
-  offset before the table.
+- `asymmetry` changes positive and negative drive before the table.
 
 ## distortion (id 2)
 
@@ -102,7 +105,7 @@ buf[n] ← x · (1 − feedback) + d' · feedback
 | slot | knob | scale | range | default | meaning |
 |---|---|---|---|---|---|
 | 0 | `delay_samples` | raw | 0..48000 | 12000 (250 ms) | delay length; 48000 = 1 s |
-| 1 | `feedback` | q16 | 0..1 | 0.4 | share of the delayed signal written back; 0 = a single repeat |
+| 1 | `feedback` | q16 | 0..0.5 | 0.4 | share of the delayed signal written back; 0 = a single repeat |
 | 2 | `mix` | q16 | 0..1 | 0.5 | 0 = dry only, 1 = delayed only |
 
 **Latency:** 2 clocks. **Memory:** 48000 × 24 bits, about 36 RAMB36, the largest

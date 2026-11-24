@@ -183,7 +183,7 @@ must stay off throughout.
   - [ ] `set delay delay_samples=6000` **while repeats are still sounding**. It
         switches to short repeats cleanly, with no half-second of garbage. This is
         the delay-shortening bug that was fixed.
-  - [ ] `set delay feedback=0.9` gives long trails; `set delay feedback=0` gives
+  - [ ] `set delay feedback=0.5` gives the longest allowed trails; `set delay feedback=0` gives
         one repeat.
 - [ ] **reverb:** `add reverb decay=0.85 mix=0.4` gives a room or hall tail.
       `set reverb damping=0.8` makes it darker.
@@ -193,6 +193,8 @@ must stay off throughout.
       level=0.3` gives hard clipping. `set distortion tone=0.1` makes it darker.
 - [ ] **overdrive:** `add overdrive drive=8.0 level=0.5` gives softer saturation than
       distortion. `drive=1.0` should be nearly clean.
+- [ ] **lowpass/highpass:** `add lowpass cutoff_hz=1000` rolls off highs;
+      `add highpass cutoff_hz=1000` rolls off lows.
 - [ ] **echo:** `add echo` sounds **identical to dry**. It's still a stub; this
       confirms it routes cleanly.
 
@@ -208,8 +210,9 @@ must stay off throughout.
 - [ ] If the panel is wired: the same from the stage menu (BYPASS / TURN ON), and MOVE,
       REMOVE and + ADD EFFECT each do what the matching command does. The terminal
       echoes each one as a `[panel]` command.
-- [ ] **Worst case:** `clear`, then add all six effects (`add overdrive`,
-      `add distortion`, `add delay`, `add echo`, `add chorus`, `add reverb`).
+- [ ] **Worst case:** `clear`, then add seven stages (`add overdrive`,
+      `add distortion`, `add delay`, `add echo`, `add chorus`, `add reverb`,
+      `add lowpass`).
       `status` shows **no OVERRUN**, LD0 stays off, and LD2 is brighter.
 - [ ] Switch presets quickly while playing (`preset pedalboard`, `preset ambient`,
       `preset clean`, ...). No dropouts or stuck notes, and LD0 stays off. A small

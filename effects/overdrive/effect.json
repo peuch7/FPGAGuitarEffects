@@ -20,26 +20,19 @@
       "factor": 0.00390625
     },
     {
-      "name": "tone",
-      "index": 1,
-      "default": 0.5,
-      "scale": "q16",
-      "doc": "Same one-pole tilt as distortion. (Not implemented in the RTL yet.)"
-    },
-    {
       "name": "level",
-      "index": 2,
+      "index": 1,
       "default": 0.5,
       "scale": "q16",
       "doc": "Output attenuation."
     },
     {
       "name": "asymmetry",
-      "index": 3,
+      "index": 2,
       "default": 0.0,
       "scale": "q16",
-      "doc": "0 = symmetric; higher adds even harmonics. (Not implemented in the RTL yet.)"
+      "doc": "0 = symmetric; higher adds even harmonics."
     }
   ],
-  "status": "tone and asymmetry are not implemented in the RTL yet"
+  "status": ""
 }

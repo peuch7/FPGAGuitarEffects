@@ -7,7 +7,9 @@
     "delay": 3,
     "echo": 4,
     "chorus": 5,
-    "reverb": 6
+    "reverb": 6,
+    "lowpass": 7,
+    "highpass": 8
   },
   "retired": {}
 }

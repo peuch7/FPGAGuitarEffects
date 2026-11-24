@@ -1,0 +1,21 @@
+{
+  "name": "lowpass",
+  "description": "Adjustable first-order low-pass filter.",
+  "top": "lowpass_top",
+  "sources": [
+    "rtl/lowpass.sv",
+    "rtl/lowpass_top.sv"
+  ],
+  "params": [
+    {
+      "name": "cutoff_hz",
+      "index": 0,
+      "default": 1000,
+      "scale": "raw",
+      "min": 100,
+      "max": 10000,
+      "unit": "Hz",
+      "doc": "Cutoff frequency from 100 to 10000 Hz."
+    }
+  ]
+}
