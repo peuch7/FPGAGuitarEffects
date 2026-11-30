@@ -197,6 +197,7 @@ see:
 fx_cli: configuring the SSM2603 codec... ok
 
 Zybo guitar effects - 5 effects, 4 presets. Type 'help'.
+presets 1-3: on the SD card
 chain: empty (dry signal)
 fx>
 ```
@@ -215,7 +216,8 @@ fx> clear                      dry again
 
 The power-on chain is `clean`, a dry passthrough, and the bitstream has it built in.
 `python3 scripts/fx.py power-on pedalboard` changes that; rebuild the bitstream to
-apply it. Patches you build in the CLI are lost on power-off.
+apply it. Patches you build are lost on power-off unless you save them as preset 1, 2
+or 3 (`save 1`, or hold knob 2, 3 or 4), which go on the SD card.
 
 LEDs:
 - LD3 on: the audio clock is running and out of reset.

@@ -6,8 +6,9 @@
  * widget takes a few ms over SPI, so one per pass keeps every pass short.
  *
  *   y 0    status bar: hint or message, audio badge
- *   y 34   8 list rows: the chain, a menu, or a list to pick from
- *   y 212  4 boxes over the 4 knobs (or a description, when picking)
+ *   y 34   7 list rows: the chain, a menu, or a list to pick from
+ *   y 190  4 boxes over the 4 knobs (or a description, when picking)
+ *   y 300  what pressing each knob does: BYPASS, PRESET 1..3
  */
 
 #include "ui.h"
@@ -29,10 +30,12 @@
 #define BAR_H        32
 #define LIST_Y       34
 #define ROW_H        22
-#define N_ROWS       8
+#define N_ROWS       7
 #define BOX_Y        (LIST_Y + N_ROWS * ROW_H + 2)
 #define BOX_W        (LCD_W / 4)
-#define BOX_H        (LCD_H - BOX_Y)
+#define BOX_H        108
+#define KEY_Y        (BOX_Y + BOX_H + 2)
+#define KEY_H        (LCD_H - KEY_Y)
 #define COLS         (LCD_W / 12)          /* 40 characters across */
 #define HINT_COLS    30
 #define BADGE_COLS   9
@@ -43,6 +46,7 @@
 
 /* -- timing (ms) ------------------------------------------------------------------ */
 #define HOLD_MS      600     /* a press this long is a hold, not a click */
+#define SAVE_MS      1500    /* holding a preset knob this long saves the chain there */
 #define FAST_MS      40      /* detents closer together than this count FAST_MULT times */
 #define FAST_MULT    5
 #define ECHO_IDLE_MS 300     /* a knob's echo waits until it has stopped moving */
@@ -78,12 +82,21 @@ typedef struct {
 } box_t;
 
 typedef struct {
-    label_t  hint, badge;
-    row_t    row[N_ROWS];
-    uint8_t  desc_mode;               /* the bottom shows desc[] instead of the boxes */
-    box_t    box[4];
-    char     desc[DESC_LINES][COLS + 1];
+    char     text[BOX_COLS + 1];
+    uint16_t fg, bg;
+} softkey_t;
+
+typedef struct {
+    label_t   hint, badge;
+    row_t     row[N_ROWS];
+    uint8_t   desc_mode;              /* the bottom shows desc[] instead of the boxes */
+    box_t     box[4];
+    char      desc[DESC_LINES][COLS + 1];
+    softkey_t key[4];                 /* under the boxes, always shown */
 } screen_t;
+
+/* Pressing knob 1 is the bypass switch; knobs 2..4 are the stored presets. */
+_Static_assert(CHAIN_N_STORED == 3, "knobs 2..4 are the stored presets");
 
 static screen_t g_want, g_drawn;
 static row_t    g_list[MAX_LIST];     /* the whole list; N_ROWS of it are visible */
@@ -92,14 +105,15 @@ static int      g_nlist, g_list_sel, g_scroll;
 /* -- state ------------------------------------------------------------------------ */
 
 typedef enum { M_HOME, M_STAGE, M_MOVE, M_PICK, M_PLACE, M_PRESETS } ui_mode_t;
-typedef enum { G_NONE, G_CLICK, G_HOLD } gesture_t;
-enum { SI_BYPASS, SI_MOVE, SI_REMOVE, SI_RESET, SI_BACK, SI_N };      /* the stage menu */
+/* G_LONG: still held at SAVE_MS. G_LET_GO: released after G_HOLD, before G_LONG. */
+typedef enum { G_NONE, G_CLICK, G_HOLD, G_LONG, G_LET_GO } gesture_t;
+enum { SI_BYPASS, SI_MOVE, SI_REMOVE, SI_PAGE, SI_RESET, SI_BACK };  /* the stage menu */
 
 #define TGT_NONE   (-1)   /* what the knobs turn: a stage index, or one of these */
 #define TGT_LEVELS (-2)
 
 typedef struct {
-    uint8_t  down, turned, held;
+    uint8_t  down, turned, held, long_held;
     uint32_t since, last_turn;
 } enc_state_t;
 
@@ -188,6 +202,20 @@ static int candidates(const fx_effect_t **out)
     return n;
 }
 
+/* The stage menu's items: MORE KNOBS only for effects with more than 4. */
+static int stage_items(int *ids)
+{
+    int n = 0;
+    ids[n++] = SI_BYPASS;
+    ids[n++] = SI_MOVE;
+    ids[n++] = SI_REMOVE;
+    if (g_fx && g_fx->n_knobs > 4)
+        ids[n++] = SI_PAGE;
+    ids[n++] = SI_RESET;
+    ids[n++] = SI_BACK;
+    return n;
+}
+
 static int home_rows(void)
 {
     const fx_effect_t *c[MAX_LIST];
@@ -197,10 +225,11 @@ static int home_rows(void)
 static int n_items(void)
 {
     const fx_effect_t *c[MAX_LIST];
+    int ids[8];
     switch (g_mode) {
-    case M_STAGE:   return SI_N;
+    case M_STAGE:   return stage_items(ids);
     case M_PICK:    return candidates(c) + 1;
-    case M_PRESETS: return (int)fx_n_presets + 2;
+    case M_PRESETS: return (int)fx_n_presets + CHAIN_N_STORED + 2;
     default:        return home_rows();
     }
 }
@@ -355,7 +384,7 @@ static gesture_t button(int e, const panel_input_t *in)
     gesture_t g = G_NONE;
     if (!s->down && (in->pressed[e] || in->presses[e])) {
         s->down = 1;
-        s->turned = s->held = 0;
+        s->turned = s->held = s->long_held = 0;
         s->since = g_now;
     }
     if (!s->down)
@@ -365,11 +394,16 @@ static gesture_t button(int e, const panel_input_t *in)
     if (!s->held && !s->turned && !time_left(s->since + HOLD_MS)) {
         s->held = 1;
         g = G_HOLD;
+    } else if (s->held && !s->long_held && !time_left(s->since + SAVE_MS)) {
+        s->long_held = 1;
+        g = G_LONG;
     }
     if (!in->pressed[e]) {
         s->down = 0;
         if (!s->held && !s->turned)
             g = G_CLICK;
+        else if (s->held && !s->long_held)
+            g = G_LET_GO;
     }
     return g;
 }
@@ -385,10 +419,12 @@ static int accel(int e, int detents)
     return fast ? detents * FAST_MULT : detents;
 }
 
-static void level_knob(int k, int d, gesture_t g)
+static void level_knob(int k, int d)
 {
+    if (!d)
+        return;
     if (k == 0) {
-        int t = g == G_HOLD ? 0 : clamp(chain_gain() + d * 15, -345, 330);
+        int t = clamp(chain_gain() + d * 15, -345, 330);
         if (t == chain_gain())
             return;
         echo_flush(g_echo_fx != NULL);     /* settled changes go out before this one */
@@ -397,7 +433,7 @@ static void level_knob(int k, int d, gesture_t g)
             g_echo_at = g_now;
         }
     } else if (k == 1) {
-        int db = g == G_HOLD ? 0 : clamp(chain_vol() + d, -73, 6);
+        int db = clamp(chain_vol() + d, -73, 6);
         if (db == chain_vol())
             return;
         echo_flush(g_echo_fx != NULL);
@@ -408,19 +444,76 @@ static void level_knob(int k, int d, gesture_t g)
     }
 }
 
+/* Pressing knob k, whatever the screen shows: knob 1 is the bypass switch,
+ * knobs 2..4 are presets 1..3 (click: load; hold SAVE_MS: save). */
+static void knob_press(int k, gesture_t g)
+{
+    char what[HINT_COLS + 1];
+    chain_result_t r;
+    int n = k;                         /* the preset number, for knobs 2..4 */
+
+    if (k == 0) {
+        if (g == G_CLICK) {
+            int on = !chain_bypass_all();
+            if (done(chain_set_bypass_all(on), on ? "all bypassed" : "effects back on"))
+                echo("bypass all %s", on ? "on" : "off");
+        }
+        return;
+    }
+    switch (g) {
+    case G_CLICK:
+        if (!chain_stored_used((unsigned)n - 1)) {
+            message(COL_YELLOW, "preset %d empty: hold to save", n);
+            break;
+        }
+        snprintf(what, sizeof what, "preset %d", n);
+        if (done(chain_load_stored((unsigned)n - 1), what)) {
+            echo("preset %d", n);
+            if (g_mode != M_HOME)
+                go_home(0);
+        }
+        break;
+    case G_HOLD:
+        message(COL_YELLOW, "keep holding to save preset %d", n);
+        break;
+    case G_LET_GO:
+        message(COL_GRAY, "preset %d not saved", n);
+        break;
+    case G_LONG:
+        r = chain_save_stored((unsigned)n - 1);
+        snprintf(what, sizeof what, "saved preset %d", n);
+        if (done(r, r == CHAIN_NO_STORAGE ? NULL : what)) {
+            if (r == CHAIN_NO_STORAGE)
+                message(COL_YELLOW, "saved %d, no sd card", n);
+            echo("save %d", n);
+        }
+        break;
+    default:
+        break;
+    }
+}
+
 static void knobs(const panel_input_t *in)
 {
-    int tgt = knob_target();
-    const patch_t *p = patch_current();
-    const fx_effect_t *fx = tgt >= 0 ? p->stage[tgt].fx : NULL;
+    int tgt;
+    const patch_t *p;
+    const fx_effect_t *fx;
     uint16_t bits[FX_N_KNOBS];
     unsigned changed = 0;
 
+    /* Presses first: one may load a preset, changing what the turns apply to. */
+    for (int k = 0; k < 4; ++k) {
+        gesture_t g = button(PANEL_ENC_KNOB0 + k, in);
+        if (g != G_NONE)
+            knob_press(k, g);
+    }
+    tgt = knob_target();
+    p = patch_current();
+    fx = tgt >= 0 ? p->stage[tgt].fx : NULL;
     if (fx)
         memcpy(bits, p->stage[tgt].knobs, sizeof bits);
     for (int k = 0; k < 4; ++k) {
         int e = PANEL_ENC_KNOB0 + k;
-        gesture_t g = button(e, in);
         int d = accel(e, in->detents[e]);
         unsigned ki;
         const fx_knob_t *kn;
@@ -429,26 +522,17 @@ static void knobs(const panel_input_t *in)
         if (d)
             g_lit_until[k] = g_now + LIT_MS;
         if (tgt == TGT_LEVELS) {
-            level_knob(k, d, g);
+            level_knob(k, d);
             continue;
         }
-        if (!fx)
+        if (!fx || !d)
             continue;
-        if (g == G_CLICK && fx->n_knobs > 4) {
-            if (g_page_fx != fx)
-                g_page = 0;
-            g_page_fx = fx;
-            g_page = (g_page + 1) % ((fx->n_knobs + 3u) / 4u);
-        }
         ki = page_base(fx) + (unsigned)k;
         if (ki >= fx->n_knobs)
             continue;
         kn = &fx->knobs[ki];
         old = bits[kn->slot];
-        if (g == G_HOLD)
-            bits[kn->slot] = kn->def;
-        else if (d)
-            bits[kn->slot] = knob_turn(kn, old, d, g_enc[e].down);
+        bits[kn->slot] = knob_turn(kn, old, d, g_enc[e].down);
         if (bits[kn->slot] != old)
             changed |= 1u << ki;
     }
@@ -469,14 +553,15 @@ static void stage_menu_pick(void)
 {
     const patch_t *p = patch_current();
     int i = patch_index_of(p, g_fx);
+    int ids[8], n = stage_items(ids), item = g_sel < n ? ids[g_sel] : SI_BACK;
     patch_stage_t s;
     int on;
 
-    if (i < 0 || g_sel == SI_BACK) {
+    if (i < 0 || item == SI_BACK) {
         go_home(g_home_sel);
         return;
     }
-    switch (g_sel) {
+    switch (item) {
     case SI_BYPASS:
         on = !p->stage[i].bypass;
         if (done(chain_set_bypass((unsigned)i, on), on ? "bypassed" : "back on"))
@@ -490,6 +575,13 @@ static void stage_menu_pick(void)
     case SI_REMOVE:
         if (done(chain_remove((unsigned)i), "removed"))
             echo("rm %s", g_fx->name);
+        go_home(i + 1);
+        break;
+    case SI_PAGE:
+        if (g_page_fx != g_fx)
+            g_page = 0;
+        g_page_fx = g_fx;
+        g_page = (g_page + 1) % ((g_fx->n_knobs + 3u) / 4u);
         go_home(i + 1);
         break;
     case SI_RESET: {
@@ -519,6 +611,8 @@ static void click(void)
     case M_HOME:
         if (g_sel == 0) {
             i = chain_preset_match();
+            if (i < 0 && (n = chain_stored_match()) >= 0)
+                i = (int)fx_n_presets + n;
             enter(M_PRESETS, i < 0 ? 0 : i);
         } else if (g_sel <= (int)p->n) {
             g_fx = p->stage[g_sel - 1].fx;
@@ -558,10 +652,21 @@ static void click(void)
         go_home(g_pos + 1);
         break;
     case M_PRESETS:
-        if (g_sel < (int)fx_n_presets) {
+        n = (int)fx_n_presets;
+        if (g_sel < n) {
             if (done(chain_load_preset((unsigned)g_sel), fx_presets[g_sel].name))
                 echo("preset %s", fx_presets[g_sel].name);
-        } else if (g_sel == (int)fx_n_presets) {
+        } else if (g_sel < n + CHAIN_N_STORED) {
+            char what[HINT_COLS + 1];
+            i = g_sel - n;
+            if (!chain_stored_used((unsigned)i)) {
+                message(COL_YELLOW, "preset %d empty: hold knob %d", i + 1, i + 2);
+                break;                 /* stay in the list */
+            }
+            snprintf(what, sizeof what, "preset %d", i + 1);
+            if (done(chain_load_stored((unsigned)i), what))
+                echo("preset %d", i + 1);
+        } else if (g_sel == n + CHAIN_N_STORED) {
             if (done(chain_clear(), "chain cleared"))
                 echo("clear");
         }
@@ -647,12 +752,18 @@ static void build_chain(void)
     const patch_stage_t *order[FX_MAX_STAGES + 1];
     patch_stage_t placing;
     char t[COLS + 1];
-    int n = 0, hl = -1, m = chain_preset_match();
+    int n = 0, hl = -1, m = chain_preset_match(), u = chain_stored_match();
     int moving = g_mode == M_MOVE ? patch_index_of(p, g_fx) : -1;
 
-    snprintf(t, sizeof t, "MASTER    %s%s", m >= 0 ? "PRESET " : "",
-             m >= 0 ? fx_presets[m].name : "CUSTOM CHAIN");
-    add_item(t, "", g_mode == M_HOME && g_sel == 0, C_TEXT);
+    if (p->bypass_all)
+        snprintf(t, sizeof t, "MASTER    ALL BYPASSED");
+    else if (m >= 0)
+        snprintf(t, sizeof t, "MASTER    PRESET %s", fx_presets[m].name);
+    else if (u >= 0)
+        snprintf(t, sizeof t, "MASTER    PRESET %d", u + 1);
+    else
+        snprintf(t, sizeof t, "MASTER    CUSTOM CHAIN");
+    add_item(t, "", g_mode == M_HOME && g_sel == 0, p->bypass_all ? COL_RED : C_TEXT);
 
     /* MOVE and PLACE preview the order: the stage lifted out and put at g_pos. */
     for (unsigned i = 0; i < p->n; ++i)
@@ -673,7 +784,8 @@ static void build_chain(void)
             g_list_sel = g_nlist;
             add_row(t, g_mode == M_PLACE ? "NEW" : "MOVE", C_SEL_FG, C_MOVE_BG);
         } else {
-            add_item(t, tag, g_mode == M_HOME && g_sel == j + 1, order[j]->bypass ? COL_GRAY : C_TEXT);
+            add_item(t, tag, g_mode == M_HOME && g_sel == j + 1,
+                     order[j]->bypass || p->bypass_all ? COL_GRAY : C_TEXT);
         }
     }
     if (g_mode == M_HOME && candidates(c) > 0)
@@ -705,8 +817,8 @@ static void build_list(void)
 {
     const patch_t *p = patch_current();
     const fx_effect_t *c[MAX_LIST];
-    char t[COLS + 1];
-    int i, n, m;
+    char t[COLS + 1], d[CLI_LINE_MAX];
+    int i, n, m, u, ids[8];
 
     switch (g_mode) {
     case M_HOME:
@@ -718,11 +830,23 @@ static void build_list(void)
         i = patch_index_of(p, g_fx);
         snprintf(t, sizeof t, "%d %s", i + 1, g_fx->name);
         add_row(t, i >= 0 && p->stage[i].bypass ? "BYP" : "", COL_CYAN, C_BG);
-        add_item(i >= 0 && p->stage[i].bypass ? "  TURN ON" : "  BYPASS", "", g_sel == SI_BYPASS, C_TEXT);
-        add_item("  MOVE", "", g_sel == SI_MOVE, C_TEXT);
-        add_item("  REMOVE", "", g_sel == SI_REMOVE, C_TEXT);
-        add_item("  RESET KNOBS", "", g_sel == SI_RESET, C_TEXT);
-        add_item("  BACK", "", g_sel == SI_BACK, C_TEXT);
+        n = stage_items(ids);
+        for (int j = 0; j < n; ++j) {
+            switch (ids[j]) {
+            case SI_BYPASS:
+                snprintf(t, sizeof t, i >= 0 && p->stage[i].bypass ? "  TURN ON" : "  BYPASS");
+                break;
+            case SI_MOVE:   snprintf(t, sizeof t, "  MOVE");        break;
+            case SI_REMOVE: snprintf(t, sizeof t, "  REMOVE");      break;
+            case SI_PAGE:
+                snprintf(t, sizeof t, "  MORE KNOBS (%u/%u)", page_base(g_fx) / 4 + 1,
+                         (g_fx->n_knobs + 3u) / 4u);
+                break;
+            case SI_RESET:  snprintf(t, sizeof t, "  RESET KNOBS"); break;
+            default:        snprintf(t, sizeof t, "  BACK");        break;
+            }
+            add_item(t, "", g_sel == j, C_TEXT);
+        }
         break;
     case M_PICK:
         n = candidates(c);
@@ -738,18 +862,33 @@ static void build_list(void)
         break;
     case M_PRESETS:
         m = chain_preset_match();
+        u = chain_stored_match();
+        n = (int)fx_n_presets;
         add_row("PRESETS", "", COL_CYAN, C_BG);
-        for (i = 0; i < (int)fx_n_presets; ++i) {
+        for (i = 0; i < n; ++i) {
             snprintf(t, sizeof t, "  %s", fx_presets[i].name);
             add_item(t, i == m ? "*" : "", g_sel == i, C_TEXT);
         }
-        add_item("  EMPTY CHAIN", "", g_sel == i, C_TEXT);
-        add_item("  BACK", "", g_sel == i + 1, C_TEXT);
+        for (i = 0; i < CHAIN_N_STORED; ++i) {
+            snprintf(t, sizeof t, "  PRESET %d", i + 1);
+            add_item(t, i == u ? "*" : chain_stored_used((unsigned)i) ? "" : "EMPTY", g_sel == n + i,
+                     chain_stored_used((unsigned)i) ? C_TEXT : COL_GRAY);
+        }
+        add_item("  EMPTY CHAIN", "", g_sel == n + CHAIN_N_STORED, C_TEXT);
+        add_item("  BACK", "", g_sel == n + CHAIN_N_STORED + 1, C_TEXT);
         g_want.desc_mode = 1;
-        if (g_sel < (int)fx_n_presets)
+        if (g_sel < n) {
             wrap(fx_presets[g_sel].description, g_want.desc, DESC_LINES, COLS - 1);
-        else if (g_sel == (int)fx_n_presets)
+        } else if (g_sel < n + CHAIN_N_STORED) {
+            i = g_sel - n;
+            if (chain_stored_used((unsigned)i))
+                chain_stored_describe((unsigned)i, d, sizeof d);
+            else
+                snprintf(d, sizeof d, "Empty. Hold knob %d to save the chain here.", i + 2);
+            wrap(d, g_want.desc, DESC_LINES, COLS - 1);
+        } else if (g_sel == n + CHAIN_N_STORED) {
             wrap("No effects: the dry signal, straight through.", g_want.desc, DESC_LINES, COLS - 1);
+        }
         break;
     }
 
@@ -835,6 +974,26 @@ static void build_boxes(void)
     }
 }
 
+static void build_keys(void)
+{
+    int m = chain_stored_match(), on = chain_bypass_all();
+    softkey_t *k = &g_want.key[0];
+    snprintf(k->text, sizeof k->text, on ? "BYPASSED" : "BYPASS");
+    k->fg = C_TEXT;
+    k->bg = on ? COL_RED : COL_DKGRAY;
+    for (int i = 0; i < CHAIN_N_STORED; ++i) {
+        k = &g_want.key[i + 1];
+        snprintf(k->text, sizeof k->text, "PRESET %d", i + 1);
+        if (i == m) {
+            k->fg = C_SEL_FG;
+            k->bg = COL_GREEN;
+        } else {
+            k->fg = chain_stored_used((unsigned)i) ? C_TEXT : COL_GRAY;
+            k->bg = chain_stored_used((unsigned)i) ? COL_DKGRAY : C_BG;
+        }
+    }
+}
+
 static void build_bar(void)
 {
     const patch_t *p = patch_current();
@@ -852,6 +1011,10 @@ static void build_bar(void)
         g_badge.fg = audio && !ROUTER_STATUS_TIMEOUT(st) && !ROUTER_STATUS_OVERRUN(st) ? COL_GREEN : COL_RED;
     }
     g_want.badge = g_badge;
+    if (chain_bypass_all() && strcmp(g_badge.text, "NO AUDIO") != 0) {
+        snprintf(g_want.badge.text, sizeof g_want.badge.text, "BYPASS");
+        g_want.badge.fg = COL_YELLOW;
+    }
 
     if (time_left(g_msg_until)) {
         g_want.hint = g_msg;
@@ -863,7 +1026,7 @@ static void build_bar(void)
         if (g_sel == 0)
             hint = "PRESS: PRESETS";
         else if (tgt >= 0 && p->stage[tgt].fx->n_knobs > 4)
-            hint = "CLICK A KNOB: MORE KNOBS";
+            hint = "PRESS: MENU, MORE KNOBS";
         else if (tgt >= 0)
             hint = "PRESS: BYPASS, MOVE, REMOVE";
         else
@@ -888,6 +1051,7 @@ static void build(void)
     build_list();
     if (!g_want.desc_mode)
         build_boxes();
+    build_keys();
 }
 
 /* -- drawing ---------------------------------------------------------------------- */
@@ -942,6 +1106,14 @@ static void draw_box(int k)
     }
 }
 
+static void draw_key(int k)
+{
+    const softkey_t *c = &g_want.key[k];
+    int x = k * BOX_W, len = (int)strlen(c->text);
+    lcd_fill_rect(x + 2, KEY_Y, BOX_W - 4, KEY_H, c->bg);
+    lcd_draw_string(x + (BOX_W - len * 12) / 2, KEY_Y + 2, c->text, 2, c->fg, c->bg);
+}
+
 /* Draws the first widget that differs from the glass. 0 when none does. */
 static int draw_one(void)
 {
@@ -994,6 +1166,12 @@ static int draw_one(void)
                 return 1;
             }
     }
+    for (i = 0; i < 4; ++i)
+        if (memcmp(&w->key[i], &d->key[i], sizeof w->key[i])) {
+            draw_key(i);
+            memcpy(&d->key[i], &w->key[i], sizeof w->key[i]);
+            return 1;
+        }
     return 0;
 }
 
@@ -1061,12 +1239,20 @@ void ui_dump(void)
         for (int i = 0; i < DESC_LINES; ++i)
             if (g_drawn.desc[i][0])
                 cli_printf("[lcd]   %s\n", g_drawn.desc[i]);
-        return;
+    } else {
+        for (int k = 0; k < 4; ++k) {
+            const box_t *b = &g_drawn.box[k];
+            if (b->name[0][0])
+                cli_printf("[lcd] knob%d %s%s%s = %s %s%s\n", k + 1, b->name[0], b->name[1][0] ? " " : "",
+                           b->name[1], b->value, b->unit, b->lit ? " (lit)" : "");
+        }
     }
+    /* A key's state is its colour: [x] lit (bypassed, or the preset loaded), [-] empty. */
+    cli_printf("[lcd] keys");
     for (int k = 0; k < 4; ++k) {
-        const box_t *b = &g_drawn.box[k];
-        if (b->name[0][0])
-            cli_printf("[lcd] knob%d %s%s%s = %s %s%s\n", k + 1, b->name[0], b->name[1][0] ? " " : "",
-                       b->name[1], b->value, b->unit, b->lit ? " (lit)" : "");
+        const softkey_t *c = &g_drawn.key[k];
+        cli_printf(" %s%s", c->text, c->bg == COL_RED || c->bg == COL_GREEN ? "[x]"
+                                       : c->fg == COL_GRAY ? "[-]" : "");
     }
+    cli_printf("\n");
 }

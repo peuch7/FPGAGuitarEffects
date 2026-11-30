@@ -22,6 +22,7 @@ typedef struct {
 typedef struct {
     unsigned      n;
     patch_stage_t stage[FX_MAX_STAGES];
+    uint8_t       bypass_all;  /* the router gets an empty chain; the stages are kept */
 } patch_t;
 
 typedef enum {

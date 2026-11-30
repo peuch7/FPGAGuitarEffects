@@ -7,7 +7,8 @@ Run vivado/build.tcl (or Export Hardware from the GUI to build/design_1_wrapper.
 first. The workspace goes to build/vitis and is disposable: when the .xsa is not the
 one it was made from (a new bitstream), this deletes and recreates it.
 
-  zybo_platform   standalone BSP for ps7_cortexa9_0, from the .xsa
+  zybo_platform   standalone BSP for ps7_cortexa9_0, from the .xsa, plus the xilffs
+                  library (FatFs), which saves presets 1-3 on the SD card
   fx_cli          the app. Its sources are NOT copied into the workspace: the
                   app compiles sw/fx_cli/*.c and gen/sw/fx_table.c straight from
                   the repo, so edit them there and just rebuild.
@@ -95,8 +96,18 @@ def main() -> int:
         platform = client.create_platform_component(
             name=PLATFORM, hw_design=posix(xsa), os="standalone", cpu="ps7_cortexa9_0",
             domain_name=DOMAIN, compiler="gcc")
+    # xilffs (FatFs) keeps the stored presets on the SD card (sw/fx_cli/store_sd.c).
+    # Every run, so a workspace made before this line gets it too. Without it the
+    # app still builds; presets then last until power-off.
+    try:
+        platform.get_domain(name=DOMAIN).set_lib(lib_name="xilffs")
+    except Exception as exc:
+        print(f"fx: note: adding the xilffs library said: {exc}")
     platform.build()
     STAMP.write_text(xsa_sum)
+    has_ffs = any((WORKSPACE / PLATFORM).rglob("libxilffs.a"))
+    if not has_ffs:
+        print("fx: WARNING: no xilffs in the platform: presets 1-3 won't be saved on the SD card")
 
     app = get(client, APP)
     if app is None:
@@ -117,7 +128,7 @@ def main() -> int:
         for src in SOURCES + [p for d in INCLUDES for p in d.glob("*.h")]:
             app.import_files(from_loc=posix(src.parent), files=[src.name], dest_dir_in_cmp="src")
         app.set_app_config(key="USER_COMPILE_SOURCES", values=[s.name for s in SOURCES])
-    app.set_app_config(key="USER_LINK_LIBRARIES", values=["m"])
+    app.set_app_config(key="USER_LINK_LIBRARIES", values=["xilffs", "m"] if has_ffs else ["m"])
 
     # app.build() doesn't raise when the compiler fails, and would leave the last
     # good ELF in place: the ELF's existence afterwards is the test.
