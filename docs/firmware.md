@@ -22,6 +22,7 @@ generated tables in `gen/sw/fx_table.c`, so adding an effect needs no firmware c
 | `lcd.c` / `lcd.h` / `lcd_hw.h` | the TFT's driver; its I/O behind `lcd_hw.h` |
 | `panel.h`, `panel_config.h` | the encoders as the UI reads them; the panel's wiring and tuning |
 | `patch.c` / `patch.h` | the shadow chain and the bank-switching writes to patch memory |
+| `store.h`, `store_sd.c` | the stored presets' bytes: a file on the SD card, through FatFs (the BSP's xilffs) |
 | `knob.c` / `knob.h` | effect and knob lookup; text ↔ 16-bit knob value; natural value → knob value |
 | `codec.c` | SSM2603 setup and level control over I2C ([audio_io.md](audio_io.md)) |
 | `board.c`, `board.h` | the hardware side of `fx_platform.h`: UART (with a receive ring), patch memory address, delays, the millisecond clock |
@@ -49,6 +50,8 @@ The command line and the panel never change anything themselves. Both call
 | `chain_set_knobs(i, knobs)` | `set`; turning a knob, RESET KNOBS |
 | `chain_set_bypass(i, on)` | `bypass`; BYPASS / TURN ON |
 | `chain_clear()`, `chain_load_preset(i)` | `clear`, `preset`; the preset list |
+| `chain_set_bypass_all(on)` | `bypass all`; a click on knob 1 |
+| `chain_save_stored(i)`, `chain_load_stored(i)` | `save`, `preset 1`..`3`; a long press or a click on knobs 2–4, and the preset list |
 | `chain_set_gain(tenths)`, `chain_set_vol(db)` | `gain`, `vol`; the MASTER row's knobs |
 
 **Each call checks the router's rules first:**
@@ -95,7 +98,8 @@ Neither front end waits for the other.
 ```
 fx_cli: configuring the SSM2603 codec... ok
 fx_cli: reading the router's patch memory (stuck here = no bitstream)... ok
-Zybo guitar effects - 6 effects, 3 presets. Type 'help'.
+Zybo guitar effects - 5 effects, 3 presets. Type 'help'.
+presets 1-3: on the SD card
 chain: empty (dry signal)
 fx>
 ```
@@ -113,9 +117,9 @@ fx>
 3. **`panel_init()`** sets up the display link, the encoders and the timer, and
    `ui_init()` draws the first screen. If the XSA has no SPI1 or PS GPIO, it prints
    `front panel NOT started` and the command line runs alone.
-4. The banner prints the chain. If the active bank held effect ids this build doesn't
-   know (an older bitstream), it also prints a note; the router skips or bypasses
-   such ids too.
+4. The banner says where presets 1–3 are kept ([below](#stored-presets)), then prints
+   the chain. If the active bank held effect ids this build doesn't know (an older
+   bitstream), it also prints a note; the router skips or bypasses such ids too.
 5. Then the main loop, forever.
 
 ## Commands
@@ -135,9 +139,12 @@ already in the chain.
 | `rm <pos\|fx>` | remove a stage |
 | `mv <from> <to>` | move a stage; `<from>` may be a name, `<to>` is a position |
 | `bypass <pos\|fx> [on\|off]` | take a stage out of the signal path, keeping its knobs (`on`), or put it back (`off`); with neither, toggle |
+| `bypass all [on\|off]` | the bypass switch: the whole chain out (the dry signal), keeping every stage and knob, or back in; with neither, toggle. Edits still apply while it's on. Loading a preset or `clear` turns it off |
 | `clear` | empty chain: the dry signal passes straight through |
-| `preset` | list presets; the power-on one is marked |
-| `preset <name>` | replace the chain with a preset |
+| `preset` | list presets, the power-on one marked, then presets 1–3 and where they are kept |
+| `preset <name>` | replace the chain with a built-in preset |
+| `preset <1-3>` | replace the chain with a preset you saved |
+| `save <1-3>` | save the chain as preset 1, 2 or 3: stages, knobs and per-stage bypass, not the levels |
 | `status` | router flags and heartbeat, then whether audio flows (heartbeat change over 100 ms) |
 | `gain <dB>` | codec line-in gain, −34.5..+33 dB in 1.5 dB steps |
 | `vol <dB>` | codec headphone volume, −73..+6 dB |
@@ -190,7 +197,8 @@ it needs neither `%f` nor `%lld` from the C library.
 
 1. **Wait for the previous switch.** Wait (up to 50 ms) until STATUS shows the router
    on the bank CTRL points at, so the other bank is free.
-2. **Write the new chain into the other bank,** slot by slot, then an END.
+2. **Write the new chain into the other bank,** slot by slot, then an END. Bypassed
+   stages are skipped; with the whole chain bypassed, only the END is written.
 3. **Barrier,** then write CTRL to point at that bank.
 4. **Wait for the router.** Wait (up to 50 ms) until STATUS shows the router has moved
    to it. With audio running this takes one sample period. If it never happens, the
@@ -239,12 +247,34 @@ The Vitis app links `libm` for `rint`, `lrint` and `fabs` (`USER_LINK_LIBRARIES 
    and add a stub in `sim/host/host_platform.c`.
 4. Add a scenario to `sim/host/test_cli.py` and run `make -C sim cli`.
 
+## Stored presets
+
+`save <1-3>` and a long press on knobs 2–4 keep the chain as preset 1, 2 or 3;
+`preset <1-3>` and a click on those knobs bring it back. `chain.c` owns them, like
+every other change, so the panel and the command line share one implementation.
+
+- **Where:** `FXPRESET.BIN` in the root of the SD card, next to `BOOT.BIN`, through
+  FatFs from the BSP's xilffs library (`store_sd.c`). `vitis/create_workspace.py` adds
+  the library to the platform. `chain_init()` reads the file at boot.
+- **What:** each preset's stages, by effect **name** (so renumbered ids don't break
+  it), with all 8 knob slots and the per-stage bypass. The levels are not saved:
+  they belong to the guitar and amp, not the sound.
+- **Safe writes:** a save writes `FXPRESET.TMP`, then renames it over the old file, so
+  losing power mid-save keeps the old presets. A checksum guards the file; one that
+  doesn't check out is ignored, and the presets start empty.
+- **No card** (a JTAG run with the card out, or a build without xilffs): saving still
+  works until power-off. The banner and each `save` say so. A preset naming an effect
+  this build doesn't have is refused whole rather than loaded in part.
+- **On the PC,** `sim/host/host_store.c` keeps the file at `$FX_STORE`; without it,
+  it behaves like a board with no card.
+
 ## Limits
 
 - **Input waits in a 256-byte ring.** Pasting more than that at once, while a command
   waits on the router (up to 50 ms without audio), can still drop characters.
-- **Nothing is saved.** The chain lives in patch memory and is lost at power-off. To
-  change what the board starts with, set the power-on preset (`fx.py power-on <name>`)
-  and rebuild the bitstream. Presets are compiled in from `presets/`.
+- **Only presets 1–3 are saved.** The chain itself lives in patch memory and is lost
+  at power-off; save it as a preset to keep it. To change what the board starts with,
+  set the power-on preset (`fx.py power-on <name>`) and rebuild the bitstream. The
+  built-in presets are compiled in from `presets/`.
 - **The `status` sample rate** is estimated from 100 ms of heartbeat, so it reads about
   48000 ± 10.

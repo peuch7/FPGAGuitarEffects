@@ -20,13 +20,6 @@ static const fx_knob_t knobs_delay[] = {
     { "mix", 2, FX_SCALE_Q16, 0, 65535, 32768, 1.0, 0.0, "", "Dry/wet balance. 0 = dry only, 1.0 = delayed only." },
 };
 
-static const fx_knob_t knobs_echo[] = {
-    { "delay_samples", 0, FX_SCALE_RAW, 0, 48000, 12000, 1.0, 0.0, "samples", "Spacing between repeats." },
-    { "decay", 1, FX_SCALE_Q16, 0, 65535, 32768, 1.0, 0.0, "", "Amplitude ratio between consecutive repeats." },
-    { "taps", 2, FX_SCALE_RAW, 1, 8, 4, 1.0, 0.0, "repeats", "How many repeats are generated." },
-    { "mix", 3, FX_SCALE_Q16, 0, 65535, 32768, 1.0, 0.0, "", "Dry/wet balance." },
-};
-
 static const fx_knob_t knobs_chorus[] = {
     { "rate", 0, FX_SCALE_RAW, 10, 800, 55, 0.01, 0.0, "Hz", "LFO frequency. Stored in centi-hertz: 100 = 1.00 Hz." },
     { "depth", 1, FX_SCALE_RAW, 0, 1000, 220, 0.01, 0.0, "ms", "Peak sweep either side of base_ms. Stored in 0.01 ms steps." },
@@ -52,18 +45,17 @@ const fx_effect_t fx_effects[] = {
     { "overdrive", 1, 3, knobs_overdrive, "soft-clipping (tanh) overdrive" },
     { "distortion", 2, 3, knobs_distortion, "hard-clipping distortion with a tone control" },
     { "delay", 3, 3, knobs_delay, "Fixed delay line with feedback and a dry/wet mix." },
-    { "echo", 4, 4, knobs_echo, "a fixed number of discrete decaying repeats (feed-forward taps)" },
-    { "chorus", 5, 4, knobs_chorus, "LFO-modulated short delay mixed with the dry signal" },
-    { "reverb", 6, 3, knobs_reverb, "Schroeder reverb: four parallel combs into two allpass stages" },
+    { "chorus", 4, 4, knobs_chorus, "LFO-modulated short delay mixed with the dry signal" },
+    { "reverb", 5, 3, knobs_reverb, "Schroeder reverb: four parallel combs into two allpass stages" },
     { "lowpass", 7, 1, knobs_lowpass, "Adjustable first-order low-pass filter." },
     { "highpass", 8, 1, knobs_highpass, "Adjustable first-order high-pass filter." },
 };
-const unsigned fx_n_effects = 8;
+const unsigned fx_n_effects = 7;
 
 const fx_preset_t fx_presets[] = {
-    { "ambient", "Chorus into a long, soft delay into a big reverb.", 3, { { 5, { 80, 250, 26214, 80, 0, 0, 0, 0 } }, { 3, { 21600, 29491, 22937, 0, 0, 0, 0, 0 } }, { 6, { 55705, 19660, 26214, 0, 0, 0, 0, 0 } } } },
+    { "ambient", "Chorus into a long, soft delay into a big reverb.", 3, { { 4, { 80, 250, 26214, 80, 0, 0, 0, 0 } }, { 3, { 21600, 29491, 22937, 0, 0, 0, 0, 0 } }, { 5, { 55705, 19660, 26214, 0, 0, 0, 0, 0 } } } },
     { "clean", "No effects: the dry signal, straight through.", 0, { { 0 } } },
-    { "pedalboard", "Overdrive (8x) into delay into reverb.", 3, { { 1, { 2048, 45874, 0, 0, 0, 0, 0, 0 } }, { 3, { 14400, 22937, 19660, 0, 0, 0, 0, 0 } }, { 6, { 49151, 26214, 16384, 0, 0, 0, 0, 0 } } } },
+    { "pedalboard", "Overdrive (8x) into delay into reverb.", 3, { { 1, { 2048, 45874, 0, 0, 0, 0, 0, 0 } }, { 3, { 14400, 22937, 19660, 0, 0, 0, 0, 0 } }, { 5, { 49151, 26214, 16384, 0, 0, 0, 0, 0 } } } },
 };
 const unsigned fx_n_presets = 3;
 

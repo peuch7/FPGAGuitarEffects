@@ -100,30 +100,7 @@ module effect_bank (
         .sample_out_valid (delay_out_valid)
     );
 
-    // ---- echo (id 4) ----------------------------------------------
-    logic [`PARAM_BUS_WIDTH-1:0]     echo_knobs;
-    logic signed [`SAMPLE_WIDTH-1:0] echo_out;
-    logic                            echo_out_valid;
-    wire                             echo_selected = (fx_sel == `FX_ECHO);
-
-    always_ff @(posedge clk) begin
-        if (!rst_n)
-            echo_knobs <= '0;
-        else if (fx_params_load && echo_selected)
-            echo_knobs <= fx_params;
-    end
-
-    echo_top u_echo (
-        .clk              (clk),
-        .rst_n            (rst_n),
-        .sample_in        (fx_sample),
-        .sample_in_valid  (fx_valid && echo_selected),
-        .params           (echo_knobs),
-        .sample_out       (echo_out),
-        .sample_out_valid (echo_out_valid)
-    );
-
-    // ---- chorus (id 5) ----------------------------------------------
+    // ---- chorus (id 4) ----------------------------------------------
     logic [`PARAM_BUS_WIDTH-1:0]     chorus_knobs;
     logic signed [`SAMPLE_WIDTH-1:0] chorus_out;
     logic                            chorus_out_valid;
@@ -146,7 +123,7 @@ module effect_bank (
         .sample_out_valid (chorus_out_valid)
     );
 
-    // ---- reverb (id 6) ----------------------------------------------
+    // ---- reverb (id 5) ----------------------------------------------
     logic [`PARAM_BUS_WIDTH-1:0]     reverb_knobs;
     logic signed [`SAMPLE_WIDTH-1:0] reverb_out;
     logic                            reverb_out_valid;
@@ -220,7 +197,6 @@ module effect_bank (
             `FX_OVERDRIVE:   begin fx_result = overdrive_out; fx_result_valid = overdrive_out_valid; end
             `FX_DISTORTION:  begin fx_result = distortion_out; fx_result_valid = distortion_out_valid; end
             `FX_DELAY:       begin fx_result = delay_out; fx_result_valid = delay_out_valid; end
-            `FX_ECHO:        begin fx_result = echo_out; fx_result_valid = echo_out_valid; end
             `FX_CHORUS:      begin fx_result = chorus_out; fx_result_valid = chorus_out_valid; end
             `FX_REVERB:      begin fx_result = reverb_out; fx_result_valid = reverb_out_valid; end
             `FX_LOWPASS:     begin fx_result = lowpass_out; fx_result_valid = lowpass_out_valid; end

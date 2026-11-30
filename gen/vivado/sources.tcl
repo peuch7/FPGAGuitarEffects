@@ -21,8 +21,6 @@ set fx_rtl {
     effects/distortion/rtl/distortion_top.sv
     effects/delay/rtl/delay.sv
     effects/delay/rtl/delay_top.sv
-    effects/echo/rtl/echo.sv
-    effects/echo/rtl/echo_top.sv
     effects/chorus/rtl/chorus.sv
     effects/chorus/rtl/chorus_top.sv
     effects/reverb/rtl/reverb.sv

@@ -120,7 +120,7 @@ there; the *if not* notes and INSTALL.md's troubleshooting table say where to lo
       without any input, so this proves MCLK, the I2S logic and the router are alive.
       *If NOT flowing*: LD3? The clocking wizard isn't locked, or the PS didn't
       release reset.
-- [x] `fx` lists 6 effects. `fx delay` shows ranges and defaults.
+- [x] `fx` lists 5 effects. `fx delay` shows ranges and defaults.
 - [x] `preset` lists `ambient`, `clean [power-on]`, `pedalboard`.
 - [x] `add delay`, then `show`: chain has 1 stage, router on bank 1, no flags. Then
       `clear`.
@@ -139,14 +139,24 @@ Wire it with the power off ([front_panel.md](front_panel.md#wiring)).
 - [ ] **Main encoder:** each click moves the highlight one row, both ways. Click on a
       stage opens its menu; hold goes back.
 - [ ] **Knobs 1 to 4:** on a stage row, each changes the box above it, one step per
-      click. Pushed in while turning, it moves in fine steps. Held, it goes back to the
-      default.
+      click. Pushed in while turning, it moves in fine steps (and doesn't count as a
+      press).
   - *Wrong way*: set its bit in `PANEL_ENC_REVERSE`. *Every other click*:
     `PANEL_STEPS_PER_DETENT` = 2. Note what you changed: ____
 - [ ] **Panel → serial:** turn a knob. About half a second after it stops, the
       terminal shows `[panel] set ...`, and `show` lists the new value.
 - [ ] **Serial → panel:** `add delay` over serial appears on the screen at once;
       `rm delay` removes it.
+- [ ] **Knob 1 press, the bypass switch:** with `preset pedalboard` playing, press
+      knob 1. The sound goes dry, the bottom-left key turns red (`BYPASSED`), MASTER
+      says `ALL BYPASSED`, and the terminal shows `[panel] bypass all on`. Press again:
+      the effects come back as they were.
+- [ ] **Presets 1–3:** hold knob 3. At about half a second the status bar says `KEEP
+      HOLDING TO SAVE PRESET 2`; at 1.5 s, `SAVED PRESET 2`, and the terminal shows
+      `[panel] save 2`. Change the chain, then click knob 3: it comes back, and the
+      `PRESET 2` key turns green. A short hold saves nothing.
+  - *It says `SAVED 2, NO SD CARD`*: no card, or the boot line `presets 1-3:` says
+    why.
 - [ ] Paste several commands at once into the terminal while turning a knob: none is
       lost or garbled.
 
@@ -183,7 +193,7 @@ must stay off throughout.
   - [ ] `set delay delay_samples=6000` **while repeats are still sounding**. It
         switches to short repeats cleanly, with no half-second of garbage. This is
         the delay-shortening bug that was fixed.
-  - [ ] `set delay feedback=0.5` gives the longest allowed trails; `set delay feedback=0` gives
+  - [ ] `set delay feedback=0.9` gives long trails; `set delay feedback=0` gives
         one repeat.
 - [ ] **reverb:** `add reverb decay=0.85 mix=0.4` gives a room or hall tail.
       `set reverb damping=0.8` makes it darker.
@@ -193,10 +203,6 @@ must stay off throughout.
       level=0.3` gives hard clipping. `set distortion tone=0.1` makes it darker.
 - [ ] **overdrive:** `add overdrive drive=8.0 level=0.5` gives softer saturation than
       distortion. `drive=1.0` should be nearly clean.
-- [ ] **lowpass/highpass:** `add lowpass cutoff_hz=1000` rolls off highs;
-      `add highpass cutoff_hz=1000` rolls off lows.
-- [ ] **echo:** `add echo` sounds **identical to dry**. It's still a stub; this
-      confirms it routes cleanly.
 
 ## 7. Chains and switching
 
@@ -210,9 +216,8 @@ must stay off throughout.
 - [ ] If the panel is wired: the same from the stage menu (BYPASS / TURN ON), and MOVE,
       REMOVE and + ADD EFFECT each do what the matching command does. The terminal
       echoes each one as a `[panel]` command.
-- [ ] **Worst case:** `clear`, then add seven stages (`add overdrive`,
-      `add distortion`, `add delay`, `add echo`, `add chorus`, `add reverb`,
-      `add lowpass`).
+- [ ] **Worst case:** `clear`, then add all five effects (`add overdrive`,
+      `add distortion`, `add delay`, `add chorus`, `add reverb`).
       `status` shows **no OVERRUN**, LD0 stays off, and LD2 is brighter.
 - [ ] Switch presets quickly while playing (`preset pedalboard`, `preset ambient`,
       `preset clean`, ...). No dropouts or stuck notes, and LD0 stays off. A small
@@ -227,6 +232,10 @@ must stay off throughout.
 - [ ] Optional, SD boot: copy `build/BOOT.BIN` to a FAT32 card, power off, set JP5 to
       **SD**, power on. The banner appears in the terminal, and the guitar plays
       clean. Set JP5 back to JTAG afterwards.
+- [ ] **Presets survive power-off** (SD boot, card in): `preset ambient`, `save 1`.
+      The terminal says `(on the SD card)`. Power-cycle, then `preset 1`: ambient is
+      back. The boot line reads `presets 1-3: on the SD card`. On a PC, the card now
+      holds `FXPRESET.BIN` next to `BOOT.BIN`.
 
 ## 9. Write down
 

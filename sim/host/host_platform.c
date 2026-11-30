@@ -9,6 +9,7 @@
  *   FX_BRAM_INIT=path   initial contents, "<word> <value>" in hex per line
  *   FX_BRAM_DUMP=path   written at exit, same format, all 256 words
  *   FX_NO_AUDIO=1       the router never runs (STATUS never follows CTRL)
+ *   FX_STORE=path       the stored presets' file (host_store.c); unset: no SD card
  */
 
 #include <stdio.h>

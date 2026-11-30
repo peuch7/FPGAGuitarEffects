@@ -8,6 +8,7 @@ explain how each part works, so you can change it safely.
 | document | read it when you want to... |
 |---|---|
 | [architecture.md](architecture.md) | understand the whole system: data path, clocks, resets, block design, address map, budgets |
+| [diagrams/](diagrams/README.md) | get simple block diagrams (SVG) of the whole design, the router and each effect, for the report and poster |
 | [router.md](router.md) | understand or change the effect router: its state machine, patch memory, bank switching, flags |
 | [effects.md](effects.md) | know what each effect does, its knobs, latency and memory, and its known limits |
 | [audio_io.md](audio_io.md) | understand the I2S interface to the SSM2603 codec, its timing, and the codec setup |

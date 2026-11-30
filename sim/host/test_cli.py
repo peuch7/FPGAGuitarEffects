@@ -28,7 +28,7 @@ from fxlib.spec import SpecError  # noqa: E402
 CFLAGS = ["-std=c11", "-D_DEFAULT_SOURCE", "-Wall", "-Wextra", "-Werror", "-O1",
           "-I", str(ROOT / "sw" / "fx_cli"), "-I", str(ROOT / "gen" / "sw")]
 FIRMWARE = ["cli.c", "chain.c", "knob.c", "patch.c", "main.c", "ui.c", "lcd.c"]
-HOST = ["host_platform.c", "host_panel.c"]
+HOST = ["host_platform.c", "host_panel.c", "host_store.c"]
 
 project = Project()
 SPECS = {s.name: (s, i) for s, i in project.effects()}
@@ -69,6 +69,16 @@ def run(cli: Path, work: Path, commands, init=None, env=None):
         a, v = line.split()
         mem[int(a, 16)] = int(v, 16)
     return res.stdout, mem
+
+
+def with_knob(st: rm.Stage, name: str, value: str) -> rm.Stage:
+    """A resolved stage with one knob set from text, the rest bit for bit as they were."""
+    fx_id, bits = st
+    spec = next(s for s, i in SPECS.values() if i == fx_id)
+    p = next(p for p in spec.params if p.name == name)
+    bits = list(bits)
+    bits[p.index] = p.to_bits(value)
+    return fx_id, bits
 
 
 def active_chain_ok(mem, expected) -> bool:
@@ -128,7 +138,7 @@ def main() -> int:
     check(out.count("position must be") == 1 and "usage: mv" in out and "usage: gain" in out
           and "usage: vol" in out and "too many arguments" in out, "malformed arguments are reported")
 
-    # 6. The full chain fits; an 8th stage would not (only 6 effects exist, all once).
+    # 6. The full chain fits; an 8th stage would not (only 5 effects exist, all once).
     out, mem = run(cli, work, ["clear"] + [f"add {n}" for n in SPECS])
     check(active_chain_ok(mem, [stage(n) for n in SPECS]), "every effect in one chain")
 
@@ -142,6 +152,45 @@ def main() -> int:
           and "already in the chain" in out, "bypass off: back in place, with knobs set while bypassed")
     out, mem = run(cli, work, ["clear", "add delay", "bypass delay", "bypass delay"])
     check(active_chain_ok(mem, [stage("delay")]), "bypass with no on/off toggles")
+
+    # 6c. Bypass all: the router gets the dry signal, the chain stays, edits still land.
+    pedal = PRESETS["pedalboard"]
+    out, mem = run(cli, work, ["preset pedalboard", "bypass all"])
+    check(active_chain_ok(mem, []) and "3 stages, ALL BYPASSED" in out,
+          "bypass all: patch memory empty, show still lists the chain")
+    out, mem = run(cli, work, ["preset pedalboard", "bypass all on", "set delay mix=0.2", "bypass all"])
+    check(active_chain_ok(mem, [pedal[0], with_knob(pedal[1], "mix", "0.2"), pedal[2]]),
+          "bypass all off (toggle): the chain comes back, with knobs set while bypassed")
+    out, mem = run(cli, work, ["preset pedalboard", "bypass all on", "preset ambient"])
+    check(active_chain_ok(mem, PRESETS["ambient"]), "loading a preset turns bypass all off")
+    out, _ = run(cli, work, ["bypass all maybe"])
+    check("usage: bypass all" in out, "bypass all: bad word reported")
+
+    # 6d. Stored presets: save, load, and kept in the store across a restart.
+    store = work / "fx_presets.bin"
+    store.unlink(missing_ok=True)
+    env = {"FX_STORE": str(store)}
+    out, mem = run(cli, work, ["preset pedalboard", "bypass delay", "save 2", "clear", "preset 2"], env=env)
+    check("presets 1-3: on the SD card, none saved yet" in out and "saved preset 2: overdrive > delay "
+          "(bypassed) > reverb (on the SD card)" in out and active_chain_ok(mem, [pedal[0], pedal[2]]),
+          "save 2, then preset 2: the same chain, per-stage bypass included")
+    out, mem = run(cli, work, ["preset 2", "preset 1", "preset"], env=env)
+    check(active_chain_ok(mem, [pedal[0], pedal[2]]) and "preset 1 is empty" in out
+          and "presets 1-3: on the SD card\n" in out and "  1              (empty)" in out
+          and "  2              overdrive > delay (bypassed) > reverb" in out,
+          "after a restart: preset 2 is still there, preset 1 is empty, and preset lists them")
+    out, mem = run(cli, work, ["preset ambient", "save 2", "preset clean", "preset 2"], env=env)
+    check(active_chain_ok(mem, PRESETS["ambient"]), "saving again replaces the preset")
+    out, mem = run(cli, work, ["preset pedalboard", "save 3", "clear", "preset 3"])
+    check(active_chain_ok(mem, pedal) and "presets 1-3: no SD card" in out
+          and "(until power-off: no SD card)" in out, "no SD card: presets still work until power-off")
+    store.write_bytes(b"not a preset file")
+    out, mem = run(cli, work, ["preset 2"], env=env)
+    check("unreadable: starting empty" in out and "preset 2 is empty" in out,
+          "a corrupt preset file is ignored, not trusted")
+    out, _ = run(cli, work, ["save", "save 4", "save x", "preset 9"])
+    check(out.count("usage: save <1-3>") == 3 and "no preset '9'" in out, "save and preset: bad numbers")
+    store.unlink(missing_ok=True)
 
     # 7. Knob parsing: C and Python agree, rounding and ranges included.
     rng = random.Random(7)

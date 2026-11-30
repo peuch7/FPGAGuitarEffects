@@ -23,9 +23,8 @@
 `define FX_OVERDRIVE  8'd1
 `define FX_DISTORTION 8'd2
 `define FX_DELAY      8'd3
-`define FX_ECHO       8'd4
-`define FX_CHORUS     8'd5
-`define FX_REVERB     8'd6
+`define FX_CHORUS     8'd4
+`define FX_REVERB     8'd5
 `define FX_LOWPASS    8'd7
 `define FX_HIGHPASS   8'd8
 

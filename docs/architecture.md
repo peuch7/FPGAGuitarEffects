@@ -16,7 +16,7 @@ The pedal is a Zynq-7010 (Digilent Zybo Z7-10).
   SSM2603 ADC ─ ac_recdat┼──►│ i2s_rx  ├─ sample ─────────►│ router_pl               │        │
    (LINE IN)             │   └─────────┘  + valid          │  routing.sv   walks the │        │
                          │   ┌─────────┐                   │               patch      │        │
-  SSM2603 DAC ◄ ac_pbdat ┼───┤ i2s_tx  │◄─ sample ─────────│  effect_bank  6 effects │        │
+  SSM2603 DAC ◄ ac_pbdat ┼───┤ i2s_tx  │◄─ sample ─────────│  effect_bank  5 effects │        │
    (HPH OUT)             │   └─────────┘  + valid          │  patch_ram    1 KB BRAM │        │
                          │   bclk_div: BCLK, edge strobes  └────────────▲────────────┘        │
                          │                                              │ BRAM port A          │

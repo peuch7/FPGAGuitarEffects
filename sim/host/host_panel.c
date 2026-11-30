@@ -8,7 +8,7 @@
  *   @spin <enc> <n>      n detents at once (fast: the UI multiplies them)
  *   @press <enc>, @release <enc>
  *   @click <enc>         press, 50 ms, release
- *   @hold <enc>          press, 700 ms, release
+ *   @hold <enc> [ms]     press, 700 ms (or ms), release
  *   @pushturn <enc> <n>  press, n detents 100 ms apart, release (fine steps)
  *   @wait <ms>           time passes, samples flow
  *   @dump                the screen as text ([lcd] lines)
@@ -172,7 +172,7 @@ void host_panel_line(const char *line)
         push('r', e, 0, NULL);
     } else if (!strcmp(verb, "click") || !strcmp(verb, "hold")) {
         push('p', e, 0, NULL);
-        push('w', 0, verb[0] == 'c' ? 50 : 700, NULL);
+        push('w', 0, verb[0] == 'c' ? 50 : got >= 3 ? n : 700, NULL);
         push('r', e, 0, NULL);
     } else {
         printf("[panel] bad event: @%s", line);
