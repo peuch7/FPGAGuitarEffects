@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="720" viewBox="0 0 1400 720">
+  <defs><marker id="h-signal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0.5 L10,5 L0,9.5 z" fill="#1e2b3c"/></marker><marker id="h-control" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0.5 L10,5 L0,9.5 z" fill="#b07d2e"/></marker><marker id="h-data" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0.5 L10,5 L0,9.5 z" fill="#3d5f8a"/></marker><marker id="h-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0.5 L10,5 L0,9.5 z" fill="#3c8279"/></marker></defs>
+  <rect width="1400" height="720" fill="#ffffff"/>
+  <rect x="40" y="40" width="240" height="76" rx="10" fill="#dde9f5" stroke="#3d5f8a" stroke-width="2"/>
+  <text x="160.0" y="73.4" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Processing System</text>
+  <text x="160.0" y="97.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="normal" fill="#4f5f75" text-anchor="middle">edits the chain</text>
+  <path d="M160,116 L160,170" fill="none" stroke="#3d5f8a" stroke-width="2.2" stroke-dasharray="7 5" marker-end="url(#h-data)" stroke-linejoin="round"/>
+  <text x="172.0" y="148.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="normal" fill="#3d5f8a" text-anchor="start">writes</text>
+  <rect x="40" y="170" width="240" height="380" rx="14" fill="#cfe6e2" stroke="#3c8279" stroke-width="2"/>
+  <text x="160.0" y="204.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Patch Memory</text>
+  <text x="160.0" y="226.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="normal" fill="#4f5f75" text-anchor="middle">the chain, slot by slot</text>
+  <rect x="64" y="248" width="192" height="48" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
+  <text x="92.0" y="278.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="bold" fill="#3c8279" text-anchor="middle">1</text>
+  <text x="176.0" y="279.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Overdrive</text>
+  <rect x="64" y="310" width="192" height="48" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
+  <text x="92.0" y="340.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="bold" fill="#3c8279" text-anchor="middle">2</text>
+  <text x="176.0" y="341.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Delay</text>
+  <rect x="64" y="372" width="192" height="48" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
+  <text x="92.0" y="402.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="bold" fill="#3c8279" text-anchor="middle">3</text>
+  <text x="176.0" y="403.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Reverb</text>
+  <rect x="64" y="434" width="192" height="48" rx="10" fill="#f8ebcf" stroke="#b88a3c" stroke-width="2"/>
+  <text x="92.0" y="464.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="bold" fill="#3c8279" text-anchor="middle">4</text>
+  <text x="176.0" y="465.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="bold" fill="#1e2b3c" text-anchor="middle">END</text>
+  <text x="160.0" y="516.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="normal" fill="#4f5f75" text-anchor="middle">two banks:</text>
+  <text x="160.0" y="534.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="normal" fill="#4f5f75" text-anchor="middle">edit one, play the other</text>
+  <rect x="380" y="250" width="280" height="200" rx="10" fill="#cfe6e2" stroke="#3c8279" stroke-width="2"/>
+  <text x="520.0" y="292.9" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Sequencer</text>
+  <text x="520.0" y="316.4" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="normal" fill="#4f5f75" text-anchor="middle">for each slot:</text>
+  <text x="520.0" y="334.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="normal" fill="#4f5f75" text-anchor="middle">read the effect and its knobs,</text>
+  <text x="520.0" y="351.5" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="normal" fill="#4f5f75" text-anchor="middle">send the sample in,</text>
+  <text x="520.0" y="369.1" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="normal" fill="#4f5f75" text-anchor="middle">take the result back</text>
+  <path d="M280,350 L380,350" fill="none" stroke="#3c8279" stroke-width="2.2" marker-end="url(#h-teal)" stroke-linejoin="round"/>
+  <text x="330.0" y="340.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="normal" fill="#4f5f75" text-anchor="middle">next slot</text>
+  <path d="M450,160 L450,250" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
+  <text x="450.0" y="148.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Sample in</text>
+  <text x="450.0" y="128.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="normal" fill="#4f5f75" text-anchor="middle">from the ADC</text>
+  <path d="M590,250 L590,160" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
+  <text x="590.0" y="148.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Sample out</text>
+  <text x="590.0" y="128.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="normal" fill="#4f5f75" text-anchor="middle">to the DAC, after END</text>
+  <rect x="740" y="90" width="620" height="520" rx="14" fill="#e8f2f1" stroke="#3c8279" stroke-width="2"/>
+  <text x="1050.0" y="124.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="bold" fill="#3c8279" text-anchor="middle">Effect Bank</text>
+  <path d="M660,330 L770,330" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
+  <text x="700.0" y="304.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="normal" fill="#4f5f75" text-anchor="middle">sample</text>
+  <text x="700.0" y="320.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="normal" fill="#4f5f75" text-anchor="middle">+ knobs</text>
+  <path d="M770,186 L770,506" fill="none" stroke="#1e2b3c" stroke-width="2.2" stroke-linejoin="round"/>
+  <circle cx="770" cy="330" r="4.5" fill="#1e2b3c"/>
+  <path d="M770,186 L810,186" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
+  <rect x="810" y="160" width="260" height="52" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
+  <text x="940.0" y="191.5" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Overdrive</text>
+  <path d="M1070,186 L1150,186" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
+  <path d="M770,266 L810,266" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
+  <rect x="810" y="240" width="260" height="52" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
+  <text x="940.0" y="271.5" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Distortion</text>
+  <path d="M1070,266 L1150,266" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
+  <path d="M770,346 L810,346" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
+  <rect x="810" y="320" width="260" height="52" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
+  <text x="940.0" y="351.5" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Delay</text>
+  <path d="M1070,346 L1150,346" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
+  <path d="M770,426 L810,426" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
+  <rect x="810" y="400" width="260" height="52" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
+  <text x="940.0" y="431.5" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Chorus</text>
+  <path d="M1070,426 L1150,426" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
+  <path d="M770,506 L810,506" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
+  <rect x="810" y="480" width="260" height="52" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
+  <text x="940.0" y="511.5" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Reverb</text>
+  <path d="M1070,506 L1150,506" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
+  <path d="M1150,150 L1200,180 L1200,500 L1150,530 Z" fill="#cfe6e2" stroke="#3c8279" stroke-width="2" stroke-linejoin="round"/>
+  <text x="1175.0" y="345.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="normal" fill="#4f5f75" text-anchor="middle">pick</text>
+  <path d="M1200,340 L1300,340 L1300,575 L520,575 L520,450" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
+  <text x="910.0" y="566.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="normal" fill="#4f5f75" text-anchor="middle">processed sample</text>
+  <rect x="60" y="630" width="140" height="46" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
+  <text x="130.0" y="657.9" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Read slot</text>
+  <rect x="235" y="630" width="140" height="46" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
+  <text x="305.0" y="657.9" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Load knobs</text>
+  <path d="M200,653 L235,653" fill="none" stroke="#3c8279" stroke-width="2.2" marker-end="url(#h-teal)" stroke-linejoin="round"/>
+  <rect x="410" y="630" width="140" height="46" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
+  <text x="480.0" y="657.9" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Run effect</text>
+  <path d="M375,653 L410,653" fill="none" stroke="#3c8279" stroke-width="2.2" marker-end="url(#h-teal)" stroke-linejoin="round"/>
+  <rect x="585" y="630" width="140" height="46" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
+  <text x="655.0" y="657.9" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Next slot</text>
+  <path d="M550,653 L585,653" fill="none" stroke="#3c8279" stroke-width="2.2" marker-end="url(#h-teal)" stroke-linejoin="round"/>
+  <path d="M620,676 L620,700 L130,700 L130,676" fill="none" stroke="#3c8279" stroke-width="2.2" marker-end="url(#h-teal)" stroke-linejoin="round"/>
+  <text x="760.0" y="650.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="normal" fill="#4f5f75" text-anchor="start">repeats until END, then</text>
+  <text x="760.0" y="668.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="normal" fill="#4f5f75" text-anchor="start">the sample goes out</text>
+</svg>

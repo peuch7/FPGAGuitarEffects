@@ -51,7 +51,7 @@ Each **slot** is 8 words:
 | 5–7 | reserved |
 
 Effect ids come from `effects/registry.json`: 1 overdrive, 2 distortion, 3 delay,
-4 echo, 5 chorus, 6 reverb. They are append-only ([fx_tool.md](fx_tool.md#ids)).
+4 chorus, 5 reverb. They are append-only ([fx_tool.md](fx_tool.md#ids)).
 
 A patch of *n* effects uses slots 0..n−1, followed by an END in slot *n*. With all 8
 slots filled and no END, the router stops after slot 7. The tools allow at most 7
@@ -94,10 +94,9 @@ IDLE ─sample_in_valid─► CTRL ─► BANK ─► STATUS ─► ID ─► DE
 | overdrive | 11 |
 | distortion | 10 |
 | delay | 11 |
-| echo | 10 |
 | chorus | 22 |
 | reverb | 14 |
-| all six in one chain, plus the 6 fixed | 84 of 256 |
+| all five in one chain, plus the 6 fixed | 74 of 256 |
 
 An effect that answers in the DISPATCH clock itself (zero latency) is accepted
 there too.

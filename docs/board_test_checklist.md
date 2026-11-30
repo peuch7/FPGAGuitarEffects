@@ -120,7 +120,7 @@ there; the *if not* notes and INSTALL.md's troubleshooting table say where to lo
       without any input, so this proves MCLK, the I2S logic and the router are alive.
       *If NOT flowing*: LD3? The clocking wizard isn't locked, or the PS didn't
       release reset.
-- [x] `fx` lists 6 effects. `fx delay` shows ranges and defaults.
+- [x] `fx` lists 5 effects. `fx delay` shows ranges and defaults.
 - [x] `preset` lists `ambient`, `clean [power-on]`, `pedalboard`.
 - [x] `add delay`, then `show`: chain has 1 stage, router on bank 1, no flags. Then
       `clear`.
@@ -193,8 +193,6 @@ must stay off throughout.
       level=0.3` gives hard clipping. `set distortion tone=0.1` makes it darker.
 - [ ] **overdrive:** `add overdrive drive=8.0 level=0.5` gives softer saturation than
       distortion. `drive=1.0` should be nearly clean.
-- [ ] **echo:** `add echo` sounds **identical to dry**. It's still a stub; this
-      confirms it routes cleanly.
 
 ## 7. Chains and switching
 
@@ -208,8 +206,8 @@ must stay off throughout.
 - [ ] If the panel is wired: the same from the stage menu (BYPASS / TURN ON), and MOVE,
       REMOVE and + ADD EFFECT each do what the matching command does. The terminal
       echoes each one as a `[panel]` command.
-- [ ] **Worst case:** `clear`, then add all six effects (`add overdrive`,
-      `add distortion`, `add delay`, `add echo`, `add chorus`, `add reverb`).
+- [ ] **Worst case:** `clear`, then add all five effects (`add overdrive`,
+      `add distortion`, `add delay`, `add chorus`, `add reverb`).
       `status` shows **no OVERRUN**, LD0 stays off, and LD2 is brighter.
 - [ ] Switch presets quickly while playing (`preset pedalboard`, `preset ambient`,
       `preset clean`, ...). No dropouts or stuck notes, and LD0 stays off. A small

@@ -97,7 +97,7 @@ def main() -> int:
     # 1. Add with the picker, placed in the middle: the same chain as `insert`.
     out, mem = run(cli, work, ["clear", "add delay", "add reverb",
                                "@turn main 3", "@click main",      # + ADD EFFECT -> picker
-                               "@turn main 3", "@click main",      # overdrive distortion echo [chorus]
+                               "@turn main 2", "@click main",      # overdrive distortion [chorus]
                                "@turn main -1", "@click main",     # place before reverb
                                "@wait 400"])
     check(active_chain_ok(mem, [stage("delay"), stage("chorus"), stage("reverb")]),

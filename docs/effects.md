@@ -27,9 +27,8 @@ about 9 clocks of router overhead plus the effect's own latency, as measured by
 | 1 | overdrive | soft clipping through a tanh curve | 11 | 0 (LUT ROM) | `tone`, `asymmetry` not implemented |
 | 2 | distortion | hard clipping, one-pole tone filter | 10 | 0 | complete |
 | 3 | delay | 1 s delay line with feedback | 11 | ~36 RAMB36 | complete; see the feedback note |
-| 4 | echo | (planned) discrete decaying repeats | 10 | 0 | **stub: passes audio through** |
-| 5 | chorus | LFO-modulated short delay | 22 | ~2.5 RAMB36 | complete |
-| 6 | reverb | Schroeder reverb, 4 combs + 2 all-passes | 14 | ~10 RAMB36 | complete |
+| 4 | chorus | LFO-modulated short delay | 22 | ~2.5 RAMB36 | complete |
+| 5 | reverb | Schroeder reverb, 4 combs + 2 all-passes | 14 | ~10 RAMB36 | complete |
 
 ---
 
@@ -121,34 +120,7 @@ single user of block RAM.
 - `MAX_DELAY_SAMPLES` in `delay.sv` sets the buffer size. Halving it frees about 18
   RAMB36 if you need room for another memory-hungry effect.
 
-## echo (id 4)
-
-`effects/echo/rtl/echo.sv`, `echo_top.sv`
-
-**A stub.** It registers the input and passes it through unchanged (latency 1 clock),
-so it routes correctly and can be tested in chains, but makes no sound of its own.
-
-The intended behavior: a fixed number of discrete repeats, each `decay` times the
-previous, spaced `delay_samples` apart, mixed with the dry signal.
-
-| slot | knob | scale | range | default | meaning |
-|---|---|---|---|---|---|
-| 0 | `delay_samples` | raw | 0..48000 | 12000 | spacing between repeats |
-| 1 | `decay` | q16 | 0..1 | 0.5 | ratio between consecutive repeats |
-| 2 | `taps` | raw | 1..8 | 4 | number of repeats |
-| 3 | `mix` | q16 | 0..1 | 0.5 | dry/wet balance |
-
-**Implementation warning:** feed-forward taps read `taps × delay_samples` into the
-past. At the full ranges that is 8 s, or 384,000 samples, which is about 8× the whole
-chip's block RAM. A practical echo either:
-- shares delay's buffer idea with a shorter maximum (for example 8 taps over 1 s
-  total);
-- uses feedback (a single buffer, like delay) with a tap counter;
-- or stores reduced-precision samples.
-
-Check the budget with `vivado/build.tcl` before committing to a size.
-
-## chorus (id 5)
+## chorus (id 4)
 
 `effects/chorus/rtl/chorus.sv`, `chorus_top.sv`, `chorus_sine_table.svh`
 
@@ -183,7 +155,7 @@ A 13-state sequencer handles each sample:
 - **No back-pressure.** A sample arriving less than 13 clocks after the previous one
   is dropped. The router never does that.
 
-## reverb (id 6)
+## reverb (id 5)
 
 `effects/reverb/rtl/reverb.sv`, `reverb_top.sv`
 

@@ -128,7 +128,7 @@ def main() -> int:
     check(out.count("position must be") == 1 and "usage: mv" in out and "usage: gain" in out
           and "usage: vol" in out and "too many arguments" in out, "malformed arguments are reported")
 
-    # 6. The full chain fits; an 8th stage would not (only 6 effects exist, all once).
+    # 6. The full chain fits; an 8th stage would not (only 5 effects exist, all once).
     out, mem = run(cli, work, ["clear"] + [f"add {n}" for n in SPECS])
     check(active_chain_ok(mem, [stage(n) for n in SPECS]), "every effect in one chain")
 

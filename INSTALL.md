@@ -196,7 +196,7 @@ see:
 ```
 fx_cli: configuring the SSM2603 codec... ok
 
-Zybo guitar effects - 6 effects, 4 presets. Type 'help'.
+Zybo guitar effects - 5 effects, 4 presets. Type 'help'.
 chain: empty (dry signal)
 fx>
 ```

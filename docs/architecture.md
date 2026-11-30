@@ -16,7 +16,7 @@ The pedal is a Zynq-7010 (Digilent Zybo Z7-10).
   SSM2603 ADC ─ ac_recdat┼──►│ i2s_rx  ├─ sample ─────────►│ router_pl               │        │
    (LINE IN)             │   └─────────┘  + valid          │  routing.sv   walks the │        │
                          │   ┌─────────┐                   │               patch      │        │
-  SSM2603 DAC ◄ ac_pbdat ┼───┤ i2s_tx  │◄─ sample ─────────│  effect_bank  6 effects │        │
+  SSM2603 DAC ◄ ac_pbdat ┼───┤ i2s_tx  │◄─ sample ─────────│  effect_bank  5 effects │        │
    (HPH OUT)             │   └─────────┘  + valid          │  patch_ram    1 KB BRAM │        │
                          │   bclk_div: BCLK, edge strobes  └────────────▲────────────┘        │
                          │                                              │ BRAM port A          │
@@ -66,7 +66,7 @@ the audio side has no derived clocks to time.
 **Why the router runs on MCLK rather than a faster clock:**
 - The I2S modules already produce and consume samples in that domain, so audio
   never needs a clock-domain crossing.
-- 256 clocks per sample is plenty: the full six-effect chain takes 84.
+- 256 clocks per sample is plenty: the full five-effect chain takes 74.
 - Timing closure at 12.288 MHz is trivial.
 
 ## Resets
@@ -123,7 +123,7 @@ many effects there are.
 **Time: 256 MCLK clocks per sample.**
 - The router spends 6 clocks per sample, plus about 9 clocks per effect in the chain,
   plus each effect's own latency.
-- The six current effects, all in one chain, take 84 clocks.
+- The five current effects, all in one chain, take 74 clocks.
 - A chain holds at most 7 effects.
 - `fx.py check` measures every effect and checks the worst possible chain.
 
