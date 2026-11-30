@@ -1,0 +1,44 @@
+{
+  "name": "phaser",
+  "description": "Four-stage swept all-pass phaser with resonance and mix",
+  "top": "phaser_top",
+  "sources": [
+    "rtl/phaser.sv",
+    "rtl/phaser_top.sv",
+    "rtl/phaser_coef_table.svh"
+  ],
+  "params": [
+    {
+      "name": "rate",
+      "index": 0,
+      "default": 0.5,
+      "scale": "raw",
+      "min": 5,
+      "max": 1000,
+      "unit": "Hz",
+      "factor": 0.01,
+      "doc": "LFO speed. Stored in centi-hertz: 100 = 1.00 Hz."
+    },
+    {
+      "name": "depth",
+      "index": 1,
+      "default": 0.7,
+      "scale": "q16",
+      "doc": "How far the sweep travels: 0 parks it at about 175 Hz, 1 sweeps up to 4 kHz (log scale)."
+    },
+    {
+      "name": "res",
+      "index": 2,
+      "default": 0.3,
+      "scale": "q16",
+      "doc": "Resonance: feedback around the all-passes. Higher sharpens the notches; capped at 0.9."
+    },
+    {
+      "name": "mix",
+      "index": 3,
+      "default": 0.5,
+      "scale": "q16",
+      "doc": "Dry/wet balance. 0.5, equal parts, gives the deepest notches."
+    }
+  ]
+}

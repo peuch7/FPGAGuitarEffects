@@ -1,0 +1,33 @@
+{
+  "name": "vibrato",
+  "description": "Pitch vibrato: a smoothly swept delay, wet only",
+  "top": "vibrato_top",
+  "sources": [
+    "rtl/vibrato.sv",
+    "rtl/vibrato_top.sv"
+  ],
+  "params": [
+    {
+      "name": "rate",
+      "index": 0,
+      "default": 5.0,
+      "scale": "raw",
+      "min": 10,
+      "max": 1000,
+      "unit": "Hz",
+      "factor": 0.01,
+      "doc": "LFO speed. Stored in centi-hertz: 100 = 1.00 Hz."
+    },
+    {
+      "name": "depth",
+      "index": 1,
+      "default": 1.0,
+      "scale": "raw",
+      "min": 0,
+      "max": 500,
+      "unit": "ms",
+      "factor": 0.01,
+      "doc": "Swing either side of the centre delay. The pitch swings +-8 x rate x depth: 5 Hz and 1 ms is +-4%."
+    }
+  ]
+}

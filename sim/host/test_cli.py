@@ -138,9 +138,11 @@ def main() -> int:
     check(out.count("position must be") == 1 and "usage: mv" in out and "usage: gain" in out
           and "usage: vol" in out and "too many arguments" in out, "malformed arguments are reported")
 
-    # 6. The full chain fits; an 8th stage would not (only 5 effects exist, all once).
-    out, mem = run(cli, work, ["clear"] + [f"add {n}" for n in SPECS])
-    check(active_chain_ok(mem, [stage(n) for n in SPECS]), "every effect in one chain")
+    # 6. A full chain: seven stages fit, and an eighth effect is refused.
+    names = list(SPECS)
+    out, mem = run(cli, work, ["clear"] + [f"add {n}" for n in names])
+    check(active_chain_ok(mem, [stage(n) for n in names[:7]]) and "the chain is full (7 stages)" in out,
+          "seven effects in one chain; an eighth is refused, and the seven stay")
 
     # 6b. Bypass: the stage leaves patch memory but stays in the chain, knobs and all.
     out, mem = run(cli, work, ["clear", "add delay mix=0.3", "add reverb", "bypass delay"])

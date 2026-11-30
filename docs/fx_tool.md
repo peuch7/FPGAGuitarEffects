@@ -166,7 +166,7 @@ stable. `effects/registry.json` holds them:
 ```json
 {
   "power_on": "clean",
-  "effects": {"overdrive": 1, "distortion": 2, "delay": 3, "chorus": 4, "reverb": 5},
+  "effects": {"overdrive": 1, "distortion": 2, "delay": 3, "chorus": 4, "reverb": 5, "flanger": 6, "phaser": 7, "vibrato": 8},
   "retired": {}
 }
 ```
@@ -207,14 +207,14 @@ change, so a change has to be deliberate.
     sample and requires no overrun.
 
 ```
-specs, registry and presets: ok (5 effects)
+specs, registry and presets: ok (8 effects)
 gen/: up to date
 verilator lint: 13 warnings
 empty patch: 6 clocks per sample
   overdrive    id 1      11 clocks/stage  ok
   ...
-worst patch (chorus -> reverb -> overdrive -> delay -> distortion): about 74 of 256 clocks per sample: fits
-  run at 256 clocks/sample: busy 74 clocks, no overrun
+worst patch (chorus -> flanger -> phaser -> vibrato -> reverb -> overdrive -> delay): about 115 of 256 clocks per sample: fits
+  run at 256 clocks/sample: busy 115 clocks, no overrun
 check passed
 ```
 

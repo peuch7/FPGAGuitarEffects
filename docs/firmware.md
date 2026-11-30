@@ -98,7 +98,7 @@ Neither front end waits for the other.
 ```
 fx_cli: configuring the SSM2603 codec... ok
 fx_cli: reading the router's patch memory (stuck here = no bitstream)... ok
-Zybo guitar effects - 5 effects, 3 presets. Type 'help'.
+Zybo guitar effects - 8 effects, 3 presets. Type 'help'.
 presets 1-3: on the SD card
 chain: empty (dry signal)
 fx>

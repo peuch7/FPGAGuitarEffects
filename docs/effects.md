@@ -29,6 +29,9 @@ about 9 clocks of router overhead plus the effect's own latency, as measured by
 | 3 | delay | 1 s delay line with feedback | 11 | ~36 RAMB36 | complete; see the feedback note |
 | 4 | chorus | LFO-modulated short delay | 22 | ~2.5 RAMB36 | complete |
 | 5 | reverb | Schroeder reverb, 4 combs + 2 all-passes | 14 | ~10 RAMB36 | complete |
+| 6 | flanger | swept short delay with resonance, BF-3 style | 18 | 0 (LUT RAM) | complete |
+| 7 | phaser | four swept all-pass stages with resonance | 17 | 0 (LUT ROM) | complete |
+| 8 | vibrato | pitch wobble from a smoothly swept delay | 16 | 0 (LUT RAM) | complete |
 
 ---
 
@@ -182,6 +185,115 @@ whole blocks.
 
 **Note:** the clamps keep the combs stable (feedback below 1) regardless of the knob.
 
+
+## flanger (id 6)
+
+`effects/flanger/rtl/flanger.sv`, `flanger_top.sv`
+
+In the spirit of the Boss BF-3's standard mode, for guitar: a very short delay swept up
+and down by a triangle LFO and mixed 50/50 with the dry signal, so the comb filter's
+notches sweep across the spectrum. RES feeds the delayed signal back for the sharper,
+ringing sound.
+
+```
+lfo   = triangle at rate, 0..1                    40-bit phase accumulator
+delay = manual + depth · lfo · 5 ms               fractional samples, at least 1
+wet   = buf[n − delay]                            linear interpolation between taps
+buf[n] = x + res · wet                            saturated to 24 bits
+y     = (x + wet) / 2                             equal parts: the deepest notches
+```
+
+| slot | knob | scale | range | default | meaning |
+|---|---|---|---|---|---|
+| 0 | `rate` | raw, factor 0.01 | 0.05..10.00 Hz | 0.4 Hz | LFO speed |
+| 1 | `depth` | q16 | 0..1 | 0.6 | how far the sweep travels above `manual`: 1.0 = 5 ms |
+| 2 | `res` | q16 | 0..1 | 0.5 | resonance (feedback), capped at 0.95 inside |
+| 3 | `manual` | raw, factor 0.01 | 0.10..5.00 ms | 1.0 ms | the shortest delay, where the sweep starts |
+
+Four knobs, one per panel knob. There's no mix knob: like the BF-3, dry and wet are
+always equal, which gives the deepest notches.
+
+**Left out, for now:** the BF-3's other modes (Ultra, Gate/Pan, Momentary), tap tempo,
+its stereo outputs and its bass input.
+
+**Latency:** 9 clocks. **Memory:** a 512 × 24-bit line (10.7 ms, enough for `manual`
++ the full sweep = 10 ms), in LUT RAM (about 200 LUTs): block RAM is full.
+
+**Tested** against a floating-point model of the same algorithm, on noise, sines and
+full-scale squares, with `res` at its cap: within 12 LSB.
+
+## phaser (id 7)
+
+`effects/phaser/rtl/phaser.sv`, `phaser_top.sv`, `phaser_coef_table.svh`
+
+In the spirit of the classic guitar phasers: four first-order all-pass filters in a
+row, their corner frequency swept by a triangle LFO, mixed with the dry signal. An
+all-pass only shifts phase, so the mix cancels wherever the chain has turned the
+signal half a cycle: two notches that glide up and down. RES feeds the output back,
+sharpening them.
+
+```
+lfo  = triangle at rate, 0..1
+f    = 174 Hz · (4000/174)^(depth · lfo)         log sweep, from a table
+a    = (tan(π f/fs) − 1) / (tan(π f/fs) + 1)     the all-pass coefficient
+v    = x + res · wet[n−1]                        saturated
+wet  = AP(AP(AP(AP(v))))                         AP: y = a (v − y[n−1]) + v[n−1]
+y    = x · (1 − mix) + wet · mix
+```
+
+| slot | knob | scale | range | default | meaning |
+|---|---|---|---|---|---|
+| 0 | `rate` | raw, factor 0.01 | 0.05..10.00 Hz | 0.5 Hz | LFO speed |
+| 1 | `depth` | q16 | 0..1 | 0.7 | how far the sweep travels: 0 parks it at 174 Hz, 1 reaches 4 kHz |
+| 2 | `res` | q16 | 0..1 | 0.3 | resonance (feedback), capped at 0.9 inside |
+| 3 | `mix` | q16 | 0..1 | 0.5 | dry/wet; 0.5, equal parts, gives the deepest notches |
+
+**Latency:** 8 clocks, one all-pass stage per clock through one multiplier.
+**Memory:** none; the 257-entry coefficient table is LUT ROM.
+
+**Notes:**
+- **`phaser_coef_table.svh` is generated** by `effects/phaser/gen_coef_table.py`
+  (tan() can't be synthesized). Rerun it after changing its sweep range.
+- The sweep's start, 174 Hz, is fixed in `phaser.sv` (`SWEEP_START`); a `manual`
+  knob could expose it.
+- The all-pass products are rounded to nearest, not truncated: truncation's bias
+  builds up in the recursion.
+- **Tested:** with the sweep parked, the notches land on the predicted frequencies
+  at −80 dB, the corner frequency passes at 0.00 dB, and a floating-point model
+  agrees within 32 LSB, `res` at its cap included.
+
+## vibrato (id 8)
+
+`effects/vibrato/rtl/vibrato.sv`, `vibrato_top.sv`
+
+In the spirit of the Boss VB-2: a short delay swung smoothly by an LFO, with only the
+delayed signal at the output. A lengthening delay plays back flat and a shortening
+one sharp, so the pitch wavers, with no dry signal to beat against.
+
+```
+lfo   = parabolic sine at rate, −1..1             4p(1−p) per half cycle
+delay = 0.5 ms + depth · (1 + lfo)                fractional samples
+y     = buf[n − delay]                            linear interpolation, wet only
+```
+
+| slot | knob | scale | range | default | meaning |
+|---|---|---|---|---|---|
+| 0 | `rate` | raw, factor 0.01 | 0.10..10.00 Hz | 5.0 Hz | LFO speed |
+| 1 | `depth` | raw, factor 0.01 | 0..5 ms | 1.0 ms | swing either side of the centre delay |
+
+**The pitch swings ±8 × rate × depth:** 5 Hz and 1 ms is ±4%, about two thirds of a
+semitone; the full 10 Hz and 5 ms is a wild ±40%.
+
+**Why not a triangle LFO,** as the flanger has: the pitch follows the delay's slope, so
+a triangle would make it jump between two values. The parabolic sine is within 6% of
+a true sine and its slope is continuous, so the pitch glides; it costs one multiply
+and no table.
+
+**Latency:** 7 clocks, plus the delay itself (0.5 ms + `depth`). **Memory:** a 512 ×
+24-bit line in LUT RAM (about 200 LUTs).
+
+**Tested:** a 1 kHz tone at the defaults swings 960..1040 Hz, exactly the predicted
+±4%; depth 0 is a clean 24-sample delay; a floating-point model agrees within 1 LSB.
 ---
 
 ## Behavior shared by all effects

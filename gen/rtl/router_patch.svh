@@ -9,7 +9,7 @@
 
 `define ROUTER_ID_W        8
 // Highest id in use: routing.sv skips any id above it.
-`define ROUTER_N_FX        5
+`define ROUTER_N_FX        8
 `define ROUTER_SLOTS       8
 `define ROUTER_RAM_AW      8
 `define ROUTER_CTRL_WORD   0
@@ -25,6 +25,9 @@
 `define FX_DELAY      8'd3
 `define FX_CHORUS     8'd4
 `define FX_REVERB     8'd5
+`define FX_FLANGER    8'd6
+`define FX_PHASER     8'd7
+`define FX_VIBRATO    8'd8
 
 // Bank 0 at power-on (unlisted words are zero):
 //   slot 0  END

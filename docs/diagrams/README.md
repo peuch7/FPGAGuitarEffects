@@ -13,6 +13,9 @@ does, not every register; the RTL and the other documents have the details.
 | [delay.svg](delay.svg) | delay line with feedback and dry/wet mix | [effects.md](../effects.md#delay-id-3) |
 | [chorus.svg](chorus.svg) | LFO-swept short delay mixed with the dry signal | [effects.md](../effects.md#chorus-id-4) |
 | [reverb.svg](reverb.svg) | four comb filters, two all-passes, dry/wet mix | [effects.md](../effects.md#reverb-id-5) |
+| [flanger.svg](flanger.svg) | triangle-swept short delay with resonance | [effects.md](../effects.md#flanger-id-6) |
+| [phaser.svg](phaser.svg) | four swept all-pass stages, resonance and mix | [effects.md](../effects.md#phaser-id-7) |
+| [vibrato.svg](vibrato.svg) | a smoothly swept delay, wet only | [effects.md](../effects.md#vibrato-id-8) |
 
 ## Colors
 
@@ -45,3 +48,9 @@ controls, navy from the processor. Triangles are gain stages.
 ![Chorus](chorus.svg)
 
 ![Reverb](reverb.svg)
+
+![Flanger](flanger.svg)
+
+![Phaser](phaser.svg)
+
+![Vibrato](vibrato.svg)

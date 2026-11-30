@@ -2,6 +2,7 @@
 +incdir+gen/rtl
 +incdir+effects/overdrive/rtl
 +incdir+effects/chorus/rtl
++incdir+effects/phaser/rtl
 router/rtl/patch_ram.sv
 router/rtl/router_pl.sv
 router/rtl/routing.sv
@@ -15,6 +16,12 @@ effects/chorus/rtl/chorus.sv
 effects/chorus/rtl/chorus_top.sv
 effects/reverb/rtl/reverb.sv
 effects/reverb/rtl/reverb_top.sv
+effects/flanger/rtl/flanger.sv
+effects/flanger/rtl/flanger_top.sv
+effects/phaser/rtl/phaser.sv
+effects/phaser/rtl/phaser_top.sv
+effects/vibrato/rtl/vibrato.sv
+effects/vibrato/rtl/vibrato_top.sv
 gen/rtl/effect_bank.sv
 rtl/bclk_div.sv
 rtl/i2s_rx.sv

@@ -27,6 +27,9 @@
 #define ROUTER_FX_DELAY      3u
 #define ROUTER_FX_CHORUS     4u
 #define ROUTER_FX_REVERB     5u
+#define ROUTER_FX_FLANGER    6u
+#define ROUTER_FX_PHASER     7u
+#define ROUTER_FX_VIBRATO    8u
 
 #define ROUTER_SLOTS        8u
 #define ROUTER_CTRL_WORD    0u

@@ -6,7 +6,10 @@
     "distortion": 2,
     "delay": 3,
     "chorus": 4,
-    "reverb": 5
+    "reverb": 5,
+    "flanger": 6,
+    "phaser": 7,
+    "vibrato": 8
   },
   "retired": {}
 }

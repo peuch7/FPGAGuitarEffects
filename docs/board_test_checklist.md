@@ -120,7 +120,7 @@ there; the *if not* notes and INSTALL.md's troubleshooting table say where to lo
       without any input, so this proves MCLK, the I2S logic and the router are alive.
       *If NOT flowing*: LD3? The clocking wizard isn't locked, or the PS didn't
       release reset.
-- [x] `fx` lists 5 effects. `fx delay` shows ranges and defaults.
+- [x] `fx` lists 8 effects. `fx delay` shows ranges and defaults.
 - [x] `preset` lists `ambient`, `clean [power-on]`, `pedalboard`.
 - [x] `add delay`, then `show`: chain has 1 stage, router on bank 1, no flags. Then
       `clear`.
@@ -199,6 +199,14 @@ must stay off throughout.
       `set reverb damping=0.8` makes it darker.
 - [ ] **chorus:** `add chorus rate=1.0 depth=3.0 mix=0.5` gives a gentle wobble or
       shimmer. `set chorus rate=5.0` makes it faster.
+- [ ] **flanger:** `add flanger` gives the slow jet-plane sweep. `set flanger res=0.9`
+      makes it ring and whoosh; `set flanger depth=0 manual=2.0` parks it on one
+      hollow tone. `set flanger rate=4.0` gives a fast warble.
+- [ ] **phaser:** `add phaser` gives the slow, swirling sweep. `set phaser res=0.8`
+      makes it vocal; `set phaser mix=0` is dry, `mix=0.5` the deepest.
+- [ ] **vibrato:** `add vibrato` wobbles the pitch, like a whammy bar shaken gently.
+      `set vibrato depth=3.0` is seasick; `set vibrato depth=0` is just the dry
+      sound, 0.5 ms late.
 - [ ] **distortion:** turn the volume down first. `add distortion drive=16 tone=0.6
       level=0.3` gives hard clipping. `set distortion tone=0.1` makes it darker.
 - [ ] **overdrive:** `add overdrive drive=8.0 level=0.5` gives softer saturation than
@@ -216,8 +224,9 @@ must stay off throughout.
 - [ ] If the panel is wired: the same from the stage menu (BYPASS / TURN ON), and MOVE,
       REMOVE and + ADD EFFECT each do what the matching command does. The terminal
       echoes each one as a `[panel]` command.
-- [ ] **Worst case:** `clear`, then add all five effects (`add overdrive`,
-      `add distortion`, `add delay`, `add chorus`, `add reverb`).
+- [ ] **Worst case:** `clear`, then the seven slowest effects (`add chorus`, `add flanger`,
+      `add phaser`, `add vibrato`, `add reverb`, `add overdrive`, `add delay`). An
+      eighth `add distortion` says the chain is full.
       `status` shows **no OVERRUN**, LD0 stays off, and LD2 is brighter.
 - [ ] Switch presets quickly while playing (`preset pedalboard`, `preset ambient`,
       `preset clean`, ...). No dropouts or stuck notes, and LD0 stays off. A small

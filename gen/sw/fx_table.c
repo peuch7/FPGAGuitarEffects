@@ -34,14 +34,36 @@ static const fx_knob_t knobs_reverb[] = {
     { "mix", 2, FX_SCALE_Q16, 0, 65535, 19660, 1.0, 0.0, "", "Dry/wet balance." },
 };
 
+static const fx_knob_t knobs_flanger[] = {
+    { "rate", 0, FX_SCALE_RAW, 5, 1000, 40, 0.01, 0.0, "Hz", "LFO speed. Stored in centi-hertz: 100 = 1.00 Hz." },
+    { "depth", 1, FX_SCALE_Q16, 0, 65535, 39321, 1.0, 0.0, "", "How far the sweep travels above manual: 1.0 = 5 ms. 0 parks the notches at manual." },
+    { "res", 2, FX_SCALE_Q16, 0, 65535, 32768, 1.0, 0.0, "", "Resonance: feedback around the delay. Higher rings and whooshes more; capped at 0.95." },
+    { "manual", 3, FX_SCALE_RAW, 10, 500, 100, 0.01, 0.0, "ms", "Shortest delay, where the sweep starts. Stored in 0.01 ms steps (0.10..5.00 ms)." },
+};
+
+static const fx_knob_t knobs_phaser[] = {
+    { "rate", 0, FX_SCALE_RAW, 5, 1000, 50, 0.01, 0.0, "Hz", "LFO speed. Stored in centi-hertz: 100 = 1.00 Hz." },
+    { "depth", 1, FX_SCALE_Q16, 0, 65535, 45874, 1.0, 0.0, "", "How far the sweep travels: 0 parks it at about 175 Hz, 1 sweeps up to 4 kHz (log scale)." },
+    { "res", 2, FX_SCALE_Q16, 0, 65535, 19660, 1.0, 0.0, "", "Resonance: feedback around the all-passes. Higher sharpens the notches; capped at 0.9." },
+    { "mix", 3, FX_SCALE_Q16, 0, 65535, 32768, 1.0, 0.0, "", "Dry/wet balance. 0.5, equal parts, gives the deepest notches." },
+};
+
+static const fx_knob_t knobs_vibrato[] = {
+    { "rate", 0, FX_SCALE_RAW, 10, 1000, 500, 0.01, 0.0, "Hz", "LFO speed. Stored in centi-hertz: 100 = 1.00 Hz." },
+    { "depth", 1, FX_SCALE_RAW, 0, 500, 100, 0.01, 0.0, "ms", "Swing either side of the centre delay. The pitch swings +-8 x rate x depth: 5 Hz and 1 ms is +-4%." },
+};
+
 const fx_effect_t fx_effects[] = {
     { "overdrive", 1, 4, knobs_overdrive, "soft-clipping (tanh) overdrive" },
     { "distortion", 2, 3, knobs_distortion, "hard-clipping distortion with a tone control" },
     { "delay", 3, 3, knobs_delay, "Fixed delay line with feedback and a dry/wet mix." },
     { "chorus", 4, 4, knobs_chorus, "LFO-modulated short delay mixed with the dry signal" },
     { "reverb", 5, 3, knobs_reverb, "Schroeder reverb: four parallel combs into two allpass stages" },
+    { "flanger", 6, 4, knobs_flanger, "Swept short delay with resonance, in the spirit of the Boss BF-3" },
+    { "phaser", 7, 4, knobs_phaser, "Four-stage swept all-pass phaser with resonance and mix" },
+    { "vibrato", 8, 2, knobs_vibrato, "Pitch vibrato: a smoothly swept delay, wet only" },
 };
-const unsigned fx_n_effects = 5;
+const unsigned fx_n_effects = 8;
 
 const fx_preset_t fx_presets[] = {
     { "ambient", "Chorus into a long, soft delay into a big reverb.", 3, { { 4, { 80, 250, 26214, 80, 0, 0, 0, 0 } }, { 3, { 21600, 29491, 22937, 0, 0, 0, 0, 0 } }, { 5, { 55705, 19660, 26214, 0, 0, 0, 0, 0 } } } },
