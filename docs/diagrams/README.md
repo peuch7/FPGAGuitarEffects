@@ -8,14 +8,16 @@ does, not every register; the RTL and the other documents have the details.
 |---|---|---|
 | [overview.svg](overview.svg) | the whole pedal: audio path, processor, programmable logic, controls | [architecture.md](../architecture.md) |
 | [routing.svg](routing.svg) | how the routing block runs a sample through the chain held in patch memory | [router.md](../router.md) |
-| [overdrive.svg](overdrive.svg) | drive, soft clip (tanh), level | [effects.md](../effects.md#overdrive-id-1) |
-| [distortion.svg](distortion.svg) | drive, hard clip, tone filter, level | [effects.md](../effects.md#distortion-id-2) |
-| [delay.svg](delay.svg) | delay line with feedback and dry/wet mix | [effects.md](../effects.md#delay-id-3) |
+| [overdrive.svg](overdrive.svg) | drive with asymmetry, soft clip (tanh), auto level, level | [effects.md](../effects.md#overdrive-id-1) |
+| [distortion.svg](distortion.svg) | drive, hard clip, tone filter, auto level, level | [effects.md](../effects.md#distortion-id-2) |
+| [delay.svg](delay.svg) | delay line with feedback; repeats added to the full dry signal | [effects.md](../effects.md#delay-id-3) |
 | [chorus.svg](chorus.svg) | LFO-swept short delay mixed with the dry signal | [effects.md](../effects.md#chorus-id-4) |
 | [reverb.svg](reverb.svg) | four comb filters, two all-passes, dry/wet mix | [effects.md](../effects.md#reverb-id-5) |
 | [flanger.svg](flanger.svg) | triangle-swept short delay with resonance | [effects.md](../effects.md#flanger-id-6) |
-| [phaser.svg](phaser.svg) | four swept all-pass stages, resonance and mix | [effects.md](../effects.md#phaser-id-7) |
-| [vibrato.svg](vibrato.svg) | a smoothly swept delay, wet only | [effects.md](../effects.md#vibrato-id-8) |
+| [lowpass.svg](lowpass.svg) | first-order low-pass filter | [effects.md](../effects.md#lowpass-id-7) |
+| [highpass.svg](highpass.svg) | first-order high-pass filter | [effects.md](../effects.md#highpass-id-8) |
+| [phaser.svg](phaser.svg) | four swept all-pass stages, resonance and mix | [effects.md](../effects.md#phaser-id-9) |
+| [vibrato.svg](vibrato.svg) | a smoothly swept delay, wet only | [effects.md](../effects.md#vibrato-id-10) |
 
 ## Colors
 
@@ -50,6 +52,10 @@ controls, navy from the processor. Triangles are gain stages.
 ![Reverb](reverb.svg)
 
 ![Flanger](flanger.svg)
+
+![Lowpass](lowpass.svg)
+
+![Highpass](highpass.svg)
 
 ![Phaser](phaser.svg)
 

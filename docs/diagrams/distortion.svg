@@ -1,35 +1,40 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="400" viewBox="0 0 1240 400">
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="420" viewBox="0 0 1440 420">
   <defs><marker id="h-signal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0.5 L10,5 L0,9.5 z" fill="#1e2b3c"/></marker><marker id="h-control" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0.5 L10,5 L0,9.5 z" fill="#b07d2e"/></marker><marker id="h-data" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0.5 L10,5 L0,9.5 z" fill="#3d5f8a"/></marker><marker id="h-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0.5 L10,5 L0,9.5 z" fill="#3c8279"/></marker></defs>
-  <rect width="1240" height="400" fill="#ffffff"/>
-  <rect x="20" y="20" width="1200" height="360" rx="14" fill="#e8f2f1" stroke="#3c8279" stroke-width="2"/>
+  <rect width="1440" height="420" fill="#ffffff"/>
+  <rect x="20" y="20" width="1400" height="380" rx="14" fill="#e8f2f1" stroke="#3c8279" stroke-width="2"/>
   <text x="42.0" y="54.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="bold" fill="#3c8279" text-anchor="start">Distortion</text>
-  <text x="1194.0" y="52.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="normal" fill="#4f5f75" text-anchor="end" font-style="italic">hard clipping with a tone control</text>
-  <text x="58.0" y="236.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="bold" fill="#1e2b3c" text-anchor="start">In</text>
-  <text x="1196.0" y="236.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="bold" fill="#1e2b3c" text-anchor="end">Out</text>
-  <path d="M40,250 L160,250" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
-  <path d="M160,213.0 L230,250 L160,287.0 Z" fill="#ffffff" stroke="#3c8279" stroke-width="2" stroke-linejoin="round"/>
+  <text x="1394.0" y="52.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="normal" fill="#4f5f75" text-anchor="end" font-style="italic">hard clipping with a tone control</text>
+  <text x="58.0" y="246.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="bold" fill="#1e2b3c" text-anchor="start">In</text>
+  <text x="1396.0" y="246.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="bold" fill="#1e2b3c" text-anchor="end">Out</text>
+  <path d="M40,260 L160,260" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
+  <path d="M160,223.0 L230,260 L160,297.0 Z" fill="#ffffff" stroke="#3c8279" stroke-width="2" stroke-linejoin="round"/>
   <rect x="137.0" y="100" width="96" height="38" rx="19" fill="#f8ebcf" stroke="#b88a3c" stroke-width="2"/>
   <text x="185.0" y="125.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Drive</text>
-  <path d="M185,138 L185,224" fill="none" stroke="#b07d2e" stroke-width="2.2" stroke-dasharray="7 5" marker-end="url(#h-control)" stroke-linejoin="round"/>
-  <path d="M230,250 L300,250" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
-  <rect x="300" y="180" width="230" height="140" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
-  <text x="415.0" y="211.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Hard Clip</text>
-  <text x="415.0" y="234.6" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="normal" fill="#4f5f75" text-anchor="middle">limit at full scale</text>
-  <path d="M370.0,288 L460.0,288 M415,268.0 L415,308.0" stroke="#b9c6d3" stroke-width="1.2" fill="none"/><path d="M370.0,306.0 L372.2,306.0 L374.5,306.0 L376.8,306.0 L379.0,306.0 L381.2,306.0 L383.5,306.0 L385.8,306.0 L388.0,306.0 L390.2,306.0 L392.5,306.0 L394.8,306.0 L397.0,306.0 L399.2,306.0 L401.5,305.0 L403.8,302.1 L406.0,299.3 L408.2,296.5 L410.5,293.7 L412.8,290.8 L415.0,288.0 L417.2,285.2 L419.5,282.3 L421.8,279.5 L424.0,276.7 L426.2,273.9 L428.5,271.0 L430.8,270.0 L433.0,270.0 L435.2,270.0 L437.5,270.0 L439.8,270.0 L442.0,270.0 L444.2,270.0 L446.5,270.0 L448.8,270.0 L451.0,270.0 L453.2,270.0 L455.5,270.0 L457.8,270.0 L460.0,270.0" stroke="#3c8279" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M530,250 L600,250" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
-  <rect x="600" y="180" width="230" height="140" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
-  <text x="715.0" y="211.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Tone Filter</text>
-  <text x="715.0" y="234.6" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="normal" fill="#4f5f75" text-anchor="middle">one-pole low-pass</text>
-  <path d="M670.0,308.0 L760.0,308.0 M670.0,268.0 L670.0,308.0" stroke="#b9c6d3" stroke-width="1.2" fill="none"/><path d="M670.0,273.6 L672.2,273.6 L674.5,273.6 L676.8,273.6 L679.0,273.7 L681.2,273.8 L683.5,274.1 L685.8,274.5 L688.0,275.0 L690.2,275.8 L692.5,276.7 L694.8,277.9 L697.0,279.2 L699.2,280.6 L701.5,282.0 L703.8,283.5 L706.0,284.9 L708.2,286.2 L710.5,287.5 L712.8,288.7 L715.0,289.7 L717.2,290.7 L719.5,291.6 L721.8,292.4 L724.0,293.1 L726.2,293.8 L728.5,294.4 L730.8,294.9 L733.0,295.4 L735.2,295.9 L737.5,296.3 L739.8,296.6 L742.0,297.0 L744.2,297.3 L746.5,297.6 L748.8,297.8 L751.0,298.1 L753.2,298.3 L755.5,298.5 L757.8,298.7 L760.0,298.9" stroke="#3c8279" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="667.0" y="100" width="96" height="38" rx="19" fill="#f8ebcf" stroke="#b88a3c" stroke-width="2"/>
-  <text x="715.0" y="125.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Tone</text>
-  <path d="M715,138 L715,180" fill="none" stroke="#b07d2e" stroke-width="2.2" stroke-dasharray="7 5" marker-end="url(#h-control)" stroke-linejoin="round"/>
-  <path d="M830,250 L900,250" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
-  <path d="M900,213.0 L970,250 L900,287.0 Z" fill="#ffffff" stroke="#3c8279" stroke-width="2" stroke-linejoin="round"/>
-  <rect x="877.0" y="100" width="96" height="38" rx="19" fill="#f8ebcf" stroke="#b88a3c" stroke-width="2"/>
-  <text x="925.0" y="125.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Level</text>
-  <path d="M925,138 L925,224" fill="none" stroke="#b07d2e" stroke-width="2.2" stroke-dasharray="7 5" marker-end="url(#h-control)" stroke-linejoin="round"/>
-  <path d="M970,250 L1200,250" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
-  <text x="195.0" y="312.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="normal" fill="#4f5f75" text-anchor="middle">gain</text>
-  <text x="935.0" y="312.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="normal" fill="#4f5f75" text-anchor="middle">volume</text>
+  <path d="M185,138 L185,234" fill="none" stroke="#b07d2e" stroke-width="2.2" stroke-dasharray="7 5" marker-end="url(#h-control)" stroke-linejoin="round"/>
+  <path d="M230,260 L300,260" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
+  <rect x="300" y="195" width="220" height="130" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
+  <text x="410.0" y="226.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Hard Clip</text>
+  <text x="410.0" y="249.6" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="normal" fill="#4f5f75" text-anchor="middle">limit at full scale</text>
+  <path d="M365.0,295 L455.0,295 M410,275.0 L410,315.0" stroke="#b9c6d3" stroke-width="1.2" fill="none"/><path d="M365.0,313.0 L367.2,313.0 L369.5,313.0 L371.8,313.0 L374.0,313.0 L376.2,313.0 L378.5,313.0 L380.8,313.0 L383.0,313.0 L385.2,313.0 L387.5,313.0 L389.8,313.0 L392.0,313.0 L394.2,313.0 L396.5,312.0 L398.8,309.1 L401.0,306.3 L403.2,303.5 L405.5,300.7 L407.8,297.8 L410.0,295.0 L412.2,292.2 L414.5,289.3 L416.8,286.5 L419.0,283.7 L421.2,280.9 L423.5,278.0 L425.8,277.0 L428.0,277.0 L430.2,277.0 L432.5,277.0 L434.8,277.0 L437.0,277.0 L439.2,277.0 L441.5,277.0 L443.8,277.0 L446.0,277.0 L448.2,277.0 L450.5,277.0 L452.8,277.0 L455.0,277.0" stroke="#3c8279" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M520,260 L590,260" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
+  <rect x="590" y="195" width="220" height="130" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
+  <text x="700.0" y="226.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Tone Filter</text>
+  <text x="700.0" y="249.6" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="normal" fill="#4f5f75" text-anchor="middle">one-pole low-pass</text>
+  <path d="M655.0,315.0 L745.0,315.0 M655.0,275.0 L655.0,315.0" stroke="#b9c6d3" stroke-width="1.2" fill="none"/><path d="M655.0,280.6 L657.2,280.6 L659.5,280.6 L661.8,280.6 L664.0,280.7 L666.2,280.8 L668.5,281.1 L670.8,281.5 L673.0,282.0 L675.2,282.8 L677.5,283.7 L679.8,284.9 L682.0,286.2 L684.2,287.6 L686.5,289.0 L688.8,290.5 L691.0,291.9 L693.2,293.2 L695.5,294.5 L697.8,295.7 L700.0,296.7 L702.2,297.7 L704.5,298.6 L706.8,299.4 L709.0,300.1 L711.2,300.8 L713.5,301.4 L715.8,301.9 L718.0,302.4 L720.2,302.9 L722.5,303.3 L724.8,303.6 L727.0,304.0 L729.2,304.3 L731.5,304.6 L733.8,304.8 L736.0,305.1 L738.2,305.3 L740.5,305.5 L742.8,305.7 L745.0,305.9" stroke="#3c8279" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="652.0" y="100" width="96" height="38" rx="19" fill="#f8ebcf" stroke="#b88a3c" stroke-width="2"/>
+  <text x="700.0" y="125.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Tone</text>
+  <path d="M700,138 L700,195" fill="none" stroke="#b07d2e" stroke-width="2.2" stroke-dasharray="7 5" marker-end="url(#h-control)" stroke-linejoin="round"/>
+  <path d="M810,260 L880,260" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
+  <rect x="880" y="195" width="210" height="130" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
+  <text x="985.0" y="246.9" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Auto Level</text>
+  <text x="985.0" y="270.5" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="normal" fill="#4f5f75" text-anchor="middle">less output as</text>
+  <text x="985.0" y="288.1" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="normal" fill="#4f5f75" text-anchor="middle">drive rises</text>
+  <path d="M185,100 L185,78 L985,78 L985,195" fill="none" stroke="#b07d2e" stroke-width="2.2" stroke-dasharray="7 5" marker-end="url(#h-control)" stroke-linejoin="round"/>
+  <text x="440.0" y="72.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="normal" fill="#4f5f75" text-anchor="middle">drive</text>
+  <path d="M1090,260 L1160,260" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
+  <path d="M1160,223.0 L1230,260 L1160,297.0 Z" fill="#ffffff" stroke="#3c8279" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="1137.0" y="100" width="96" height="38" rx="19" fill="#f8ebcf" stroke="#b88a3c" stroke-width="2"/>
+  <text x="1185.0" y="125.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Level</text>
+  <path d="M1185,138 L1185,234" fill="none" stroke="#b07d2e" stroke-width="2.2" stroke-dasharray="7 5" marker-end="url(#h-control)" stroke-linejoin="round"/>
+  <path d="M1230,260 L1400,260" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
 </svg>

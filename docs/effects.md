@@ -24,14 +24,16 @@ about 9 clocks of router overhead plus the effect's own latency, as measured by
 
 | id | effect | what it does | clocks per stage | block RAM (est.) | status |
 |---:|---|---|---:|---:|---|
-| 1 | overdrive | soft clipping through a tanh curve | 11 | 0 (LUT ROM) | `tone`, `asymmetry` not implemented |
-| 2 | distortion | hard clipping, one-pole tone filter | 10 | 0 | complete |
+| 1 | overdrive | soft clipping through a tanh curve, with asymmetry | 13 | 0 (LUT ROM) | complete |
+| 2 | distortion | hard clipping, one-pole tone filter | 12 | 0 | complete |
 | 3 | delay | 1 s delay line with feedback | 11 | ~36 RAMB36 | complete; see the feedback note |
 | 4 | chorus | LFO-modulated short delay | 22 | ~2.5 RAMB36 | complete |
 | 5 | reverb | Schroeder reverb, 4 combs + 2 all-passes | 14 | ~10 RAMB36 | complete |
 | 6 | flanger | swept short delay with resonance, BF-3 style | 18 | 0 (LUT RAM) | complete |
-| 7 | phaser | four swept all-pass stages with resonance | 17 | 0 (LUT ROM) | complete |
-| 8 | vibrato | pitch wobble from a smoothly swept delay | 16 | 0 (LUT RAM) | complete |
+| 7 | lowpass | first-order low-pass filter | 10 | 0 | complete |
+| 8 | highpass | first-order high-pass filter | 10 | 0 | complete |
+| 9 | phaser | four swept all-pass stages with resonance | 17 | 0 (LUT ROM) | complete |
+| 10 | vibrato | pitch wobble from a smoothly swept delay | 16 | 0 (LUT RAM) | complete |
 
 ---
 
@@ -40,32 +42,37 @@ about 9 clocks of router overhead plus the effect's own latency, as measured by
 `effects/overdrive/rtl/overdrive.sv`, `overdrive_top.sv`, `tanh_lut.svh`
 
 ```
-y = tanh(drive · x) · level
+g = drive · (1 ± asymmetry/2)            + for positive samples, − for negative
+y = tanh(g · x) · comp(drive) · level    comp: keeps the loudness level as drive rises
 ```
 
-**Pipeline:**
-1. **Clock 1** registers `x · drive`. `drive` is Q8.8, so the product's binary point
-   puts 1.0 at 2³¹.
-2. **Clock 2** looks the product up in a 256-entry tanh table covering −4..+4, with
-   8-bit linear interpolation between entries. Beyond ±4 the output is the table's
-   end value (tanh(±4) ≈ ±0.9993). The result is scaled by `level` and registered.
+**Pipeline, four clocks:**
+1. Registers the sample and its drive: `drive` (Q8.8) times the asymmetry gain, which
+   is 1 + `asymmetry`/2 for positive samples and 1 − `asymmetry`/2 for negative ones.
+   Also looks up `comp(drive)` and latches `level`.
+2. Registers `x · g`, scaled so 1.0 sits at 2³¹.
+3. Looks it up in a 256-entry tanh table covering −4..+4, with 8-bit linear
+   interpolation; beyond ±4 it holds the table's end value (tanh(±4) ≈ ±0.9993). Then
+   scales by `comp(drive)`.
+4. Scales by `level`.
+
+**Output compensation.** More drive would otherwise mean more volume. `comp(drive)` is
+a 257-point table, 32 points per octave of drive, interpolated. It is calibrated so a
+sine at 0.1 of full scale comes out with the same RMS at any drive as at drive 1.0.
+It never boosts: at drive 1.0 and below it is exactly 1.
 
 | slot | knob | scale | range | default | meaning |
 |---|---|---|---|---|---|
 | 0 | `drive` | raw, factor 1/256 | 0.0039..256 x (raw 1..65535) | 4.0 x (raw 1024) | gain into the curve; 1.0 = unity |
-| 1 | `tone` | q16 | 0..1 | 0.5 | **ignored by the RTL** |
-| 2 | `level` | q16 | 0..1 | 0.5 | output level |
-| 3 | `asymmetry` | q16 | 0..1 | 0 | **ignored by the RTL** |
+| 1 | `level` | q16 | 0..1 | 0.5 | output level |
+| 2 | `asymmetry` | q16 | 0..1 | 0 | 0 = symmetric; higher drives the positive half harder (up to 1.5x) and the negative softer (down to 0.5x), adding even harmonics |
 
-**Latency:** 2 clocks. **Memory:** the 256 × 24-bit table is read at two addresses
-combinationally, so Vivado builds it from LUTs.
+**Latency:** 4 clocks. **Memory:** the tanh and compensation tables are read
+combinationally, so Vivado builds them from LUTs.
 
 **Notes:**
 - `drive` is a gain in natural units: `drive=8.0` is 8x. A plain integer is the raw
-  Q8.8 field, so `drive=8` is 1/32x and makes the output about 30 dB quieter.
-- `tone` and `asymmetry` exist in the spec so presets and the CLI keep their slots.
-  Implementing them means adding the distortion-style tone filter and an input
-  offset before the table.
+  Q8.8 field, so `drive=8` is 1/32x.
 
 ## distortion (id 2)
 
@@ -74,12 +81,16 @@ combinationally, so Vivado builds it from LUTs.
 ```
 c = clip(x · drive)                      hard clip to full scale
 s = s + α(tone) · (c − s)                one-pole low-pass ("tone")
-y = s · level
+y = s · comp(drive) · level              comp: keeps the loudness level as drive rises
 ```
 
 `α` comes from a 17-entry table for cutoffs swept logarithmically from about 800 Hz
-(`tone` = 0) to 12 kHz (`tone` = 1), as α = 1 − exp(−2π f / 48000). It is
-interpolated linearly between entries using the knob's low 12 bits.
+(`tone` = 0) to 12 kHz (`tone` = 1), as α = 1 − exp(−2π f / 48000), interpolated with
+the knob's low 12 bits.
+
+**Output compensation,** as in the overdrive: a 257-point table, 16 points per octave
+of drive, calibrated so a sine at 0.1 of full scale keeps the RMS it has at drive 1.
+It is exactly 1 at drive 1.
 
 | slot | knob | scale | range | default | meaning |
 |---|---|---|---|---|---|
@@ -87,7 +98,8 @@ interpolated linearly between entries using the knob's low 12 bits.
 | 1 | `tone` | q16 | 0..1 | 0.5 | 0 = dark (~800 Hz), 1 = open (~12 kHz) |
 | 2 | `level` | q16 | 0..1 | 0.5 | output level, after clipping |
 
-**Latency:** 1 clock (combinational, registered output). **Memory:** none.
+**Latency:** 3 clocks: the clipper and tone filter, the compensation, the level.
+**Memory:** none.
 
 ## delay (id 3)
 
@@ -97,15 +109,15 @@ A circular buffer of 48000 samples (1 s):
 
 ```
 d   = buf[n]                             the sample written delay_samples ago
-y   = x · (1 − mix) + d · mix
+y   = sat(x + d · mix)                   the dry signal always at full level
 buf[n] ← x · (1 − feedback) + d' · feedback
 ```
 
 | slot | knob | scale | range | default | meaning |
 |---|---|---|---|---|---|
 | 0 | `delay_samples` | raw | 0..48000 | 12000 (250 ms) | delay length; 48000 = 1 s |
-| 1 | `feedback` | q16 | 0..1 | 0.4 | share of the delayed signal written back; 0 = a single repeat |
-| 2 | `mix` | q16 | 0..1 | 0.5 | 0 = dry only, 1 = delayed only |
+| 1 | `feedback` | q16 | 0..0.5 | 0.4 | share of the delayed signal written back; 0 = a single repeat. Capped at 0.5 |
+| 2 | `mix` | q16 | 0..1 | 0.5 | level of the repeats; 0 = dry only, 1 = repeats as loud as the dry signal |
 
 **Latency:** 2 clocks. **Memory:** 48000 × 24 bits, about 36 RAMB36, the largest
 single user of block RAM.
@@ -119,6 +131,10 @@ single user of block RAM.
 - **Changing `delay_samples` while running is safe.** When the delay shrinks, the
   write pointer wraps immediately if it is already past the new end. The regression
   test is `make -C sim delay`.
+- **Mix adds the repeats; it doesn't trade the dry signal for them.** Dry plus
+  repeats can reach twice full scale, so the output saturates there rather than
+  wrapping to the opposite rail.
+- **Feedback stops at 0.5:** `delay_top` clamps it, and the knob's range says so.
 - `delay_samples` above 48000 is clamped; 0 gives a one-sample delay.
 - `MAX_DELAY_SAMPLES` in `delay.sv` sets the buffer size. Halving it frees about 18
   RAMB36 if you need room for another memory-hungry effect.
@@ -222,7 +238,52 @@ its stereo outputs and its bass input.
 **Tested** against a floating-point model of the same algorithm, on noise, sines and
 full-scale squares, with `res` at its cap: within 12 LSB.
 
-## phaser (id 7)
+## lowpass (id 7)
+
+`effects/lowpass/rtl/lowpass.sv`, `lowpass_top.sv`
+
+```
+y = y + α (x − y)              α = f / (f + fs/2π),  fs/2π = 7639
+```
+
+| slot | knob | scale | range | default | meaning |
+|---|---|---|---|---|---|
+| 0 | `cutoff_hz` | raw | 100..10000 Hz | 1000 Hz | cutoff frequency |
+
+**Latency:** 1 clock. **Memory:** none.
+
+**Notes:**
+- α is computed in Q15 by a combinational division, every clock. It is exact at low
+  settings and runs low at the top: the real −3 dB point is about 940 Hz at a
+  setting of 1000 Hz, 3.8 kHz at 5000 Hz, and 6.4 kHz at 10000 Hz.
+- The division is a large block of logic in one clock. See the timing note under
+  highpass.
+
+## highpass (id 8)
+
+`effects/highpass/rtl/highpass.sv`, `highpass_top.sv`
+
+```
+y = α (y + x − x[n−1])         α = (fs/2π) / (f + fs/2π)
+```
+
+| slot | knob | scale | range | default | meaning |
+|---|---|---|---|---|---|
+| 0 | `cutoff_hz` | raw | 100..10000 Hz | 1000 Hz | cutoff frequency |
+
+**Latency:** 1 clock. **Memory:** none.
+
+**Notes:**
+- Rounds symmetrically and saturates to 24 bits: a high-pass overshoots on sharp
+  edges.
+- α is the same approximation as the low-pass's, so the cutoff also reads high at the
+  top of the range.
+- **Timing:** each filter divides 32 bits by 32 bits combinationally, every clock, to
+  get α. That is a long chain of logic for one 81 ns clock. If Vivado reports
+  negative slack on these paths, compute α with a small sequential divider (the
+  effect has 256 clocks per sample), or with a table, as the phaser does.
+
+## phaser (id 9)
 
 `effects/phaser/rtl/phaser.sv`, `phaser_top.sv`, `phaser_coef_table.svh`
 
@@ -262,7 +323,7 @@ y    = x · (1 − mix) + wet · mix
   at −80 dB, the corner frequency passes at 0.00 dB, and a floating-point model
   agrees within 32 LSB, `res` at its cap included.
 
-## vibrato (id 8)
+## vibrato (id 10)
 
 `effects/vibrato/rtl/vibrato.sv`, `vibrato_top.sv`
 

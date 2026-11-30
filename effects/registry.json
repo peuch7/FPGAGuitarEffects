@@ -8,8 +8,10 @@
     "chorus": 4,
     "reverb": 5,
     "flanger": 6,
-    "phaser": 7,
-    "vibrato": 8
+    "lowpass": 7,
+    "highpass": 8,
+    "phaser": 9,
+    "vibrato": 10
   },
   "retired": {}
 }

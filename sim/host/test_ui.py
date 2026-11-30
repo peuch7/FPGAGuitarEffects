@@ -164,7 +164,8 @@ def main() -> int:
     check(echoes(out) == ["set delay mix=0.903", "set delay mix=0.910"],
           "one echo per settled knob, with the value it settled on; a pushed turn is no press")
     out, _ = run(cli, work, ["clear", "add delay", "@turn main 1", "@turn k3 2", "@turn k2 1", "@wait 400"])
-    check(echoes(out) == ["set delay feedback=0.410 mix=0.520"], "knobs turned together echo as one set")
+    # feedback's range is 0..0.5, so its step is 0.005; mix's is 0..1, step 0.01.
+    check(echoes(out) == ["set delay feedback=0.405 mix=0.520"], "knobs turned together echo as one set")
     out, mem = run(cli, work, ["clear", "add delay", "@turn main 1", "@turn k1 -30", "@wait 400"])
     check(active_chain_ok(mem, [stage("delay", delay_samples=0)]), "a slow turn stops at the bottom too")
     out, _ = run(cli, work, ["@turn k1 4", "@turn k2 -10", "@wait 400"])

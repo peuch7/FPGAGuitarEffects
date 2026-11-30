@@ -92,7 +92,7 @@ python3 scripts/fx.py add tremolo.json rtl/a.sv rtl/b.sv   # ...or listed on the
 
 If your RTL already has a `<name>_top` that meets the contract, give
 `"top": "tremolo_top"` instead of `"module"` and include that file in `sources`. All
-eight current effects work this way. A spec with any other key is refused, so a typo
+current effects work this way. A spec with any other key is refused, so a typo
 can't be silently ignored.
 
 ### 3. From bare RTL

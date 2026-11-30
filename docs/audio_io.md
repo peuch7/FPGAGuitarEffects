@@ -81,7 +81,7 @@ BCLK edge:  data changes on falling edges, sampled on rising edges
 ## Latency
 
 1. The ADC sample is complete at count 23 of a frame.
-2. The router finishes at most 115 MCLK clocks (about 29 BCLKs) later, around count 52.
+2. The router finishes at most 118 MCLK clocks (about 30 BCLKs) later, around count 53.
 3. `i2s_tx` loads it at the next count 0 and plays it during that frame.
 
 The FPGA therefore adds **one frame, about 21 µs**, plus whatever the effects add on

@@ -196,7 +196,7 @@ see:
 ```
 fx_cli: configuring the SSM2603 codec... ok
 
-Zybo guitar effects - 8 effects, 4 presets. Type 'help'.
+Zybo guitar effects - 10 effects, 4 presets. Type 'help'.
 presets 1-3: on the SD card
 chain: empty (dry signal)
 fx>

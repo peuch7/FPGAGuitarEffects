@@ -42,44 +42,52 @@
   <path d="M660,330 L770,330" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
   <text x="700.0" y="304.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="normal" fill="#4f5f75" text-anchor="middle">sample</text>
   <text x="700.0" y="320.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="normal" fill="#4f5f75" text-anchor="middle">+ knobs</text>
-  <path d="M770,164 L770,556" fill="none" stroke="#1e2b3c" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M770,153 L770,567" fill="none" stroke="#1e2b3c" stroke-width="2.2" stroke-linejoin="round"/>
   <circle cx="770" cy="330" r="4.5" fill="#1e2b3c"/>
-  <path d="M770,164 L810,164" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
-  <rect x="810" y="140" width="260" height="44" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
-  <text x="940.0" y="167.2" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Overdrive</text>
-  <path d="M1070,164 L1150,164" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
-  <path d="M770,220 L810,220" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
-  <rect x="810" y="196" width="260" height="44" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
-  <text x="940.0" y="223.2" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Distortion</text>
-  <path d="M1070,220 L1150,220" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
-  <path d="M770,276 L810,276" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
-  <rect x="810" y="252" width="260" height="44" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
-  <text x="940.0" y="279.2" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Delay</text>
-  <path d="M1070,276 L1150,276" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
-  <path d="M770,332 L810,332" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
-  <rect x="810" y="308" width="260" height="44" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
-  <text x="940.0" y="335.2" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Chorus</text>
-  <path d="M1070,332 L1150,332" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
-  <path d="M770,388 L810,388" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
-  <rect x="810" y="364" width="260" height="44" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
-  <text x="940.0" y="391.2" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Reverb</text>
-  <path d="M1070,388 L1150,388" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
-  <path d="M770,444 L810,444" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
-  <rect x="810" y="420" width="260" height="44" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
-  <text x="940.0" y="447.2" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Flanger</text>
-  <path d="M1070,444 L1150,444" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
-  <path d="M770,500 L810,500" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
-  <rect x="810" y="476" width="260" height="44" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
-  <text x="940.0" y="503.2" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Phaser</text>
-  <path d="M1070,500 L1150,500" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
-  <path d="M770,556 L810,556" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
-  <rect x="810" y="532" width="260" height="44" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
-  <text x="940.0" y="559.2" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Vibrato</text>
-  <path d="M1070,556 L1150,556" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
-  <path d="M1150,132 L1200,162 L1200,560 L1150,590 Z" fill="#cfe6e2" stroke="#3c8279" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M770,153 L810,153" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
+  <rect x="810" y="134" width="260" height="38" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
+  <text x="940.0" y="157.9" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Overdrive</text>
+  <path d="M1070,153 L1150,153" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
+  <path d="M770,199 L810,199" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
+  <rect x="810" y="180" width="260" height="38" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
+  <text x="940.0" y="203.9" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Distortion</text>
+  <path d="M1070,199 L1150,199" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
+  <path d="M770,245 L810,245" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
+  <rect x="810" y="226" width="260" height="38" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
+  <text x="940.0" y="249.9" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Delay</text>
+  <path d="M1070,245 L1150,245" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
+  <path d="M770,291 L810,291" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
+  <rect x="810" y="272" width="260" height="38" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
+  <text x="940.0" y="295.9" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Chorus</text>
+  <path d="M1070,291 L1150,291" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
+  <path d="M770,337 L810,337" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
+  <rect x="810" y="318" width="260" height="38" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
+  <text x="940.0" y="341.9" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Reverb</text>
+  <path d="M1070,337 L1150,337" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
+  <path d="M770,383 L810,383" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
+  <rect x="810" y="364" width="260" height="38" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
+  <text x="940.0" y="387.9" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Flanger</text>
+  <path d="M1070,383 L1150,383" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
+  <path d="M770,429 L810,429" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
+  <rect x="810" y="410" width="260" height="38" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
+  <text x="940.0" y="433.9" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Lowpass</text>
+  <path d="M1070,429 L1150,429" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
+  <path d="M770,475 L810,475" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
+  <rect x="810" y="456" width="260" height="38" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
+  <text x="940.0" y="479.9" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Highpass</text>
+  <path d="M1070,475 L1150,475" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
+  <path d="M770,521 L810,521" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
+  <rect x="810" y="502" width="260" height="38" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
+  <text x="940.0" y="525.9" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Phaser</text>
+  <path d="M1070,521 L1150,521" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
+  <path d="M770,567 L810,567" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
+  <rect x="810" y="548" width="260" height="38" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
+  <text x="940.0" y="571.9" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Vibrato</text>
+  <path d="M1070,567 L1150,567" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
+  <path d="M1150,126 L1200,156 L1200,566 L1150,596 Z" fill="#cfe6e2" stroke="#3c8279" stroke-width="2" stroke-linejoin="round"/>
   <text x="1175.0" y="365.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="normal" fill="#4f5f75" text-anchor="middle">pick</text>
-  <path d="M1200,360 L1300,360 L1300,610 L520,610 L520,450" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
-  <text x="910.0" y="601.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="normal" fill="#4f5f75" text-anchor="middle">processed sample</text>
+  <path d="M1200,360 L1300,360 L1300,618 L520,618 L520,450" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
+  <text x="910.0" y="611.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="normal" fill="#4f5f75" text-anchor="middle">processed sample</text>
   <rect x="60" y="650" width="140" height="46" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
   <text x="130.0" y="677.9" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Read slot</text>
   <rect x="235" y="650" width="140" height="46" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>

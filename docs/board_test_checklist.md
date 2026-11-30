@@ -120,7 +120,7 @@ there; the *if not* notes and INSTALL.md's troubleshooting table say where to lo
       without any input, so this proves MCLK, the I2S logic and the router are alive.
       *If NOT flowing*: LD3? The clocking wizard isn't locked, or the PS didn't
       release reset.
-- [x] `fx` lists 8 effects. `fx delay` shows ranges and defaults.
+- [x] `fx` lists 10 effects. `fx delay` shows ranges and defaults.
 - [x] `preset` lists `ambient`, `clean [power-on]`, `pedalboard`.
 - [x] `add delay`, then `show`: chain has 1 stage, router on bank 1, no flags. Then
       `clear`.
@@ -193,8 +193,11 @@ must stay off throughout.
   - [ ] `set delay delay_samples=6000` **while repeats are still sounding**. It
         switches to short repeats cleanly, with no half-second of garbage. This is
         the delay-shortening bug that was fixed.
-  - [ ] `set delay feedback=0.9` gives long trails; `set delay feedback=0` gives
-        one repeat.
+  - [ ] `set delay feedback=0.5` (the most it takes) gives long trails;
+        `set delay feedback=0` gives one repeat.
+  - [ ] `set delay mix=1.0` while playing loud: the repeats are as loud as the dry
+        sound, and the peaks clip cleanly rather than crackling (the output
+        saturates instead of wrapping).
 - [ ] **reverb:** `add reverb decay=0.85 mix=0.4` gives a room or hall tail.
       `set reverb damping=0.8` makes it darker.
 - [ ] **chorus:** `add chorus rate=1.0 depth=3.0 mix=0.5` gives a gentle wobble or
@@ -210,7 +213,15 @@ must stay off throughout.
 - [ ] **distortion:** turn the volume down first. `add distortion drive=16 tone=0.6
       level=0.3` gives hard clipping. `set distortion tone=0.1` makes it darker.
 - [ ] **overdrive:** `add overdrive drive=8.0 level=0.5` gives softer saturation than
-      distortion. `drive=1.0` should be nearly clean.
+      distortion. `drive=1.0` should be nearly clean. Turning `drive` up keeps the
+      loudness about the same. `set overdrive asymmetry=0.8` sounds warmer, with
+      more even harmonics.
+- [ ] **distortion, overdrive:** sweeping `drive` from low to high changes the
+      gain, not the volume, much.
+- [ ] **lowpass:** `add lowpass cutoff_hz=500` muffles the sound; `cutoff_hz=8000`
+      only softens the top.
+- [ ] **highpass:** `add highpass cutoff_hz=800` thins the sound out; `cutoff_hz=100`
+      only trims the lowest bass.
 
 ## 7. Chains and switching
 
@@ -225,8 +236,8 @@ must stay off throughout.
       REMOVE and + ADD EFFECT each do what the matching command does. The terminal
       echoes each one as a `[panel]` command.
 - [ ] **Worst case:** `clear`, then the seven slowest effects (`add chorus`, `add flanger`,
-      `add phaser`, `add vibrato`, `add reverb`, `add overdrive`, `add delay`). An
-      eighth `add distortion` says the chain is full.
+      `add phaser`, `add vibrato`, `add reverb`, `add overdrive`, `add distortion`). An
+      eighth `add delay` says the chain is full.
       `status` shows **no OVERRUN**, LD0 stays off, and LD2 is brighter.
 - [ ] Switch presets quickly while playing (`preset pedalboard`, `preset ambient`,
       `preset clean`, ...). No dropouts or stuck notes, and LD0 stays off. A small

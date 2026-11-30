@@ -16,7 +16,7 @@ The pedal is a Zynq-7010 (Digilent Zybo Z7-10).
   SSM2603 ADC ─ ac_recdat┼──►│ i2s_rx  ├─ sample ─────────►│ router_pl               │        │
    (LINE IN)             │   └─────────┘  + valid          │  routing.sv   walks the │        │
                          │   ┌─────────┐                   │               patch      │        │
-  SSM2603 DAC ◄ ac_pbdat ┼───┤ i2s_tx  │◄─ sample ─────────│  effect_bank  8 effects │        │
+  SSM2603 DAC ◄ ac_pbdat ┼───┤ i2s_tx  │◄─ sample ─────────│  effect_bank 10 effects │        │
    (HPH OUT)             │   └─────────┘  + valid          │  patch_ram    1 KB BRAM │        │
                          │   bclk_div: BCLK, edge strobes  └────────────▲────────────┘        │
                          │                                              │ BRAM port A          │
@@ -66,7 +66,7 @@ the audio side has no derived clocks to time.
 **Why the router runs on MCLK rather than a faster clock:**
 - The I2S modules already produce and consume samples in that domain, so audio
   never needs a clock-domain crossing.
-- 256 clocks per sample is plenty: the slowest possible chain (seven effects) takes 115.
+- 256 clocks per sample is plenty: the measured worst seven-stage chain takes 118.
 - Timing closure at 12.288 MHz is trivial.
 
 ## Resets
@@ -123,7 +123,7 @@ many effects there are.
 **Time: 256 MCLK clocks per sample.**
 - The router spends 6 clocks per sample, plus about 9 clocks per effect in the chain,
   plus each effect's own latency.
-- The slowest seven of the eight effects in one chain take 115 clocks.
+- The measured worst seven-stage chain takes 118 clocks.
 - A chain holds at most 7 effects.
 - `fx.py check` measures every effect and checks the worst possible chain.
 
@@ -134,6 +134,7 @@ many effects there are.
   - chorus: about 2.5 (2048-sample buffer and a 1024-entry sine ROM);
   - flanger, phaser, vibrato: none (their short lines and the phaser's table are
     LUT RAM and ROM, since block RAM is full);
+  - overdrive, distortion, lowpass, highpass: none;
   - patch RAM: 0.5.
 - That is about 50 of 60 on paper, but the last build reported all 60 in use: the
   delay line's 24-bit words leave part of each block empty, and reverb's fourth comb

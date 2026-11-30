@@ -55,11 +55,18 @@ module delay (
         end
     end
     
-    //we know this will fit in 40 bits (24 + 16), not 41
+    //dry at full level plus the delayed sample scaled by mix: up to twice full
+    //scale, so 41 bits, and saturated below rather than wrapped to the other rail
     //endpoint attenuation negligible (1/2^16)
-    assign sample_out_unscaled = cur_sample * $signed({1'b0, (16'hFFFF - mix)}) +
-                                 old_sample * $signed({1'b0, mix});
-                                 
+    logic signed [40:0] sample_out_sum;
+    logic signed [24:0] sample_out_wide;
+    assign sample_out_sum = cur_sample * $signed({1'b0, (16'hFFFF)}) +
+                            old_sample * $signed({1'b0, mix});
+    assign sample_out_wide = 25'(sample_out_sum >>> 16);
+    assign sample_out_unscaled = sample_out_wide > 25'sd8388607  ? 40'sd8388607 <<< 16
+                               : sample_out_wide < -25'sd8388608 ? -40'sd8388608 <<< 16
+                               : 40'(sample_out_sum);
+
     assign to_be_stored_unscaled = sample_in  * $signed({1'b0, (16'hFFFF - feedback)}) + 
                                    old_sample * $signed({1'b0, feedback});
     

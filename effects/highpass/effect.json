@@ -1,0 +1,21 @@
+{
+  "name": "highpass",
+  "description": "Adjustable first-order high-pass filter.",
+  "top": "highpass_top",
+  "sources": [
+    "rtl/highpass.sv",
+    "rtl/highpass_top.sv"
+  ],
+  "params": [
+    {
+      "name": "cutoff_hz",
+      "index": 0,
+      "default": 1000,
+      "scale": "raw",
+      "min": 100,
+      "max": 10000,
+      "unit": "Hz",
+      "doc": "Cutoff frequency from 100 to 10000 Hz."
+    }
+  ]
+}

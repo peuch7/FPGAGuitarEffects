@@ -6,7 +6,6 @@
       "effect": "overdrive",
       "params": {
         "drive": 2048,
-        "tone": 0.55,
         "level": 0.7
       }
     },

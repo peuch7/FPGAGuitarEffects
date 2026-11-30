@@ -20,22 +20,26 @@
   <text x="720.0" y="334.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="bold" fill="#3c8279" text-anchor="middle">Programmable Logic</text>
   <path d="M720,264 L720,300" fill="none" stroke="#3d5f8a" stroke-width="2.2" stroke-dasharray="7 5" marker-end="url(#h-data)" stroke-linejoin="round"/>
   <text x="732.0" y="287.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="normal" fill="#3d5f8a" text-anchor="start">effect order + knobs</text>
-  <rect x="426.0" y="352" width="140" height="48" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
-  <text x="496.0" y="381.2" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Overdrive</text>
-  <rect x="575.33" y="352" width="140" height="48" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
-  <text x="645.3" y="381.2" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Distortion</text>
-  <rect x="724.6600000000001" y="352" width="140" height="48" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
-  <text x="794.7" y="381.2" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Delay</text>
-  <rect x="873.99" y="352" width="140" height="48" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
-  <text x="944.0" y="381.2" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Chorus</text>
-  <rect x="426.0" y="410" width="140" height="48" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
-  <text x="496.0" y="439.2" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Reverb</text>
-  <rect x="575.33" y="410" width="140" height="48" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
-  <text x="645.3" y="439.2" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Flanger</text>
-  <rect x="724.6600000000001" y="410" width="140" height="48" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
-  <text x="794.7" y="439.2" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Phaser</text>
-  <rect x="873.99" y="410" width="140" height="48" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
-  <text x="944.0" y="439.2" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Vibrato</text>
+  <rect x="426.0" y="352" width="111.2" height="48" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
+  <text x="481.6" y="380.9" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Overdrive</text>
+  <rect x="545.2" y="352" width="111.2" height="48" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
+  <text x="600.8" y="380.9" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Distortion</text>
+  <rect x="664.4" y="352" width="111.2" height="48" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
+  <text x="720.0" y="380.9" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Delay</text>
+  <rect x="783.6" y="352" width="111.2" height="48" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
+  <text x="839.2" y="380.9" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Chorus</text>
+  <rect x="902.8" y="352" width="111.2" height="48" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
+  <text x="958.4" y="380.9" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Reverb</text>
+  <rect x="426.0" y="410" width="111.2" height="48" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
+  <text x="481.6" y="438.9" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Flanger</text>
+  <rect x="545.2" y="410" width="111.2" height="48" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
+  <text x="600.8" y="438.9" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Lowpass</text>
+  <rect x="664.4" y="410" width="111.2" height="48" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
+  <text x="720.0" y="438.9" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Highpass</text>
+  <rect x="783.6" y="410" width="111.2" height="48" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
+  <text x="839.2" y="438.9" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Phaser</text>
+  <rect x="902.8" y="410" width="111.2" height="48" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
+  <text x="958.4" y="438.9" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Vibrato</text>
   <path d="M720,462 L720,494" fill="none" stroke="#3c8279" stroke-width="2.2" marker-end="url(#h-teal)" marker-start="url(#h-teal)" stroke-linejoin="round"/>
   <text x="732.0" y="483.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="normal" fill="#3c8279" text-anchor="start">one effect at a time, in the chain&#x27;s order</text>
   <rect x="426" y="496" width="588" height="64" rx="10" fill="#cfe6e2" stroke="#3c8279" stroke-width="2"/>

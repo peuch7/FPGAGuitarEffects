@@ -27,6 +27,10 @@ set fx_rtl {
     effects/reverb/rtl/reverb_top.sv
     effects/flanger/rtl/flanger.sv
     effects/flanger/rtl/flanger_top.sv
+    effects/lowpass/rtl/lowpass.sv
+    effects/lowpass/rtl/lowpass_top.sv
+    effects/highpass/rtl/highpass.sv
+    effects/highpass/rtl/highpass_top.sv
     effects/phaser/rtl/phaser.sv
     effects/phaser/rtl/phaser_top.sv
     effects/vibrato/rtl/vibrato.sv

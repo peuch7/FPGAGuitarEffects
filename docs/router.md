@@ -51,7 +51,7 @@ Each **slot** is 8 words:
 | 5–7 | reserved |
 
 Effect ids come from `effects/registry.json`: 1 overdrive, 2 distortion, 3 delay,
-4 chorus, 5 reverb, 6 flanger, 7 phaser, 8 vibrato. They are append-only ([fx_tool.md](fx_tool.md#ids)).
+4 chorus, 5 reverb, 6 flanger, 7 lowpass, 8 highpass, 9 phaser, 10 vibrato. They are append-only ([fx_tool.md](fx_tool.md#ids)).
 
 A patch of *n* effects uses slots 0..n−1, followed by an END in slot *n*. With all 8
 slots filled and no END, the router stops after slot 7. The tools allow at most 7
@@ -91,15 +91,17 @@ IDLE ─sample_in_valid─► CTRL ─► BANK ─► STATUS ─► ID ─► DE
 
 | effect | clocks per stage |
 |---|---|
-| overdrive | 11 |
-| distortion | 10 |
+| overdrive | 13 |
+| distortion | 12 |
 | delay | 11 |
 | chorus | 22 |
 | reverb | 14 |
 | flanger | 18 |
+| lowpass | 10 |
+| highpass | 10 |
 | phaser | 17 |
 | vibrato | 16 |
-| the slowest seven in one chain (the most a chain holds), plus the 6 fixed | 115 of 256 |
+| the slowest seven in one chain (the most a chain holds), plus the 6 fixed | 118 of 256 |
 
 An effect that answers in the DISPATCH clock itself (zero latency) is accepted
 there too.
