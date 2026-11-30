@@ -32,8 +32,9 @@
 #define PANEL_ENC_MAIN      4       /* the one beside the screen: JC1, JC7, JC2 */
 #define PANEL_ENC_KNOB0     0       /* the four under the screen, left to right: */
                                     /* encoders KNOB0 .. KNOB0+3 (on JE, JE, JD, JD) */
-#define PANEL_ENC_REVERSE   0x00    /* bit k set: encoder k counts the other way (instead of
-                                       swapping its A and B wires) */
+#define PANEL_ENC_REVERSE   0x1F    /* bit k set: encoder k counts the other way (instead of
+                                       swapping its A and B wires). All five are reversed
+                                       on the built panel. */
 #define PANEL_POLL_HZ       2000    /* timer interrupt: encoders and the UART receive FIFO */
 #define PANEL_STEPS_PER_DETENT 4    /* 2 if it takes two clicks to move by one */
 #define PANEL_BTN_DEBOUNCE  20      /* polls a button must be stable (10 ms) */
