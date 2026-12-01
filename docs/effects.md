@@ -63,9 +63,9 @@ It never boosts: at drive 1.0 and below it is exactly 1.
 
 | slot | knob | scale | range | default | step | meaning |
 |---|---|---|---|---|---|---|
-| 0 | `drive` | raw, factor 0.00390625 | 1.0x..64.0x | 6.0x | 0.5x | Gain into the soft clipper, 1x to 64x (0 to 36 dB). The output level is compensated, so more drive means more grit, not more volume. |
-| 1 | `level` | q16, shown in % | 0%..100% | 70% | 1% | Output level. |
-| 2 | `asymmetry` | q16, shown in % | 0%..100% | 20% | 1% | 0% clips both halves alike; more drives the positive half harder for even harmonics, like a tube amp. |
+| 0 | `drive` | raw, factor 0.00390625 | 1.0x..255.0x | 6.0x | 0.1x | Gain into the soft clipper, 1x to 255x (0 to 48 dB). The output level is compensated, so more drive means more grit, not more volume. |
+| 1 | `level` | q16, shown in % | 0.0%..100.0% | 70.0% | 0.1% | Output level. |
+| 2 | `asymmetry` | q16, shown in % | 0.0%..100.0% | 20.0% | 0.1% | 0% clips both halves alike; more drives the positive half harder for even harmonics, like a tube amp. |
 
 **Latency:** 4 clocks. **Memory:** the tanh and compensation tables are read
 combinationally, so Vivado builds them from LUTs.
@@ -94,9 +94,9 @@ It is exactly 1 at drive 1.
 
 | slot | knob | scale | range | default | step | meaning |
 |---|---|---|---|---|---|---|
-| 0 | `drive` | raw | 1x..64x | 16x | 1x | Gain into the hard clipper, 1x to 64x (0 to 36 dB), as the overdrive. The output level is compensated. |
-| 1 | `tone` | q16, shown in % | 0%..100% | 50% | 1% | 0% is dark (about 800 Hz), 100% open (about 12 kHz). |
-| 2 | `level` | q16, shown in % | 0%..100% | 70% | 1% | Output level, after clipping. |
+| 0 | `drive` | raw | 1x..255x | 16x | 1x | Gain into the hard clipper, 1x to 255x (0 to 48 dB), as the overdrive. The output level is compensated. |
+| 1 | `tone` | q16, shown in % | 0.0%..100.0% | 50.0% | 0.1% | 0% is dark (about 800 Hz), 100% open (about 12 kHz). |
+| 2 | `level` | q16, shown in % | 0.0%..100.0% | 70.0% | 0.1% | Output level, after clipping. |
 
 **Latency:** 3 clocks: the clipper and tone filter, the compensation, the level.
 **Memory:** none.
@@ -115,9 +115,9 @@ buf[n] ← x · (1 − feedback) + d' · feedback
 
 | slot | knob | scale | range | default | step | meaning |
 |---|---|---|---|---|---|---|
-| 0 | `time` | raw, factor 0.0208333 | 20.0 ms..1000.0 ms | 350.0 ms | 10 ms | Delay time, 20 ms to 1 s. Slapback is 80-130 ms; a dotted eighth at 120 BPM is 375 ms. |
-| 1 | `feedback` | q16, shown in % | 0%..50% | 30% | 1% | How much of each repeat is fed back: 0% gives one repeat. Capped at 50%. |
-| 2 | `mix` | q16, shown in % | 0%..100% | 35% | 1% | Level of the repeats; the dry signal always passes at full level. |
+| 0 | `time` | raw, factor 0.0208333 | 20.0 ms..1000.0 ms | 350.0 ms | 1 ms | Delay time, 20 ms to 1 s. Slapback is 80-130 ms; a dotted eighth at 120 BPM is 375 ms. |
+| 1 | `feedback` | q16, shown in % | 0.0%..50.0% | 30.0% | 0.1% | How much of each repeat is fed back: 0% gives one repeat. Capped at 50%. |
+| 2 | `mix` | q16, shown in % | 0.0%..100.0% | 35.0% | 0.1% | Level of the repeats; the dry signal always passes at full level. |
 
 **Latency:** 2 clocks. **Memory:** 48000 × 24 bits, about 36 RAMB36, the largest
 single user of block RAM.
@@ -161,10 +161,10 @@ A 13-state sequencer handles each sample:
 
 | slot | knob | scale | range | default | step | meaning |
 |---|---|---|---|---|---|---|
-| 0 | `rate` | raw, factor 0.01 | 0.10 Hz..8.00 Hz | 0.80 Hz | 0.05 Hz | LFO speed, 0.1 to 8 Hz. |
-| 1 | `depth` | raw, factor 0.01 | 0.0 ms..5.0 ms | 2.0 ms | 0.1 ms | How far the delay swings either side of its centre, 0 to 5 ms. |
-| 2 | `mix` | q16, shown in % | 0%..100% | 50% | 1% | Dry/wet balance; 50% is the classic chorus. |
-| 3 | `delay` | raw, factor 0.1 | 1.0 ms..30.0 ms | 8.0 ms | 0.5 ms | The centre delay, 1 to 30 ms. Shorter is tighter; above about 20 ms it doubles. |
+| 0 | `rate` | raw, factor 0.01 | 0.10 Hz..8.00 Hz | 0.80 Hz | 0.01 Hz | LFO speed, 0.1 to 8 Hz. |
+| 1 | `depth` | raw, factor 0.01 | 0.00 ms..5.00 ms | 2.00 ms | 0.01 ms | How far the delay swings either side of its centre, 0 to 5 ms. |
+| 2 | `mix` | q16, shown in % | 0.0%..100.0% | 50.0% | 0.1% | Dry/wet balance; 50% is the classic chorus. |
+| 3 | `delay` | raw, factor 0.1 | 1.0 ms..30.0 ms | 8.0 ms | 0.1 ms | The centre delay, 1 to 30 ms. Shorter is tighter; above about 20 ms it doubles. |
 
 **Latency:** 13 clocks. **Memory:** 2048 × 24-bit buffer (42.7 ms, enough for
 `delay` + `depth` = 35 ms) and a 1024 × 24-bit sine table: about 2.5 RAMB36.
@@ -193,9 +193,9 @@ and results saturated.
 
 | slot | knob | scale | range | default | step | meaning |
 |---|---|---|---|---|---|---|
-| 0 | `decay` | q16, shown in % | 0%..98% | 70% | 1% | How long the tail rings. Capped at 98%. |
-| 1 | `damping` | q16, shown in % | 0%..99% | 30% | 1% | How fast the highs die away inside the tail. Capped at 99%. |
-| 2 | `mix` | q16, shown in % | 0%..100% | 25% | 1% | Dry/wet balance. |
+| 0 | `decay` | q16, shown in % | 0.0%..98.0% | 70.0% | 0.1% | How long the tail rings. Capped at 98%. |
+| 1 | `damping` | q16, shown in % | 0.0%..99.0% | 30.0% | 0.1% | How fast the highs die away inside the tail. Capped at 99%. |
+| 2 | `mix` | q16, shown in % | 0.0%..100.0% | 25.0% | 0.1% | Dry/wet balance. |
 
 **Latency:** about 5 clocks (combs, all-pass 1, all-pass 2, mix). **Memory:**
 8236 × 32 bits across six delay lines, about 10 RAMB36 after rounding each line up to
@@ -223,10 +223,10 @@ y     = (x + wet) / 2                             equal parts: the deepest notch
 
 | slot | knob | scale | range | default | step | meaning |
 |---|---|---|---|---|---|---|
-| 0 | `rate` | raw, factor 0.01 | 0.10 Hz..10.00 Hz | 0.40 Hz | 0.05 Hz | LFO speed, 0.1 to 10 Hz. |
-| 1 | `depth` | q16, shown in % | 0%..100% | 60% | 1% | How far the sweep travels above manual: 100% is 5 ms. |
-| 2 | `res` | q16, shown in % | 0%..95% | 50% | 1% | Resonance: feedback around the delay. Higher rings and whooshes more. Capped at 95%. |
-| 3 | `manual` | raw, factor 0.01 | 0.10 ms..5.00 ms | 1.00 ms | 0.05 ms | The shortest delay, where the sweep starts, 0.1 to 5 ms. |
+| 0 | `rate` | raw, factor 0.01 | 0.10 Hz..10.00 Hz | 0.40 Hz | 0.01 Hz | LFO speed, 0.1 to 10 Hz. |
+| 1 | `depth` | q16, shown in % | 0.0%..100.0% | 60.0% | 0.1% | How far the sweep travels above manual: 100% is 5 ms. |
+| 2 | `res` | q16, shown in % | 0.0%..95.0% | 50.0% | 0.1% | Resonance: feedback around the delay. Higher rings and whooshes more. Capped at 95%. |
+| 3 | `manual` | raw, factor 0.01 | 0.10 ms..5.00 ms | 1.00 ms | 0.01 ms | The shortest delay, where the sweep starts, 0.1 to 5 ms. |
 
 Four knobs, one per panel knob. There's no mix knob: like the BF-3, dry and wet are
 always equal, which gives the deepest notches.
@@ -250,7 +250,7 @@ y = y + α (x − y)              α = f / (f + fs/2π),  fs/2π = 7639
 
 | slot | knob | scale | range | default | step | meaning |
 |---|---|---|---|---|---|---|
-| 0 | `cutoff` | raw | 500 Hz..10000 Hz | 3000 Hz | 100 Hz | Cutoff frequency, 500 Hz to 10 kHz. Lower is darker. |
+| 0 | `cutoff` | raw | 500 Hz..10000 Hz | 3000 Hz | 10 Hz | Cutoff frequency, 500 Hz to 10 kHz. Lower is darker. |
 
 **Latency:** 1 clock. **Memory:** none.
 
@@ -271,7 +271,7 @@ y = α (y + x − x[n−1])         α = (fs/2π) / (f + fs/2π)
 
 | slot | knob | scale | range | default | step | meaning |
 |---|---|---|---|---|---|---|
-| 0 | `cutoff` | raw | 100 Hz..2000 Hz | 150 Hz | 10 Hz | Cutoff frequency, 100 Hz to 2 kHz. Higher is thinner. |
+| 0 | `cutoff` | raw | 100 Hz..2000 Hz | 150 Hz | 1 Hz | Cutoff frequency, 100 Hz to 2 kHz. Higher is thinner. |
 
 **Latency:** 1 clock. **Memory:** none.
 
@@ -306,10 +306,10 @@ y    = x · (1 − mix) + wet · mix
 
 | slot | knob | scale | range | default | step | meaning |
 |---|---|---|---|---|---|---|
-| 0 | `rate` | raw, factor 0.01 | 0.10 Hz..10.00 Hz | 0.50 Hz | 0.05 Hz | LFO speed, 0.1 to 10 Hz. |
-| 1 | `depth` | q16, shown in % | 0%..100% | 70% | 1% | How far the sweep travels: 0% parks it at about 175 Hz, 100% reaches 4 kHz. |
-| 2 | `res` | q16, shown in % | 0%..90% | 30% | 1% | Resonance: feedback around the all-passes. Higher is more vocal. Capped at 90%. |
-| 3 | `mix` | q16, shown in % | 0%..100% | 50% | 1% | Dry/wet balance; 50% gives the deepest notches. |
+| 0 | `rate` | raw, factor 0.01 | 0.10 Hz..10.00 Hz | 0.50 Hz | 0.01 Hz | LFO speed, 0.1 to 10 Hz. |
+| 1 | `depth` | q16, shown in % | 0.0%..100.0% | 70.0% | 0.1% | How far the sweep travels: 0% parks it at about 175 Hz, 100% reaches 4 kHz. |
+| 2 | `res` | q16, shown in % | 0.0%..90.0% | 30.0% | 0.1% | Resonance: feedback around the all-passes. Higher is more vocal. Capped at 90%. |
+| 3 | `mix` | q16, shown in % | 0.0%..100.0% | 50.0% | 0.1% | Dry/wet balance; 50% gives the deepest notches. |
 
 **Latency:** 8 clocks, one all-pass stage per clock through one multiplier.
 **Memory:** none; the 257-entry coefficient table is LUT ROM.
@@ -341,8 +341,8 @@ y     = buf[n − delay]                            linear interpolation, wet on
 
 | slot | knob | scale | range | default | step | meaning |
 |---|---|---|---|---|---|---|
-| 0 | `rate` | raw, factor 0.01 | 1.0 Hz..15.0 Hz | 5.0 Hz | 0.1 Hz | LFO speed, 1 to 15 Hz. |
-| 1 | `depth` | raw, factor 0.01 | 0.0 ms..4.0 ms | 1.0 ms | 0.1 ms | Swing either side of the centre delay, 0 to 4 ms. The pitch swings +-8 x rate x depth: 5 Hz and 1 ms is +-4%. |
+| 0 | `rate` | raw, factor 0.01 | 1.00 Hz..15.00 Hz | 5.00 Hz | 0.01 Hz | LFO speed, 1 to 15 Hz. |
+| 1 | `depth` | raw, factor 0.01 | 0.00 ms..4.00 ms | 1.00 ms | 0.01 ms | Swing either side of the centre delay, 0 to 4 ms. The pitch swings +-8 x rate x depth: 5 Hz and 1 ms is +-4%. |
 
 **The pitch swings ±8 × rate × depth:** 5 Hz and 1 ms is ±4%, about two thirds of a
 semitone; the full 15 Hz and 4 ms is a wild ±48%.

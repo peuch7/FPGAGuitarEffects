@@ -107,7 +107,6 @@ JE4.
 | **main** | move through the list | open, choose, drop | (0.6 s) back / cancel; on the home screen, jump to the top |
 | **knob 1** | change the value in the box above it | **bypass**: the whole chain out, or back in | |
 | **knobs 2, 3, 4** | change the value in the box above it | **load preset 1, 2, 3** | (1.5 s) **save** the chain as preset 1, 2, 3 |
-| **knob, pushed in while turning** | fine: a tenth of the usual step | | |
 
 - **Knob presses do the same thing on every screen,** whatever the boxes above show,
   so they work mid-song without navigating. The strip along the bottom of the screen
@@ -124,10 +123,11 @@ JE4.
   survive power-off. With no card in (a JTAG run, say) they work until power-off; the
   boot message and the save message say which ([firmware.md](firmware.md#stored-presets)).
 
-- **A knob step** comes from the effect's spec (`step`): 1% for the percent knobs (mix,
-  feedback, depth, ...), 10 ms for delay time, 0.05 Hz for LFO rates, 0.5x for overdrive
-  drive, 100 Hz and 10 Hz for the filters' cutoffs. Values always land on that grid, so
-  they read cleanly: `350.0 ms`, `35%`, `0.45 Hz`.
+- **A knob step** comes from the effect's spec (`step`): 0.1% for the percent knobs
+  (mix, feedback, depth, ...), 1 ms for delay time, 0.01 Hz for LFO rates, 0.01 ms for
+  modulation depths, 0.1x for the overdrive's drive and 1x for the distortion's, 10 Hz
+  for the lowpass cutoff and 1 Hz for the highpass. Values always land on that grid,
+  so they read cleanly: `350.0 ms`, `35.0%`, `0.45 Hz`.
 - **Spinning fast** moves 5 steps per click.
 - **Values stop at their limits;** they don't wrap.
 

@@ -8,7 +8,7 @@ Builds the same host binary as test_cli.py and plays scripted encoder events
   - every panel edit is echoed as a command, and replaying the echo through
     the CLI rebuilds the same chain: the two front ends are one implementation;
   - edits made over serial show up on the screen, and close a stale menu;
-  - knob steps, limits and fine steps;
+  - knob steps and limits;
   - knob presses: knob 1 bypasses the chain, knobs 2..4 load and save presets 1..3.
 
 Screenshots of the main screens go to build/sim/ui/*.png.
@@ -153,20 +153,20 @@ def main() -> int:
           "serial edit during MOVE: back to the chain, delay still selected")
     check(len(s) == 2 and any("BYPASS" in r for r in s[1]), "a serial level change leaves the menu open")
 
-    # 5. Knobs: limits, reset to default, fine steps, and the values the echo prints.
-    out, mem = run(cli, work, ["clear", "add delay", "@turn main 1", "@spin k3 30", "@wait 400",
+    # 5. Knobs: limits, steps, and the values the echo prints.
+    out, mem = run(cli, work, ["clear", "add delay", "@turn main 1", "@spin k3 200", "@wait 400",
                                "show"])
     check(active_chain_ok(mem, [stage("delay", mix=1.0)]), "a fast spin stops at the top of the range")
     out, mem = run(cli, work, ["clear", "add delay mix=0.9", "@turn main 1", "@hold k3", "@wait 400",
                                "@pushturn k3 3", "@wait 400", "@turn k3 1", "@wait 400"])
-    check(active_chain_ok(mem, [stage("delay", mix=0.91)]),
-          "pushed turns are fine steps, and a short hold changes nothing")
-    check(echoes(out) == ["set delay mix=90.3%", "set delay mix=91%"],
+    check(active_chain_ok(mem, [stage("delay", mix=0.904)]),
+          "pushed turns step as plain ones (no fine mode), and a short hold changes nothing")
+    check(echoes(out) == ["set delay mix=90.3%", "set delay mix=90.4%"],
           "one echo per settled knob, with the value it settled on; a pushed turn is no press")
     out, _ = run(cli, work, ["clear", "add delay", "@turn main 1", "@turn k3 2", "@turn k2 1", "@wait 400"])
-    # both step 1% (their specs' "step"): feedback 30% -> 31%, mix 35% -> 37%
-    check(echoes(out) == ["set delay feedback=31% mix=37%"], "knobs turned together echo as one set")
-    out, mem = run(cli, work, ["clear", "add delay", "@turn main 1", "@turn k1 -40", "@wait 400"])
+    # both step 0.1% (their specs' "step"): feedback 30% -> 30.1%, mix 35% -> 35.2%
+    check(echoes(out) == ["set delay feedback=30.1% mix=35.2%"], "knobs turned together echo as one set")
+    out, mem = run(cli, work, ["clear", "add delay", "@turn main 1", "@turn k1 -400", "@wait 400"])
     check(active_chain_ok(mem, [stage("delay", time=20.0)]), "a slow turn stops at the bottom too (20 ms)")
     out, _ = run(cli, work, ["@turn k1 4", "@turn k2 -10", "@wait 400"])
     check("[codec] line in 1.5 dB" in out and "[codec] line in 6.0 dB" in out and "7.5 dB" not in out

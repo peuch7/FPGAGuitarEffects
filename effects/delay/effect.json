@@ -16,7 +16,7 @@
       "max": 48000,
       "unit": "ms",
       "factor": 0.020833333333333332,
-      "step": 10,
+      "step": 1,
       "doc": "Delay time, 20 ms to 1 s. Slapback is 80-130 ms; a dotted eighth at 120 BPM is 375 ms."
     },
     {
@@ -26,7 +26,7 @@
       "scale": "q16",
       "max": 32768,
       "unit": "%",
-      "step": 0.01,
+      "step": 0.001,
       "doc": "How much of each repeat is fed back: 0% gives one repeat. Capped at 50%."
     },
     {
@@ -35,7 +35,7 @@
       "default": 0.35,
       "scale": "q16",
       "unit": "%",
-      "step": 0.01,
+      "step": 0.001,
       "doc": "Level of the repeats; the dry signal always passes at full level."
     }
   ]

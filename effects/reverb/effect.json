@@ -14,7 +14,7 @@
       "scale": "q16",
       "max": 64224,
       "unit": "%",
-      "step": 0.01,
+      "step": 0.001,
       "doc": "How long the tail rings. Capped at 98%."
     },
     {
@@ -24,7 +24,7 @@
       "scale": "q16",
       "max": 64880,
       "unit": "%",
-      "step": 0.01,
+      "step": 0.001,
       "doc": "How fast the highs die away inside the tail. Capped at 99%."
     },
     {
@@ -33,7 +33,7 @@
       "default": 0.25,
       "scale": "q16",
       "unit": "%",
-      "step": 0.01,
+      "step": 0.001,
       "doc": "Dry/wet balance."
     }
   ]

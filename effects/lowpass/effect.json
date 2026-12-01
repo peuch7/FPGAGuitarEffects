@@ -15,7 +15,7 @@
       "min": 500,
       "max": 10000,
       "unit": "Hz",
-      "step": 100,
+      "step": 10,
       "doc": "Cutoff frequency, 500 Hz to 10 kHz. Lower is darker."
     }
   ]

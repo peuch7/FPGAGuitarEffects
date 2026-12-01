@@ -14,7 +14,7 @@ make -C sim            # everything below, about 1.5 minutes
 | `make -C sim audio` | **the board's audio path, pin to pin**: right-channel ADC data reaches the router unchanged and in order; router output reaches the DAC on both channels; one frame of latency; no overrun | `sim/tb_audio_path.sv` |
 | `make -C sim delay` | shortening the delay's `time` while running wraps the delay's pointer immediately and the output is right afterwards (regression test) | `sim/tb_delay_wrap.sv` |
 | `make -C sim cli` | **the firmware's logic**: presets, add, insert, set, mv, rm, bypass, bypass all and clear leave exactly the right words in patch memory; presets 1–3 save, load, survive a restart, and work without a card; a corrupt preset file is ignored; bad commands change nothing; boot readback; the no-audio path; the C and Python knob parsers agree on about 1,600 values | `sim/host/test_cli.py` |
-| `make -C sim ui` | **the front panel**: panel edits write the same patch memory as the matching commands; **replaying the panel's `[panel]` echo through the CLI rebuilds the same chain**; serial edits appear on the screen and close stale menus; knob steps, limits, fine steps; knob presses (bypass all, load and save presets 1–3, a short hold saves nothing); screenshots | `sim/host/test_ui.py` |
+| `make -C sim ui` | **the front panel**: panel edits write the same patch memory as the matching commands; **replaying the panel's `[panel]` echo through the CLI rebuilds the same chain**; serial edits appear on the screen and close stale menus; knob steps and limits; knob presses (bypass all, load and save presets 1–3, a short hold saves nothing); screenshots | `sim/host/test_ui.py` |
 | `make -C sim gen-tests` | **the generator**: validation errors, append-only ids, atomic `add`, wrapper generation, generated-file encoding, bit-exact power-on image vs. ARM writes, effects added end to end lint and run | `scripts/tests/test_fx.py` |
 
 Every target exits non-zero on failure, so `make -C sim` is usable in CI.
@@ -129,8 +129,8 @@ Each event gets its own pass of the main loop, as on the board. The checks:
 - **Serial → screen:** `add`, `preset` and `rm` show up in the next `@dump`. An `rm`
   while a stage is being moved closes the move and keeps the selection; a `vol` doesn't
   close a menu.
-- **Knobs:** a fast spin stops at the range's top, a slow turn at its bottom; hold
-  restores the default; pushed turns step a tenth; the echo waits until a knob is
+- **Knobs:** a fast spin stops at the range's top, a slow turn at its bottom; pushed
+  turns step as plain ones and don't count as a press; the echo waits until a knob is
   still and prints the settled value; two knobs turned together echo as one `set`;
   the MASTER knobs step the codec 1.5 dB / 1 dB at a time.
 - **Bypass** from the panel and from the CLI write the same patch memory.

@@ -139,7 +139,7 @@ Wire it with the power off ([front_panel.md](front_panel.md#wiring)).
 - [ ] **Main encoder:** each click moves the highlight one row, both ways. Click on a
       stage opens its menu; hold goes back.
 - [ ] **Knobs 1 to 4:** on a stage row, each changes the box above it, one step per
-      click. Pushed in while turning, it moves in fine steps (and doesn't count as a
+      click. Pushed in while turning, it moves the same (and doesn't count as a
       press).
   - *Wrong way*: set its bit in `PANEL_ENC_REVERSE`. *Every other click*:
     `PANEL_STEPS_PER_DETENT` = 2. Note what you changed: ____
@@ -223,7 +223,7 @@ must stay off throughout.
 - [ ] **highpass:** `add highpass cutoff=800` thins the sound out; `cutoff=100` only
       trims the lowest bass.
 - [ ] **The panel shows real units:** delay time in ms (`350.0 MS`), the percent knobs
-      as `35%`, the LFO rates in Hz, drive as `6.0 X`.
+      as `35.0%`, the LFO rates in Hz, drive as `6.0 X`.
 
 ## 7. Chains and switching
 

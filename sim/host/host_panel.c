@@ -9,7 +9,7 @@
  *   @press <enc>, @release <enc>
  *   @click <enc>         press, 50 ms, release
  *   @hold <enc> [ms]     press, 700 ms (or ms), release
- *   @pushturn <enc> <n>  press, n detents 100 ms apart, release (fine steps)
+ *   @pushturn <enc> <n>  press, n detents 100 ms apart, release
  *   @wait <ms>           time passes, samples flow
  *   @dump                the screen as text ([lcd] lines)
  *   @snap <path>         the screen as a PPM image

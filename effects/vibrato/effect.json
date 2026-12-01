@@ -16,7 +16,7 @@
       "max": 1500,
       "unit": "Hz",
       "factor": 0.01,
-      "step": 0.1,
+      "step": 0.01,
       "doc": "LFO speed, 1 to 15 Hz."
     },
     {
@@ -28,7 +28,7 @@
       "max": 400,
       "unit": "ms",
       "factor": 0.01,
-      "step": 0.1,
+      "step": 0.01,
       "doc": "Swing either side of the centre delay, 0 to 4 ms. The pitch swings +-8 x rate x depth: 5 Hz and 1 ms is +-4%."
     }
   ]

@@ -346,19 +346,17 @@ static int done(chain_result_t r, const char *what)
 /* -- knobs ---------------------------------------------------------------------- */
 
 /* One detent in natural units: the knob's own step from its spec, or else about
- * 1% of the range, rounded to the nearest 1, 2 or 5 times a power of ten. A
- * tenth of that when fine, and never less than one raw step. */
-static double knob_step(const fx_knob_t *k, int fine)
+ * 1% of the range, rounded to the nearest 1, 2 or 5 times a power of ten; never
+ * less than one raw step. Turning a knob while it is pushed in moves the same. */
+static double knob_step(const fx_knob_t *k)
 {
     static const double nice[] = { 1.0, 2.0, 5.0, 10.0 };
     double raw1 = k->factor / (k->scale == FX_SCALE_Q16 ? (double)FX_KNOB_MAX : 1.0);
     double target = (knob_natural(k, k->max) - knob_natural(k, k->min)) / 100.0;
     double decade, step, best = 1e300;
 
-    if (k->step > 0.0) {
-        step = fine ? k->step / 10.0 : k->step;
-        return step < raw1 ? raw1 : step;
-    }
+    if (k->step > 0.0)
+        return k->step < raw1 ? raw1 : k->step;
     if (!(target > 0.0))
         return raw1;
     decade = pow(10.0, floor(log10(target)));
@@ -370,16 +368,14 @@ static double knob_step(const fx_knob_t *k, int fine)
             step = nice[i] * decade;
         }
     }
-    if (fine)
-        step /= 10.0;
     return step < raw1 ? raw1 : step;
 }
 
 /* The value `detents` steps on, snapped to the step grid so it prints and
  * parses back exactly, and clamped to the knob's range. */
-static uint16_t knob_turn(const fx_knob_t *k, uint16_t bits, int detents, int fine)
+static uint16_t knob_turn(const fx_knob_t *k, uint16_t bits, int detents)
 {
-    double step = knob_step(k, fine);
+    double step = knob_step(k);
     double v = (floor(knob_natural(k, bits) / step + 0.5) + detents) * step;
     uint16_t nb = knob_from_natural(k, v);
     if (nb == bits) {                  /* rounded back onto the same raw value: move one */
@@ -545,7 +541,7 @@ static void knobs(const panel_input_t *in)
             continue;
         kn = &fx->knobs[ki];
         old = bits[kn->slot];
-        bits[kn->slot] = knob_turn(kn, old, d, g_enc[e].down);
+        bits[kn->slot] = knob_turn(kn, old, d);
         if (bits[kn->slot] != old)
             changed |= 1u << ki;
     }

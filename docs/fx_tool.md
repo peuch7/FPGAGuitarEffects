@@ -79,7 +79,7 @@ added.
   "offset": 0.0,
   "default": 0.4,         // any value the knob accepts (see below); default 0
   "unit": "%",            // shown by the CLI and the panel; "%" on a q16 knob shows 0..100 %
-  "step": 0.01,           // natural units per panel detent (here 1%); default: about 1% of the range
+  "step": 0.001,          // natural units per panel detent (here 0.1%); default: about 1% of the range
   "doc": "...",           // shown by the CLI
   "port": "fb"            // with "module": the core port carrying this knob (default: the name)
 }
@@ -87,9 +87,9 @@ added.
 
 - **`"unit": "%"` on a q16 knob** shows it as 0..100 %, on the CLI (`mix=35%`) and the
   panel. Its values are still 0..1: `0.35` and `35%` both mean 35%.
-- **`step`** sets the panel's detent, in natural units (`0.01` for 1%, `10` for 10 ms,
-  `0.05` for 0.05 Hz). Pushed-in turns move a tenth of it. It also sets how many
-  decimals the value shows: `350.0 ms`, `0.45 Hz`, `35%`. A scaled raw knob (a
+- **`step`** sets the panel's detent, in natural units (`0.001` for 0.1%, `1` for
+  1 ms, `0.01` for 0.01 Hz). It also sets how many
+  decimals the value shows: `350.0 ms`, `0.45 Hz`, `35.0%`. A scaled raw knob (a
   `factor` other than 1) always shows a decimal point, since a plain integer would
   read back as the raw value.
 

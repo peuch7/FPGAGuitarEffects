@@ -3,61 +3,61 @@
 #include "fx_table.h"
 
 static const fx_knob_t knobs_overdrive[] = {
-    { "drive", 0, FX_SCALE_RAW, 256, 16384, 1536, 0.00390625, 0.0, 0.5, "x", "Gain into the soft clipper, 1x to 64x (0 to 36 dB). The output level is compensated, so more drive means more grit, not more volume." },
-    { "level", 1, FX_SCALE_Q16, 0, 65535, 45874, 1.0, 0.0, 0.01, "%", "Output level." },
-    { "asymmetry", 2, FX_SCALE_Q16, 0, 65535, 13107, 1.0, 0.0, 0.01, "%", "0% clips both halves alike; more drives the positive half harder for even harmonics, like a tube amp." },
+    { "drive", 0, FX_SCALE_RAW, 256, 65280, 1536, 0.00390625, 0.0, 0.1, "x", "Gain into the soft clipper, 1x to 255x (0 to 48 dB). The output level is compensated, so more drive means more grit, not more volume." },
+    { "level", 1, FX_SCALE_Q16, 0, 65535, 45874, 1.0, 0.0, 0.001, "%", "Output level." },
+    { "asymmetry", 2, FX_SCALE_Q16, 0, 65535, 13107, 1.0, 0.0, 0.001, "%", "0% clips both halves alike; more drives the positive half harder for even harmonics, like a tube amp." },
 };
 
 static const fx_knob_t knobs_distortion[] = {
-    { "drive", 0, FX_SCALE_RAW, 1, 64, 16, 1.0, 0.0, 1.0, "x", "Gain into the hard clipper, 1x to 64x (0 to 36 dB), as the overdrive. The output level is compensated." },
-    { "tone", 1, FX_SCALE_Q16, 0, 65535, 32768, 1.0, 0.0, 0.01, "%", "0% is dark (about 800 Hz), 100% open (about 12 kHz)." },
-    { "level", 2, FX_SCALE_Q16, 0, 65535, 45874, 1.0, 0.0, 0.01, "%", "Output level, after clipping." },
+    { "drive", 0, FX_SCALE_RAW, 1, 255, 16, 1.0, 0.0, 1.0, "x", "Gain into the hard clipper, 1x to 255x (0 to 48 dB), as the overdrive. The output level is compensated." },
+    { "tone", 1, FX_SCALE_Q16, 0, 65535, 32768, 1.0, 0.0, 0.001, "%", "0% is dark (about 800 Hz), 100% open (about 12 kHz)." },
+    { "level", 2, FX_SCALE_Q16, 0, 65535, 45874, 1.0, 0.0, 0.001, "%", "Output level, after clipping." },
 };
 
 static const fx_knob_t knobs_delay[] = {
-    { "time", 0, FX_SCALE_RAW, 960, 48000, 16800, 0.020833333333333332, 0.0, 10.0, "ms", "Delay time, 20 ms to 1 s. Slapback is 80-130 ms; a dotted eighth at 120 BPM is 375 ms." },
-    { "feedback", 1, FX_SCALE_Q16, 0, 32768, 19660, 1.0, 0.0, 0.01, "%", "How much of each repeat is fed back: 0% gives one repeat. Capped at 50%." },
-    { "mix", 2, FX_SCALE_Q16, 0, 65535, 22937, 1.0, 0.0, 0.01, "%", "Level of the repeats; the dry signal always passes at full level." },
+    { "time", 0, FX_SCALE_RAW, 960, 48000, 16800, 0.020833333333333332, 0.0, 1.0, "ms", "Delay time, 20 ms to 1 s. Slapback is 80-130 ms; a dotted eighth at 120 BPM is 375 ms." },
+    { "feedback", 1, FX_SCALE_Q16, 0, 32768, 19660, 1.0, 0.0, 0.001, "%", "How much of each repeat is fed back: 0% gives one repeat. Capped at 50%." },
+    { "mix", 2, FX_SCALE_Q16, 0, 65535, 22937, 1.0, 0.0, 0.001, "%", "Level of the repeats; the dry signal always passes at full level." },
 };
 
 static const fx_knob_t knobs_chorus[] = {
-    { "rate", 0, FX_SCALE_RAW, 10, 800, 80, 0.01, 0.0, 0.05, "Hz", "LFO speed, 0.1 to 8 Hz." },
-    { "depth", 1, FX_SCALE_RAW, 0, 500, 200, 0.01, 0.0, 0.1, "ms", "How far the delay swings either side of its centre, 0 to 5 ms." },
-    { "mix", 2, FX_SCALE_Q16, 0, 65535, 32768, 1.0, 0.0, 0.01, "%", "Dry/wet balance; 50% is the classic chorus." },
-    { "delay", 3, FX_SCALE_RAW, 10, 300, 80, 0.1, 0.0, 0.5, "ms", "The centre delay, 1 to 30 ms. Shorter is tighter; above about 20 ms it doubles." },
+    { "rate", 0, FX_SCALE_RAW, 10, 800, 80, 0.01, 0.0, 0.01, "Hz", "LFO speed, 0.1 to 8 Hz." },
+    { "depth", 1, FX_SCALE_RAW, 0, 500, 200, 0.01, 0.0, 0.01, "ms", "How far the delay swings either side of its centre, 0 to 5 ms." },
+    { "mix", 2, FX_SCALE_Q16, 0, 65535, 32768, 1.0, 0.0, 0.001, "%", "Dry/wet balance; 50% is the classic chorus." },
+    { "delay", 3, FX_SCALE_RAW, 10, 300, 80, 0.1, 0.0, 0.1, "ms", "The centre delay, 1 to 30 ms. Shorter is tighter; above about 20 ms it doubles." },
 };
 
 static const fx_knob_t knobs_reverb[] = {
-    { "decay", 0, FX_SCALE_Q16, 0, 64224, 45874, 1.0, 0.0, 0.01, "%", "How long the tail rings. Capped at 98%." },
-    { "damping", 1, FX_SCALE_Q16, 0, 64880, 19660, 1.0, 0.0, 0.01, "%", "How fast the highs die away inside the tail. Capped at 99%." },
-    { "mix", 2, FX_SCALE_Q16, 0, 65535, 16384, 1.0, 0.0, 0.01, "%", "Dry/wet balance." },
+    { "decay", 0, FX_SCALE_Q16, 0, 64224, 45874, 1.0, 0.0, 0.001, "%", "How long the tail rings. Capped at 98%." },
+    { "damping", 1, FX_SCALE_Q16, 0, 64880, 19660, 1.0, 0.0, 0.001, "%", "How fast the highs die away inside the tail. Capped at 99%." },
+    { "mix", 2, FX_SCALE_Q16, 0, 65535, 16384, 1.0, 0.0, 0.001, "%", "Dry/wet balance." },
 };
 
 static const fx_knob_t knobs_flanger[] = {
-    { "rate", 0, FX_SCALE_RAW, 10, 1000, 40, 0.01, 0.0, 0.05, "Hz", "LFO speed, 0.1 to 10 Hz." },
-    { "depth", 1, FX_SCALE_Q16, 0, 65535, 39321, 1.0, 0.0, 0.01, "%", "How far the sweep travels above manual: 100% is 5 ms." },
-    { "res", 2, FX_SCALE_Q16, 0, 62258, 32768, 1.0, 0.0, 0.01, "%", "Resonance: feedback around the delay. Higher rings and whooshes more. Capped at 95%." },
-    { "manual", 3, FX_SCALE_RAW, 10, 500, 100, 0.01, 0.0, 0.05, "ms", "The shortest delay, where the sweep starts, 0.1 to 5 ms." },
+    { "rate", 0, FX_SCALE_RAW, 10, 1000, 40, 0.01, 0.0, 0.01, "Hz", "LFO speed, 0.1 to 10 Hz." },
+    { "depth", 1, FX_SCALE_Q16, 0, 65535, 39321, 1.0, 0.0, 0.001, "%", "How far the sweep travels above manual: 100% is 5 ms." },
+    { "res", 2, FX_SCALE_Q16, 0, 62258, 32768, 1.0, 0.0, 0.001, "%", "Resonance: feedback around the delay. Higher rings and whooshes more. Capped at 95%." },
+    { "manual", 3, FX_SCALE_RAW, 10, 500, 100, 0.01, 0.0, 0.01, "ms", "The shortest delay, where the sweep starts, 0.1 to 5 ms." },
 };
 
 static const fx_knob_t knobs_lowpass[] = {
-    { "cutoff", 0, FX_SCALE_RAW, 500, 10000, 3000, 1.0, 0.0, 100.0, "Hz", "Cutoff frequency, 500 Hz to 10 kHz. Lower is darker." },
+    { "cutoff", 0, FX_SCALE_RAW, 500, 10000, 3000, 1.0, 0.0, 10.0, "Hz", "Cutoff frequency, 500 Hz to 10 kHz. Lower is darker." },
 };
 
 static const fx_knob_t knobs_highpass[] = {
-    { "cutoff", 0, FX_SCALE_RAW, 100, 2000, 150, 1.0, 0.0, 10.0, "Hz", "Cutoff frequency, 100 Hz to 2 kHz. Higher is thinner." },
+    { "cutoff", 0, FX_SCALE_RAW, 100, 2000, 150, 1.0, 0.0, 1.0, "Hz", "Cutoff frequency, 100 Hz to 2 kHz. Higher is thinner." },
 };
 
 static const fx_knob_t knobs_phaser[] = {
-    { "rate", 0, FX_SCALE_RAW, 10, 1000, 50, 0.01, 0.0, 0.05, "Hz", "LFO speed, 0.1 to 10 Hz." },
-    { "depth", 1, FX_SCALE_Q16, 0, 65535, 45874, 1.0, 0.0, 0.01, "%", "How far the sweep travels: 0% parks it at about 175 Hz, 100% reaches 4 kHz." },
-    { "res", 2, FX_SCALE_Q16, 0, 58982, 19660, 1.0, 0.0, 0.01, "%", "Resonance: feedback around the all-passes. Higher is more vocal. Capped at 90%." },
-    { "mix", 3, FX_SCALE_Q16, 0, 65535, 32768, 1.0, 0.0, 0.01, "%", "Dry/wet balance; 50% gives the deepest notches." },
+    { "rate", 0, FX_SCALE_RAW, 10, 1000, 50, 0.01, 0.0, 0.01, "Hz", "LFO speed, 0.1 to 10 Hz." },
+    { "depth", 1, FX_SCALE_Q16, 0, 65535, 45874, 1.0, 0.0, 0.001, "%", "How far the sweep travels: 0% parks it at about 175 Hz, 100% reaches 4 kHz." },
+    { "res", 2, FX_SCALE_Q16, 0, 58982, 19660, 1.0, 0.0, 0.001, "%", "Resonance: feedback around the all-passes. Higher is more vocal. Capped at 90%." },
+    { "mix", 3, FX_SCALE_Q16, 0, 65535, 32768, 1.0, 0.0, 0.001, "%", "Dry/wet balance; 50% gives the deepest notches." },
 };
 
 static const fx_knob_t knobs_vibrato[] = {
-    { "rate", 0, FX_SCALE_RAW, 100, 1500, 500, 0.01, 0.0, 0.1, "Hz", "LFO speed, 1 to 15 Hz." },
-    { "depth", 1, FX_SCALE_RAW, 0, 400, 100, 0.01, 0.0, 0.1, "ms", "Swing either side of the centre delay, 0 to 4 ms. The pitch swings +-8 x rate x depth: 5 Hz and 1 ms is +-4%." },
+    { "rate", 0, FX_SCALE_RAW, 100, 1500, 500, 0.01, 0.0, 0.01, "Hz", "LFO speed, 1 to 15 Hz." },
+    { "depth", 1, FX_SCALE_RAW, 0, 400, 100, 0.01, 0.0, 0.01, "ms", "Swing either side of the centre delay, 0 to 4 ms. The pitch swings +-8 x rate x depth: 5 Hz and 1 ms is +-4%." },
 };
 
 const fx_effect_t fx_effects[] = {

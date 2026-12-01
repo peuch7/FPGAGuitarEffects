@@ -15,7 +15,7 @@
       "min": 100,
       "max": 2000,
       "unit": "Hz",
-      "step": 10,
+      "step": 1,
       "doc": "Cutoff frequency, 100 Hz to 2 kHz. Higher is thinner."
     }
   ]

@@ -16,7 +16,7 @@
       "max": 1000,
       "unit": "Hz",
       "factor": 0.01,
-      "step": 0.05,
+      "step": 0.01,
       "doc": "LFO speed, 0.1 to 10 Hz."
     },
     {
@@ -25,7 +25,7 @@
       "default": 0.6,
       "scale": "q16",
       "unit": "%",
-      "step": 0.01,
+      "step": 0.001,
       "doc": "How far the sweep travels above manual: 100% is 5 ms."
     },
     {
@@ -35,7 +35,7 @@
       "scale": "q16",
       "max": 62258,
       "unit": "%",
-      "step": 0.01,
+      "step": 0.001,
       "doc": "Resonance: feedback around the delay. Higher rings and whooshes more. Capped at 95%."
     },
     {
@@ -47,7 +47,7 @@
       "max": 500,
       "unit": "ms",
       "factor": 0.01,
-      "step": 0.05,
+      "step": 0.01,
       "doc": "The shortest delay, where the sweep starts, 0.1 to 5 ms."
     }
   ]

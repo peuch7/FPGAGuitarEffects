@@ -14,11 +14,11 @@
       "default": 6.0,
       "scale": "raw",
       "min": 256,
-      "max": 16384,
+      "max": 65280,
       "unit": "x",
       "factor": 0.00390625,
-      "step": 0.5,
-      "doc": "Gain into the soft clipper, 1x to 64x (0 to 36 dB). The output level is compensated, so more drive means more grit, not more volume."
+      "step": 0.1,
+      "doc": "Gain into the soft clipper, 1x to 255x (0 to 48 dB). The output level is compensated, so more drive means more grit, not more volume."
     },
     {
       "name": "level",
@@ -26,7 +26,7 @@
       "default": 0.7,
       "scale": "q16",
       "unit": "%",
-      "step": 0.01,
+      "step": 0.001,
       "doc": "Output level."
     },
     {
@@ -35,7 +35,7 @@
       "default": 0.2,
       "scale": "q16",
       "unit": "%",
-      "step": 0.01,
+      "step": 0.001,
       "doc": "0% clips both halves alike; more drives the positive half harder for even harmonics, like a tube amp."
     }
   ],
