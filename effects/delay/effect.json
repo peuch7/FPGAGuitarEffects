@@ -1,6 +1,6 @@
 {
   "name": "delay",
-  "description": "Fixed delay line with feedback and a dry/wet mix.",
+  "description": "Delay line with feedback, the repeats added to the dry signal",
   "top": "delay_top",
   "sources": [
     "rtl/delay.sv",
@@ -8,29 +8,35 @@
   ],
   "params": [
     {
-      "name": "delay_samples",
+      "name": "time",
       "index": 0,
-      "default": 12000,
+      "default": 350.0,
       "scale": "raw",
-      "min": 0,
+      "min": 960,
       "max": 48000,
-      "unit": "samples",
-      "doc": "Delay length. 48000 samples = 1.0 s at 48 kHz."
+      "unit": "ms",
+      "factor": 0.020833333333333332,
+      "step": 10,
+      "doc": "Delay time, 20 ms to 1 s. Slapback is 80-130 ms; a dotted eighth at 120 BPM is 375 ms."
     },
     {
       "name": "feedback",
       "index": 1,
-      "default": 0.4,
+      "default": 0.3,
       "scale": "q16",
       "max": 32768,
-      "doc": "How much of the delayed signal is written back into the line. Maximum 50%; 0 = one repeat."
+      "unit": "%",
+      "step": 0.01,
+      "doc": "How much of each repeat is fed back: 0% gives one repeat. Capped at 50%."
     },
     {
       "name": "mix",
       "index": 2,
-      "default": 0.5,
+      "default": 0.35,
       "scale": "q16",
-      "doc": "Dry/wet balance. 0 = dry only, 1.0 = delayed only."
+      "unit": "%",
+      "step": 0.01,
+      "doc": "Level of the repeats; the dry signal always passes at full level."
     }
   ]
 }

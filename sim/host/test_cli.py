@@ -102,17 +102,17 @@ def main() -> int:
         check(active_chain_ok(mem, stages) and mem[rm.CTRL_WORD] == 1, f"preset {name} -> bank 1")
 
     # 2. Editing commands.
-    cmds = ["clear", "add delay delay_samples=24000 mix=0.5", "add reverb",
+    cmds = ["clear", "add delay time=500.0 mix=0.5", "add reverb",
             "insert 1 chorus rate=1.5 depth=3.0", "set delay feedback=45%", "mv 3 1"]
     expected = [stage("reverb"), stage("chorus", rate=1.5, depth=3.0),
-                stage("delay", delay_samples=24000, mix=0.5, feedback="45%")]
+                stage("delay", time=500.0, mix=0.5, feedback="45%")]
     out, mem = run(cli, work, cmds)
     check(active_chain_ok(mem, expected), "clear/add/insert/set/mv build the expected chain")
     check(mem[rm.CTRL_WORD] == len(cmds) % 2, "each edit switches bank once")
 
     # 3. Bad commands change nothing.
     bad = ["add nope", "add delay", "add delay", "set 5 mix=0.1", "set delay nope=1",
-           "set delay mix=2.0", "set delay delay_samples=60000", "rm 9", "mv 1 9", "frobnicate",
+           "set delay mix=2.0", "set delay time=2000.0", "rm 9", "mv 1 9", "frobnicate",
            "bypass 9", "bypass delay maybe"]
     out, mem = run(cli, work, ["clear"] + bad)
     check(active_chain_ok(mem, [stage("delay")]), "rejected commands leave the chain alone")
@@ -122,7 +122,7 @@ def main() -> int:
 
     # 4. At boot the CLI shows whatever the BRAM holds (the bitstream's power-on patch).
     out, _ = run(cli, work, ["show"], init=power_on_image("pedalboard"))
-    check("1. overdrive" in out and "drive=8.000" in out and "3. reverb" in out,
+    check("1. overdrive" in out and "drive=8.0 " in out and "3. reverb" in out,
           "boot reads back the power-on patch")
 
     # 5. No audio clock: a warning, not a hang.

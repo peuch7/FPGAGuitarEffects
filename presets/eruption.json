@@ -1,0 +1,39 @@
+{
+  "name": "eruption",
+  "description": "Eddie Van Halen, Eruption: the brown sound through a slow MXR Phase 90 (speed at 9 o'clock) and a touch of Echoplex.",
+  "stages": [
+    {
+      "effect": "overdrive",
+      "params": {
+        "drive": 24.0,
+        "level": "70%",
+        "asymmetry": "25%"
+      }
+    },
+    {
+      "effect": "phaser",
+      "params": {
+        "rate": 0.6,
+        "depth": "70%",
+        "res": "15%",
+        "mix": "50%"
+      }
+    },
+    {
+      "effect": "delay",
+      "params": {
+        "time": 270.0,
+        "feedback": "15%",
+        "mix": "20%"
+      }
+    },
+    {
+      "effect": "reverb",
+      "params": {
+        "decay": "55%",
+        "damping": "40%",
+        "mix": "20%"
+      }
+    }
+  ]
+}

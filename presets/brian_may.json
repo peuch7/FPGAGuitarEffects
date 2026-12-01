@@ -1,0 +1,36 @@
+{
+  "name": "brian_may",
+  "description": "Brian May (Queen), Brighton Rock: a treble booster into a cranked amp, with 800 ms repeats as loud as the dry signal.",
+  "stages": [
+    {
+      "effect": "highpass",
+      "params": {
+        "cutoff": 400
+      }
+    },
+    {
+      "effect": "overdrive",
+      "params": {
+        "drive": 16.0,
+        "level": "70%",
+        "asymmetry": "20%"
+      }
+    },
+    {
+      "effect": "delay",
+      "params": {
+        "time": 800.0,
+        "feedback": "30%",
+        "mix": "100%"
+      }
+    },
+    {
+      "effect": "reverb",
+      "params": {
+        "decay": "50%",
+        "damping": "40%",
+        "mix": "15%"
+      }
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "name": "slapback",
+  "description": "Rockabilly slapback: a single 110 ms repeat on a lightly driven amp.",
+  "stages": [
+    {
+      "effect": "overdrive",
+      "params": {
+        "drive": 3.0,
+        "level": "70%",
+        "asymmetry": "15%"
+      }
+    },
+    {
+      "effect": "delay",
+      "params": {
+        "time": 110.0,
+        "feedback": "0%",
+        "mix": "50%"
+      }
+    },
+    {
+      "effect": "reverb",
+      "params": {
+        "decay": "35%",
+        "damping": "50%",
+        "mix": "15%"
+      }
+    }
+  ]
+}

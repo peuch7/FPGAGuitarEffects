@@ -31,8 +31,8 @@ only source.
 ```
 
 - **Audio never touches the ARM.** Each sample goes through the effects listed in
-  the router's patch memory, in order. The slowest possible chain, seven of the ten effects, takes 118 of the
-  256 clocks available per sample.
+  the router's patch memory, in order. The slowest possible chain, seven of the ten
+  effects, takes 118 of the 256 clocks available per sample.
 - **The ARM only writes patch memory.** It holds two banks: the CLI writes the one
   the router isn't using, then flips a control word. A patch change never cuts a
   sample in half.
@@ -64,7 +64,7 @@ ordinary source: edit it in place.
 
 `effects/chorus/rtl/chorus_sine_table.svh` is also generated, by
 `effects/chorus/gen_sine_table.py`. Rerun that script if you change chorus's
-`base_ms` or `depth` knobs.
+`delay` or `depth` knobs.
 
 ## Effects
 
@@ -74,12 +74,12 @@ ordinary source: edit it in place.
 |---:|---|---|---|
 | 1 | overdrive | `drive`, `level`, `asymmetry` | soft-clipping (tanh) overdrive |
 | 2 | distortion | `drive`, `tone`, `level` | hard-clipping distortion with a tone control |
-| 3 | delay | `delay_samples`, `feedback`, `mix` | Fixed delay line with feedback and a dry/wet mix. |
-| 4 | chorus | `rate`, `depth`, `mix`, `base_ms` | LFO-modulated short delay mixed with the dry signal |
+| 3 | delay | `time`, `feedback`, `mix` | Delay line with feedback, the repeats added to the dry signal |
+| 4 | chorus | `rate`, `depth`, `mix`, `delay` | LFO-modulated short delay mixed with the dry signal |
 | 5 | reverb | `decay`, `damping`, `mix` | Schroeder reverb: four parallel combs into two allpass stages |
 | 6 | flanger | `rate`, `depth`, `res`, `manual` | Swept short delay with resonance, in the spirit of the Boss BF-3 |
-| 7 | lowpass | `cutoff_hz` | Adjustable first-order low-pass filter. |
-| 8 | highpass | `cutoff_hz` | Adjustable first-order high-pass filter. |
+| 7 | lowpass | `cutoff` | Adjustable first-order low-pass filter. |
+| 8 | highpass | `cutoff` | Adjustable first-order high-pass filter. |
 | 9 | phaser | `rate`, `depth`, `res`, `mix` | Four-stage swept all-pass phaser with resonance and mix |
 | 10 | vibrato | `rate`, `depth` | Pitch vibrato: a smoothly swept delay, wet only |
 
@@ -142,8 +142,9 @@ to build for the board.
 
 ## Known issues and limits
 
-- **Overdrive:** `drive` is a gain: `drive=8.0` is 8x. A plain integer is always the
-  raw field (Q8.8, so `drive=8` is 1/32x).
+- **Knob values:** a value with a decimal point or `%` is in the knob's units
+  (`drive=8.0` is 8x, `time=350.0` is 350 ms, `mix=35%`). A plain integer is the raw
+  field: `drive=8` is 8/256x, which the knob refuses as below its 1x minimum.
 - **Lowpass and highpass:** their cutoff reads high at the top of the range (a setting
   of 10000 Hz is about 6.4 kHz), and each computes its coefficient with a
   combinational divider that may need reworking if it fails timing

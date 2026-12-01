@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate the chorus LFO sine ROM and its fixed-point constants.
 
-Run it after changing the base_ms or depth knobs in effects/chorus/effect.json,
+Run it after changing the delay or depth knobs in effects/chorus/effect.json,
 since the delay scaling and buffer size are derived from them:
 
     python3 effects/chorus/gen_sine_table.py
@@ -71,7 +71,7 @@ def _samples_per_unit(param: dict) -> int:
     return round(SAMPLE_RATE / 1000.0 * ms_per_bit * (1 << DELAY_Q))
 
 
-BASE = _param("base_ms")
+BASE = _param("delay")
 DEPTH = _param("depth")
 DELAY_PER_BASE_UNIT = _samples_per_unit(BASE)
 DELAY_PER_DEPTH_UNIT = _samples_per_unit(DEPTH)
@@ -117,7 +117,7 @@ def main() -> int:
         "",
         "// Delay scaling, derived from effects/chorus/effect.json so the RTL",
         "// never restates a unit the spec owns.",
-        f"//   base_ms  : 1 bit = {BASE.get('factor', 1.0)} ms, max {BASE['max']}",
+        f"//   delay    : 1 bit = {BASE.get('factor', 1.0)} ms, max {BASE['max']}",
         f"//   depth    : 1 bit = {DEPTH.get('factor', 1.0)} ms, max {DEPTH['max']}",
         f"//   reach    : {_max_ms:.1f} ms = {_max_samples} samples -> buffer {MAX_DELAY_SAMPLES}",
         f"`define CHORUS_DELAY_Q             {DELAY_Q}",

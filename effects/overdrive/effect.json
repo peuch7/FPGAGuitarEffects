@@ -11,27 +11,32 @@
     {
       "name": "drive",
       "index": 0,
-      "default": 4.0,
+      "default": 6.0,
       "scale": "raw",
-      "min": 1,
-      "max": 65535,
+      "min": 256,
+      "max": 16384,
       "unit": "x",
-      "doc": "Gain into the tanh curve. Q8.8: 1.0 (raw 256) = unity, 8.0 (raw 2048) = 8x.",
-      "factor": 0.00390625
+      "factor": 0.00390625,
+      "step": 0.5,
+      "doc": "Gain into the soft clipper, 1x to 64x (0 to 36 dB). The output level is compensated, so more drive means more grit, not more volume."
     },
     {
       "name": "level",
       "index": 1,
-      "default": 0.5,
+      "default": 0.7,
       "scale": "q16",
-      "doc": "Output attenuation."
+      "unit": "%",
+      "step": 0.01,
+      "doc": "Output level."
     },
     {
       "name": "asymmetry",
       "index": 2,
-      "default": 0.0,
+      "default": 0.2,
       "scale": "q16",
-      "doc": "0 = symmetric; higher adds even harmonics."
+      "unit": "%",
+      "step": 0.01,
+      "doc": "0% clips both halves alike; more drives the positive half harder for even harmonics, like a tube amp."
     }
   ],
   "status": ""

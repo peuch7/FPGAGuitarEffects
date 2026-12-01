@@ -1,0 +1,23 @@
+{
+  "name": "vintage_phase",
+  "description": "A slow, vocal phaser on a clean tone, with a little room.",
+  "stages": [
+    {
+      "effect": "phaser",
+      "params": {
+        "rate": 0.4,
+        "depth": "80%",
+        "res": "50%",
+        "mix": "50%"
+      }
+    },
+    {
+      "effect": "reverb",
+      "params": {
+        "decay": "45%",
+        "damping": "40%",
+        "mix": "18%"
+      }
+    }
+  ]
+}

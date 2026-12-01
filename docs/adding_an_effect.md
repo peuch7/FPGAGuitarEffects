@@ -121,7 +121,7 @@ The files in `effects/<name>/` are ordinary source: edit them in place.
 - **A new source file:** add it to `sources` in `effect.json`, then run
   `fx.py add effects/<name>/effect.json`. That re-registers the effect with the same
   id, and finds any new `` `include``d headers by itself.
-- **The chorus's `base_ms` or `depth` knobs:** also rerun
+- **The chorus's `delay` or `depth` knobs:** also rerun
   `python3 effects/chorus/gen_sine_table.py`, which derives the chorus's delay
   scaling and buffer size from them.
 

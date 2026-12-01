@@ -57,7 +57,7 @@ _NUMBER = (int, float)
 _PARAM_TYPES = {
     "name": (str,), "index": (int,), "default": (int, float, str), "scale": (str,),
     "min": (int, type(None)), "max": (int, type(None)), "unit": (str,), "doc": (str,),
-    "factor": _NUMBER, "offset": _NUMBER, "port": (str, type(None)),
+    "factor": _NUMBER, "offset": _NUMBER, "port": (str, type(None)), "step": _NUMBER,
 }
 
 # Every key a spec may have; anything else is a typo and is refused.
@@ -83,6 +83,7 @@ class Param:
     factor: float = 1.0
     offset: float = 0.0
     port: Optional[str] = None
+    step: float = 0.0     # natural units per panel detent (0: about 1% of the range)
 
     @classmethod
     def from_json(cls, raw: dict, where: str) -> "Param":
@@ -115,6 +116,8 @@ class Param:
             out["offset"] = self.offset
         if self.port and self.port != self.name:
             out["port"] = self.port
+        if self.step:
+            out["step"] = self.step
         if self.doc:
             out["doc"] = self.doc
         return out
@@ -172,9 +175,17 @@ class Param:
         value = bits / PARAM_MAX if self.scale == "q16" else bits
         return value * self.factor + self.offset
 
+    @property
+    def percent(self) -> bool:
+        """A q16 knob with unit "%" reads 0..100 %; its values are still 0..1 (or "50%")."""
+        return self.scale == "q16" and self.unit == "%"
+
     def describe(self) -> str:
-        unit = f" {self.unit}" if self.unit else ""
-        kind = "0..1" if self.scale == "q16" else f"{self.natural(self.lo):g}..{self.natural(self.hi):g}"
+        lo, hi = self.natural(self.lo), self.natural(self.hi)
+        if self.percent:
+            kind, unit = f"{lo * 100:g}..{hi * 100:g}%", ""
+        else:
+            kind, unit = f"{lo:g}..{hi:g}", f" {self.unit}" if self.unit else ""
         return f"{self.name} [{kind}{unit}] default {self.default}"
 
 
@@ -328,6 +339,8 @@ class Spec:
                 raise SpecError(f"{where}: param {p.name} scale {p.scale!r} is not one of {SCALES}")
             if p.factor == 0:
                 raise SpecError(f"{where}: param {p.name} has factor 0")
+            if p.step < 0:
+                raise SpecError(f"{where}: param {p.name} has a negative step")
             if p.max is not None and int(p.max) > PARAM_MAX:
                 warnings.append(f"{self.name}.{p.name}: max {p.max} does not fit 16 bits; using {PARAM_MAX}")
             if p.lo > p.hi:

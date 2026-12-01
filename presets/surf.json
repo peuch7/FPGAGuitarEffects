@@ -1,0 +1,22 @@
+{
+  "name": "surf",
+  "description": "Surf: a clean amp drenched in bright reverb.",
+  "stages": [
+    {
+      "effect": "overdrive",
+      "params": {
+        "drive": 2.0,
+        "level": "70%",
+        "asymmetry": "10%"
+      }
+    },
+    {
+      "effect": "reverb",
+      "params": {
+        "decay": "85%",
+        "damping": "15%",
+        "mix": "50%"
+      }
+    }
+  ]
+}

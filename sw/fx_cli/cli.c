@@ -273,8 +273,9 @@ static void cmd_fx(int argc, char **argv)
         knob_format(k, k->min, lo, sizeof lo);
         knob_format(k, k->max, hi, sizeof hi);
         knob_format(k, k->def, def, sizeof def);
+        const char *unit = knob_is_percent(k) ? "" : k->unit;   /* "50%" carries its own */
         cli_printf("  %-14s %s..%s%s%s, default %s  (raw %u..%u)\n", k->name, lo, hi,
-                   *k->unit ? " " : "", k->unit, def, (unsigned)k->min, (unsigned)k->max);
+                   *unit ? " " : "", unit, def, (unsigned)k->min, (unsigned)k->max);
         if (*k->doc)
             cli_printf("  %-14s %s\n", "", k->doc);
     }

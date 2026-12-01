@@ -12,20 +12,28 @@
       "index": 0,
       "default": 0.7,
       "scale": "q16",
-      "doc": "Comb feedback. Higher = longer tail."
+      "max": 64224,
+      "unit": "%",
+      "step": 0.01,
+      "doc": "How long the tail rings. Capped at 98%."
     },
     {
       "name": "damping",
       "index": 1,
       "default": 0.3,
       "scale": "q16",
-      "doc": "Lowpass inside the comb loop, so highs decay first."
+      "max": 64880,
+      "unit": "%",
+      "step": 0.01,
+      "doc": "How fast the highs die away inside the tail. Capped at 99%."
     },
     {
       "name": "mix",
       "index": 2,
-      "default": 0.3,
+      "default": 0.25,
       "scale": "q16",
+      "unit": "%",
+      "step": 0.01,
       "doc": "Dry/wet balance."
     }
   ]

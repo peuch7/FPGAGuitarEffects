@@ -1,28 +1,29 @@
 {
   "name": "pedalboard",
-  "description": "Overdrive (8x) into delay into reverb.",
+  "description": "Overdrive into delay into reverb: a classic three-pedal board.",
   "stages": [
     {
       "effect": "overdrive",
       "params": {
-        "drive": 2048,
-        "level": 0.7
+        "drive": 8.0,
+        "level": "70%",
+        "asymmetry": "20%"
       }
     },
     {
       "effect": "delay",
       "params": {
-        "delay_samples": 14400,
-        "feedback": 0.35,
-        "mix": 0.3
+        "time": 300.0,
+        "feedback": "35%",
+        "mix": "30%"
       }
     },
     {
       "effect": "reverb",
       "params": {
-        "decay": 0.75,
-        "damping": 0.4,
-        "mix": 0.25
+        "decay": "75%",
+        "damping": "40%",
+        "mix": "25%"
       }
     }
   ]

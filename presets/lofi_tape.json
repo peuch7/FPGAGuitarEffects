@@ -1,0 +1,27 @@
+{
+  "name": "lofi_tape",
+  "description": "A worn tape: the highs rolled off and a slow pitch warble.",
+  "stages": [
+    {
+      "effect": "lowpass",
+      "params": {
+        "cutoff": 1800
+      }
+    },
+    {
+      "effect": "vibrato",
+      "params": {
+        "rate": 1.0,
+        "depth": 1.5
+      }
+    },
+    {
+      "effect": "reverb",
+      "params": {
+        "decay": "50%",
+        "damping": "60%",
+        "mix": "20%"
+      }
+    }
+  ]
+}

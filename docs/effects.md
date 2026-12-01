@@ -61,18 +61,18 @@ a 257-point table, 32 points per octave of drive, interpolated. It is calibrated
 sine at 0.1 of full scale comes out with the same RMS at any drive as at drive 1.0.
 It never boosts: at drive 1.0 and below it is exactly 1.
 
-| slot | knob | scale | range | default | meaning |
-|---|---|---|---|---|---|
-| 0 | `drive` | raw, factor 1/256 | 0.0039..256 x (raw 1..65535) | 4.0 x (raw 1024) | gain into the curve; 1.0 = unity |
-| 1 | `level` | q16 | 0..1 | 0.5 | output level |
-| 2 | `asymmetry` | q16 | 0..1 | 0 | 0 = symmetric; higher drives the positive half harder (up to 1.5x) and the negative softer (down to 0.5x), adding even harmonics |
+| slot | knob | scale | range | default | step | meaning |
+|---|---|---|---|---|---|---|
+| 0 | `drive` | raw, factor 0.00390625 | 1.0x..64.0x | 6.0x | 0.5x | Gain into the soft clipper, 1x to 64x (0 to 36 dB). The output level is compensated, so more drive means more grit, not more volume. |
+| 1 | `level` | q16, shown in % | 0%..100% | 70% | 1% | Output level. |
+| 2 | `asymmetry` | q16, shown in % | 0%..100% | 20% | 1% | 0% clips both halves alike; more drives the positive half harder for even harmonics, like a tube amp. |
 
 **Latency:** 4 clocks. **Memory:** the tanh and compensation tables are read
 combinationally, so Vivado builds them from LUTs.
 
 **Notes:**
 - `drive` is a gain in natural units: `drive=8.0` is 8x. A plain integer is the raw
-  Q8.8 field, so `drive=8` is 1/32x.
+  Q8.8 field (256 = 1x), so `drive=8` is refused as below the 1x minimum.
 
 ## distortion (id 2)
 
@@ -92,11 +92,11 @@ the knob's low 12 bits.
 of drive, calibrated so a sine at 0.1 of full scale keeps the RMS it has at drive 1.
 It is exactly 1 at drive 1.
 
-| slot | knob | scale | range | default | meaning |
-|---|---|---|---|---|---|
-| 0 | `drive` | raw | 1..64 | 4 | integer gain before clipping |
-| 1 | `tone` | q16 | 0..1 | 0.5 | 0 = dark (~800 Hz), 1 = open (~12 kHz) |
-| 2 | `level` | q16 | 0..1 | 0.5 | output level, after clipping |
+| slot | knob | scale | range | default | step | meaning |
+|---|---|---|---|---|---|---|
+| 0 | `drive` | raw | 1x..64x | 16x | 1x | Gain into the hard clipper, 1x to 64x (0 to 36 dB), as the overdrive. The output level is compensated. |
+| 1 | `tone` | q16, shown in % | 0%..100% | 50% | 1% | 0% is dark (about 800 Hz), 100% open (about 12 kHz). |
+| 2 | `level` | q16, shown in % | 0%..100% | 70% | 1% | Output level, after clipping. |
 
 **Latency:** 3 clocks: the clipper and tone filter, the compensation, the level.
 **Memory:** none.
@@ -108,16 +108,16 @@ It is exactly 1 at drive 1.
 A circular buffer of 48000 samples (1 s):
 
 ```
-d   = buf[n]                             the sample written delay_samples ago
+d   = buf[n]                             the sample written `time` ago (in samples: time × 48)
 y   = sat(x + d · mix)                   the dry signal always at full level
 buf[n] ← x · (1 − feedback) + d' · feedback
 ```
 
-| slot | knob | scale | range | default | meaning |
-|---|---|---|---|---|---|
-| 0 | `delay_samples` | raw | 0..48000 | 12000 (250 ms) | delay length; 48000 = 1 s |
-| 1 | `feedback` | q16 | 0..0.5 | 0.4 | share of the delayed signal written back; 0 = a single repeat. Capped at 0.5 |
-| 2 | `mix` | q16 | 0..1 | 0.5 | level of the repeats; 0 = dry only, 1 = repeats as loud as the dry signal |
+| slot | knob | scale | range | default | step | meaning |
+|---|---|---|---|---|---|---|
+| 0 | `time` | raw, factor 0.0208333 | 20.0 ms..1000.0 ms | 350.0 ms | 10 ms | Delay time, 20 ms to 1 s. Slapback is 80-130 ms; a dotted eighth at 120 BPM is 375 ms. |
+| 1 | `feedback` | q16, shown in % | 0%..50% | 30% | 1% | How much of each repeat is fed back: 0% gives one repeat. Capped at 50%. |
+| 2 | `mix` | q16, shown in % | 0%..100% | 35% | 1% | Level of the repeats; the dry signal always passes at full level. |
 
 **Latency:** 2 clocks. **Memory:** 48000 × 24 bits, about 36 RAMB36, the largest
 single user of block RAM.
@@ -125,17 +125,19 @@ single user of block RAM.
 **Notes:**
 - **Feedback uses the previous sample's read.** `d'` is the delayed sample read for
   the previous input, not the current one. The first repeat lands after exactly
-  `delay_samples`; later repeats are spaced one sample further apart. That's
+  `time`; later repeats are spaced one sample further apart. That's
   inaudible, but a reference model that feeds back the current read differs from
   this RTL by that one sample.
-- **Changing `delay_samples` while running is safe.** When the delay shrinks, the
+- **Changing `time` while running is safe.** When the delay shrinks, the
   write pointer wraps immediately if it is already past the new end. The regression
   test is `make -C sim delay`.
 - **Mix adds the repeats; it doesn't trade the dry signal for them.** Dry plus
   repeats can reach twice full scale, so the output saturates there rather than
   wrapping to the opposite rail.
 - **Feedback stops at 0.5:** `delay_top` clamps it, and the knob's range says so.
-- `delay_samples` above 48000 is clamped; 0 gives a one-sample delay.
+- **`time` is in milliseconds** (the factor is 1/48, so the RTL still gets samples:
+  350 ms is 16800). Its range, 20 ms to 1 s, is the knob's; the RTL clamps above 48000
+  samples, and 0 would give a one-sample delay.
 - `MAX_DELAY_SAMPLES` in `delay.sv` sets the buffer size. Halving it frees about 18
   RAMB36 if you need room for another memory-hungry effect.
 
@@ -145,7 +147,7 @@ single user of block RAM.
 
 ```
 lfo   = sin(2π · rate · t)                         1024-point table, interpolated
-delay = base_ms + depth · lfo                      fractional samples, at least 1
+delay = delay + depth · lfo                        fractional samples, at least 1
 wet   = buf[n − delay]                             linear interpolation between taps
 y     = x · (1 − mix) + wet · mix
 ```
@@ -157,19 +159,19 @@ A 13-state sequencer handles each sample:
 4. Read the two neighbouring buffer entries and interpolate.
 5. Mix.
 
-| slot | knob | scale | range | default | meaning |
-|---|---|---|---|---|---|
-| 0 | `rate` | raw, factor 0.01 | 0.10..8.00 Hz | 0.55 Hz | LFO frequency |
-| 1 | `depth` | raw, factor 0.01 | 0..10 ms | 2.2 ms | sweep either side of `base_ms` |
-| 2 | `mix` | q16 | 0..1 | 0.5 | dry/wet balance |
-| 3 | `base_ms` | raw, factor 0.1 | 0..30 ms | 8 ms | centre delay |
+| slot | knob | scale | range | default | step | meaning |
+|---|---|---|---|---|---|---|
+| 0 | `rate` | raw, factor 0.01 | 0.10 Hz..8.00 Hz | 0.80 Hz | 0.05 Hz | LFO speed, 0.1 to 8 Hz. |
+| 1 | `depth` | raw, factor 0.01 | 0.0 ms..5.0 ms | 2.0 ms | 0.1 ms | How far the delay swings either side of its centre, 0 to 5 ms. |
+| 2 | `mix` | q16, shown in % | 0%..100% | 50% | 1% | Dry/wet balance; 50% is the classic chorus. |
+| 3 | `delay` | raw, factor 0.1 | 1.0 ms..30.0 ms | 8.0 ms | 0.5 ms | The centre delay, 1 to 30 ms. Shorter is tighter; above about 20 ms it doubles. |
 
 **Latency:** 13 clocks. **Memory:** 2048 × 24-bit buffer (42.7 ms, enough for
-`base_ms` + `depth` = 40 ms) and a 1024 × 24-bit sine table: about 2.5 RAMB36.
+`delay` + `depth` = 35 ms) and a 1024 × 24-bit sine table: about 2.5 RAMB36.
 
 **Notes:**
 - **`chorus_sine_table.svh` is generated** by `effects/chorus/gen_sine_table.py` from
-  the `base_ms` and `depth` knob definitions: delay scaling, buffer size, the phase
+  the `delay` and `depth` knob definitions: delay scaling, buffer size, the phase
   increment per centi-hertz. **Rerun it if you change those knobs** in `effect.json`.
 - **No back-pressure.** A sample arriving less than 13 clocks after the previous one
   is dropped. The router never does that.
@@ -189,11 +191,11 @@ Delay-line samples are Q23 kept in 32 bits, which gives 8 bits of headroom so co
 recirculation can't wrap. Products are rounded (half an LSB added before the shift)
 and results saturated.
 
-| slot | knob | scale | range | default | meaning |
-|---|---|---|---|---|---|
-| 0 | `decay` | q16 | 0..1 (clamped to 0.98) | 0.7 | comb feedback; higher = longer tail |
-| 1 | `damping` | q16 | 0..1 (clamped to 0.99) | 0.3 | high-frequency loss in the loop |
-| 2 | `mix` | q16 | 0..1 | 0.3 | dry/wet balance |
+| slot | knob | scale | range | default | step | meaning |
+|---|---|---|---|---|---|---|
+| 0 | `decay` | q16, shown in % | 0%..98% | 70% | 1% | How long the tail rings. Capped at 98%. |
+| 1 | `damping` | q16, shown in % | 0%..99% | 30% | 1% | How fast the highs die away inside the tail. Capped at 99%. |
+| 2 | `mix` | q16, shown in % | 0%..100% | 25% | 1% | Dry/wet balance. |
 
 **Latency:** about 5 clocks (combs, all-pass 1, all-pass 2, mix). **Memory:**
 8236 × 32 bits across six delay lines, about 10 RAMB36 after rounding each line up to
@@ -219,12 +221,12 @@ buf[n] = x + res · wet                            saturated to 24 bits
 y     = (x + wet) / 2                             equal parts: the deepest notches
 ```
 
-| slot | knob | scale | range | default | meaning |
-|---|---|---|---|---|---|
-| 0 | `rate` | raw, factor 0.01 | 0.05..10.00 Hz | 0.4 Hz | LFO speed |
-| 1 | `depth` | q16 | 0..1 | 0.6 | how far the sweep travels above `manual`: 1.0 = 5 ms |
-| 2 | `res` | q16 | 0..1 | 0.5 | resonance (feedback), capped at 0.95 inside |
-| 3 | `manual` | raw, factor 0.01 | 0.10..5.00 ms | 1.0 ms | the shortest delay, where the sweep starts |
+| slot | knob | scale | range | default | step | meaning |
+|---|---|---|---|---|---|---|
+| 0 | `rate` | raw, factor 0.01 | 0.10 Hz..10.00 Hz | 0.40 Hz | 0.05 Hz | LFO speed, 0.1 to 10 Hz. |
+| 1 | `depth` | q16, shown in % | 0%..100% | 60% | 1% | How far the sweep travels above manual: 100% is 5 ms. |
+| 2 | `res` | q16, shown in % | 0%..95% | 50% | 1% | Resonance: feedback around the delay. Higher rings and whooshes more. Capped at 95%. |
+| 3 | `manual` | raw, factor 0.01 | 0.10 ms..5.00 ms | 1.00 ms | 0.05 ms | The shortest delay, where the sweep starts, 0.1 to 5 ms. |
 
 Four knobs, one per panel knob. There's no mix knob: like the BF-3, dry and wet are
 always equal, which gives the deepest notches.
@@ -246,9 +248,9 @@ full-scale squares, with `res` at its cap: within 12 LSB.
 y = y + α (x − y)              α = f / (f + fs/2π),  fs/2π = 7639
 ```
 
-| slot | knob | scale | range | default | meaning |
-|---|---|---|---|---|---|
-| 0 | `cutoff_hz` | raw | 100..10000 Hz | 1000 Hz | cutoff frequency |
+| slot | knob | scale | range | default | step | meaning |
+|---|---|---|---|---|---|---|
+| 0 | `cutoff` | raw | 500 Hz..10000 Hz | 3000 Hz | 100 Hz | Cutoff frequency, 500 Hz to 10 kHz. Lower is darker. |
 
 **Latency:** 1 clock. **Memory:** none.
 
@@ -267,9 +269,9 @@ y = y + α (x − y)              α = f / (f + fs/2π),  fs/2π = 7639
 y = α (y + x − x[n−1])         α = (fs/2π) / (f + fs/2π)
 ```
 
-| slot | knob | scale | range | default | meaning |
-|---|---|---|---|---|---|
-| 0 | `cutoff_hz` | raw | 100..10000 Hz | 1000 Hz | cutoff frequency |
+| slot | knob | scale | range | default | step | meaning |
+|---|---|---|---|---|---|---|
+| 0 | `cutoff` | raw | 100 Hz..2000 Hz | 150 Hz | 10 Hz | Cutoff frequency, 100 Hz to 2 kHz. Higher is thinner. |
 
 **Latency:** 1 clock. **Memory:** none.
 
@@ -302,12 +304,12 @@ wet  = AP(AP(AP(AP(v))))                         AP: y = a (v − y[n−1]) + v[
 y    = x · (1 − mix) + wet · mix
 ```
 
-| slot | knob | scale | range | default | meaning |
-|---|---|---|---|---|---|
-| 0 | `rate` | raw, factor 0.01 | 0.05..10.00 Hz | 0.5 Hz | LFO speed |
-| 1 | `depth` | q16 | 0..1 | 0.7 | how far the sweep travels: 0 parks it at 174 Hz, 1 reaches 4 kHz |
-| 2 | `res` | q16 | 0..1 | 0.3 | resonance (feedback), capped at 0.9 inside |
-| 3 | `mix` | q16 | 0..1 | 0.5 | dry/wet; 0.5, equal parts, gives the deepest notches |
+| slot | knob | scale | range | default | step | meaning |
+|---|---|---|---|---|---|---|
+| 0 | `rate` | raw, factor 0.01 | 0.10 Hz..10.00 Hz | 0.50 Hz | 0.05 Hz | LFO speed, 0.1 to 10 Hz. |
+| 1 | `depth` | q16, shown in % | 0%..100% | 70% | 1% | How far the sweep travels: 0% parks it at about 175 Hz, 100% reaches 4 kHz. |
+| 2 | `res` | q16, shown in % | 0%..90% | 30% | 1% | Resonance: feedback around the all-passes. Higher is more vocal. Capped at 90%. |
+| 3 | `mix` | q16, shown in % | 0%..100% | 50% | 1% | Dry/wet balance; 50% gives the deepest notches. |
 
 **Latency:** 8 clocks, one all-pass stage per clock through one multiplier.
 **Memory:** none; the 257-entry coefficient table is LUT ROM.
@@ -337,13 +339,13 @@ delay = 0.5 ms + depth · (1 + lfo)                fractional samples
 y     = buf[n − delay]                            linear interpolation, wet only
 ```
 
-| slot | knob | scale | range | default | meaning |
-|---|---|---|---|---|---|
-| 0 | `rate` | raw, factor 0.01 | 0.10..10.00 Hz | 5.0 Hz | LFO speed |
-| 1 | `depth` | raw, factor 0.01 | 0..5 ms | 1.0 ms | swing either side of the centre delay |
+| slot | knob | scale | range | default | step | meaning |
+|---|---|---|---|---|---|---|
+| 0 | `rate` | raw, factor 0.01 | 1.0 Hz..15.0 Hz | 5.0 Hz | 0.1 Hz | LFO speed, 1 to 15 Hz. |
+| 1 | `depth` | raw, factor 0.01 | 0.0 ms..4.0 ms | 1.0 ms | 0.1 ms | Swing either side of the centre delay, 0 to 4 ms. The pitch swings +-8 x rate x depth: 5 Hz and 1 ms is +-4%. |
 
 **The pitch swings ±8 × rate × depth:** 5 Hz and 1 ms is ±4%, about two thirds of a
-semitone; the full 10 Hz and 5 ms is a wild ±40%.
+semitone; the full 15 Hz and 4 ms is a wild ±48%.
 
 **Why not a triangle LFO,** as the flanger has: the pitch follows the delay's slope, so
 a triangle would make it jump between two values. The parabolic sine is within 6% of
@@ -364,8 +366,9 @@ and no table.
 - **Knob changes apply from the next sample routed through the effect.** The router
   latches knobs per effect just before dispatching it ([router.md](router.md)).
   Effects don't smooth knob changes, so a large jump (delay length, say) can click.
-- **Reset** (`rst_n`, from `rst_audio`) clears registers. Delay's buffer is cleared
-  only by reprogramming: its initial contents are zero, and it has no reset port.
+- **Reset** (`rst_n`, from `rst_audio`) clears registers, not memories. The delay
+  lines (delay, chorus, reverb, flanger, vibrato) start at zero when the FPGA is
+  programmed and are cleared only by reprogramming.
 
 ## Testing an effect
 

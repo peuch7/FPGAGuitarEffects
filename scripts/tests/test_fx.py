@@ -68,6 +68,13 @@ def repo(tmp_path) -> Project:
     return Project(Layout(tmp_path))
 
 
+def drop_presets_using(repo, effect: str) -> None:
+    """Every effect is in some preset, and remove refuses one a preset uses."""
+    for path in repo.layout.presets.glob("*.json"):
+        if f'"{effect}"' in path.read_text():
+            path.unlink()
+
+
 def tremolo_spec(tmp_path: Path) -> Path:
     (tmp_path / "in").mkdir(exist_ok=True)
     (tmp_path / "in" / "tremolo.sv").write_text(TREMOLO_SV)
@@ -138,8 +145,8 @@ def test_knob_value_rules():
     assert rate.to_bits("0.55") == 55 and rate.to_bits("8.0") == 800
     with pytest.raises(SpecError, match="outside"):
         rate.to_bits("0.05")                    # 5 is below min 10
-    samples = Spec.load(ROOT / "effects" / "delay" / "effect.json").by_name("delay_samples")
-    assert samples.to_bits("2.5") == 2 and samples.to_bits("3.5") == 4      # half to even
+    drive = Spec.load(ROOT / "effects" / "distortion" / "effect.json").by_name("drive")   # raw, factor 1
+    assert drive.to_bits("2.5") == 2 and drive.to_bits("3.5") == 4          # half to even
 
 
 @needs_verilator
@@ -166,6 +173,7 @@ def test_power_on_image_runs_like_the_same_preset_written_by_the_arm(repo, tmp_p
 # -- ids -------------------------------------------------------------------------
 
 def test_ids_are_append_only(repo, tmp_path):
+    drop_presets_using(repo, "distortion")
     assert repo.remove_effect("distortion") == 2
     assert repo.registry.retired == {"distortion": 2}
     fx_id = repo.import_effect(Spec.load(tremolo_spec(tmp_path)))
@@ -343,6 +351,7 @@ def test_new_effect_lints_and_runs_through_the_router(repo, tmp_path):
 
 @needs_verilator
 def test_retired_id_in_a_patch_is_bypassed_not_hung(repo, tmp_path):
+    drop_presets_using(repo, "distortion")
     repo.remove_effect("distortion")
     repo.gen()
     work = tmp_path / "work"

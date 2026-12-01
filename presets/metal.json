@@ -1,0 +1,34 @@
+{
+  "name": "metal",
+  "description": "Tight high gain: a high-pass before the clipper tightens the lows, a low-pass after tames the fizz.",
+  "stages": [
+    {
+      "effect": "highpass",
+      "params": {
+        "cutoff": 120
+      }
+    },
+    {
+      "effect": "distortion",
+      "params": {
+        "drive": 64,
+        "tone": "55%",
+        "level": "65%"
+      }
+    },
+    {
+      "effect": "lowpass",
+      "params": {
+        "cutoff": 6000
+      }
+    },
+    {
+      "effect": "reverb",
+      "params": {
+        "decay": "30%",
+        "damping": "50%",
+        "mix": "10%"
+      }
+    }
+  ]
+}

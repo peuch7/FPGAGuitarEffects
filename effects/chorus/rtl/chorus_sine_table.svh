@@ -20,9 +20,9 @@
 
 // Delay scaling, derived from effects/chorus/effect.json so the RTL
 // never restates a unit the spec owns.
-//   base_ms  : 1 bit = 0.1 ms, max 300
-//   depth    : 1 bit = 0.01 ms, max 1000
-//   reach    : 40.0 ms = 1922 samples -> buffer 2048
+//   delay    : 1 bit = 0.1 ms, max 300
+//   depth    : 1 bit = 0.01 ms, max 500
+//   reach    : 35.0 ms = 1682 samples -> buffer 2048
 `define CHORUS_DELAY_Q             20
 `define CHORUS_DELAY_PER_BASE_UNIT  5033165
 `define CHORUS_DELAY_PER_DEPTH_UNIT 503316

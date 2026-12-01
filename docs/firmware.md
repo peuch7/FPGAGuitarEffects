@@ -96,14 +96,19 @@ Neither front end waits for the other.
 ## Boot
 
 ```
+fx_cli: built Nov 30 2026 21:33:41
 fx_cli: configuring the SSM2603 codec... ok
 fx_cli: reading the router's patch memory (stuck here = no bitstream)... ok
-Zybo guitar effects - 10 effects, 3 presets. Type 'help'.
+fx_cli: front panel started (encoder reverse mask 0x1F)
+Zybo guitar effects - 10 effects, 20 presets. Type 'help'.
 presets 1-3: on the SD card
 chain: empty (dry signal)
 fx>
 ```
 
+0. **The build stamp:** when this firmware was compiled. If it isn't the build you
+   just made, the board is running an older one (an old `BOOT.BIN` on the SD card, a
+   checkout that wasn't pulled).
 1. **`codec_init()`** resets and configures the codec. It prints `NO ANSWER on I2C` if
    the codec does not acknowledge.
 2. **`patch_init()`** reads the active bank back from patch memory into the shadow
@@ -115,8 +120,9 @@ fx>
    design, nothing answers on AXI and the CPU stalls on this line, which is why the
    message says so.
 3. **`panel_init()`** sets up the display link, the encoders and the timer, and
-   `ui_init()` draws the first screen. If the XSA has no SPI1 or PS GPIO, it prints
-   `front panel NOT started` and the command line runs alone.
+   `ui_init()` draws the first screen; the line it prints shows the
+   `PANEL_ENC_REVERSE` mask this build was compiled with. If the XSA has no SPI1 or
+   PS GPIO, it prints `front panel NOT started` and the command line runs alone.
 4. The banner says where presets 1–3 are kept ([below](#stored-presets)), then prints
    the chain. If the active bank held effect ids this build doesn't know (an older
    bitstream), it also prints a note; the router skips or bypasses such ids too.

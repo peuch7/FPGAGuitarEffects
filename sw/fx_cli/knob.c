@@ -178,21 +178,47 @@ void fmt_fixed(char *buf, size_t len, double v, int decimals)
         snprintf(buf, len, "%s%ld.%0*ld", v < 0 && q ? "-" : "", q / scale, decimals, q % scale);
 }
 
+int knob_is_percent(const fx_knob_t *k)
+{
+    return k->scale == FX_SCALE_Q16 && strcmp(k->unit, "%") == 0;
+}
+
+/* As many places as a step needs: 10 ms -> 0, 0.05 Hz -> 2, 1% -> 0. Without a
+ * step, a q16 knob's 0.001 or a raw knob's factor sets it. */
+static int knob_decimals(const fx_knob_t *k)
+{
+    double s = k->step > 0.0 ? k->step : k->scale == FX_SCALE_Q16 ? 0.001 : k->factor;
+    int decimals = 0;
+    if (knob_is_percent(k))
+        s *= 100.0;
+    while (s < 0.999 && decimals < 4) {
+        s *= 10.0;
+        ++decimals;
+    }
+    /* A scaled raw knob needs its point: "350" would read back as raw 350, not 350 ms. */
+    if (decimals == 0 && !knob_is_percent(k) && (k->factor != 1.0 || k->offset != 0.0))
+        decimals = 1;
+    return decimals;
+}
+
+static void format_places(const fx_knob_t *k, uint16_t bits, char *buf, size_t len, int decimals)
+{
+    if (knob_is_percent(k)) {
+        size_t n;
+        fmt_fixed(buf, len, knob_natural(k, bits) * 100.0, decimals);
+        n = strlen(buf);
+        if (n + 1 < len) {
+            buf[n] = '%';
+            buf[n + 1] = '\0';
+        }
+    } else {
+        fmt_fixed(buf, len, knob_natural(k, bits), decimals);
+    }
+}
+
 void knob_format(const fx_knob_t *k, uint16_t bits, char *buf, size_t len)
 {
-    int decimals = 0;
-    double f = k->factor;
-
-    if (k->scale == FX_SCALE_Q16) {
-        decimals = 3;
-    } else {
-        /* As many places as the step size needs: 0.01 Hz -> 2. */
-        while (f < 0.999 && decimals < 4) {
-            f *= 10.0;
-            ++decimals;
-        }
-    }
-    fmt_fixed(buf, len, knob_natural(k, bits), decimals);
+    format_places(k, bits, buf, len, knob_decimals(k));
 }
 
 uint16_t knob_from_natural(const fx_knob_t *k, double v)
@@ -207,7 +233,11 @@ void knob_format_exact(const fx_knob_t *k, uint16_t bits, char *buf, size_t len)
 {
     const char *err;
     uint16_t back;
-    knob_format(k, bits, buf, len);
-    if (knob_parse(k, buf, &back, &err) || back != bits)
-        snprintf(buf, len, "%u", (unsigned)bits);
+    int d0 = knob_decimals(k);
+    for (int d = d0; d <= d0 + 4; ++d) {
+        format_places(k, bits, buf, len, d);
+        if (!knob_parse(k, buf, &back, &err) && back == bits)
+            return;
+    }
+    snprintf(buf, len, "%u", (unsigned)bits);
 }

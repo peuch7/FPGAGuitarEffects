@@ -10,26 +10,31 @@
     {
       "name": "drive",
       "index": 0,
-      "default": 4,
+      "default": 16,
       "scale": "raw",
       "min": 1,
       "max": 64,
       "unit": "x",
-      "doc": "Pre-clip gain. The clip threshold stays at full scale."
+      "step": 1,
+      "doc": "Gain into the hard clipper, 1x to 64x (0 to 36 dB), as the overdrive. The output level is compensated."
     },
     {
       "name": "tone",
       "index": 1,
       "default": 0.5,
       "scale": "q16",
-      "doc": "0 = dark (~800 Hz one-pole), 1 = open (~12 kHz)."
+      "unit": "%",
+      "step": 0.01,
+      "doc": "0% is dark (about 800 Hz), 100% open (about 12 kHz)."
     },
     {
       "name": "level",
       "index": 2,
-      "default": 0.5,
+      "default": 0.7,
       "scale": "q16",
-      "doc": "Output attenuation, applied after clipping."
+      "unit": "%",
+      "step": 0.01,
+      "doc": "Output level, after clipping."
     }
   ]
 }

@@ -1,0 +1,30 @@
+{
+  "name": "slash",
+  "description": "Slash (Guns N' Roses), Sweet Child O' Mine intro: a cranked Marshall, and the Roland SRV-2000's 318 ms delay at feedback 30.",
+  "stages": [
+    {
+      "effect": "overdrive",
+      "params": {
+        "drive": 20.0,
+        "level": "70%",
+        "asymmetry": "30%"
+      }
+    },
+    {
+      "effect": "delay",
+      "params": {
+        "time": 318.0,
+        "feedback": "30%",
+        "mix": "35%"
+      }
+    },
+    {
+      "effect": "reverb",
+      "params": {
+        "decay": "40%",
+        "damping": "50%",
+        "mix": "15%"
+      }
+    }
+  ]
+}

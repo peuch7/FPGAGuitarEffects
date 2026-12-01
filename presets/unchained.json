@@ -1,0 +1,31 @@
+{
+  "name": "unchained",
+  "description": "In the style of Van Halen's Unchained: a slow, deep flanger on a high-gain rhythm (approximate settings).",
+  "stages": [
+    {
+      "effect": "overdrive",
+      "params": {
+        "drive": 24.0,
+        "level": "70%",
+        "asymmetry": "25%"
+      }
+    },
+    {
+      "effect": "flanger",
+      "params": {
+        "rate": 0.15,
+        "depth": "90%",
+        "res": "70%",
+        "manual": 0.6
+      }
+    },
+    {
+      "effect": "reverb",
+      "params": {
+        "decay": "40%",
+        "damping": "50%",
+        "mix": "15%"
+      }
+    }
+  ]
+}

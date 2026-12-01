@@ -150,7 +150,8 @@ typedef struct {{
     uint16_t    def;
     double      factor;
     double      offset;
-    const char *unit;
+    double      step;         /* natural units per panel detent; 0: about 1% of the range */
+    const char *unit;         /* "%" on a q16 knob: shown as 0..100 % */
     const char *doc;
 }} fx_knob_t;
 
@@ -200,7 +201,8 @@ def fx_table_c(effects: Sequence[Tuple[Spec, int]],
             scale = "FX_SCALE_Q16" if p.scale == "q16" else "FX_SCALE_RAW"
             out.append(
                 f"    {{ {c_string(p.name)}, {p.index}, {scale}, {p.lo}, {p.hi}, {defaults[p.index]}, "
-                f"{c_double(p.factor)}, {c_double(p.offset)}, {c_string(p.unit)}, {c_string(p.doc)} }},"
+                f"{c_double(p.factor)}, {c_double(p.offset)}, {c_double(p.step)}, {c_string(p.unit)}, "
+                f"{c_string(p.doc)} }},"
             )
         if not spec.params:
             out.append("    { 0 },")

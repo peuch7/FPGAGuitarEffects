@@ -12,11 +12,12 @@
       "index": 0,
       "default": 5.0,
       "scale": "raw",
-      "min": 10,
-      "max": 1000,
+      "min": 100,
+      "max": 1500,
       "unit": "Hz",
       "factor": 0.01,
-      "doc": "LFO speed. Stored in centi-hertz: 100 = 1.00 Hz."
+      "step": 0.1,
+      "doc": "LFO speed, 1 to 15 Hz."
     },
     {
       "name": "depth",
@@ -24,10 +25,11 @@
       "default": 1.0,
       "scale": "raw",
       "min": 0,
-      "max": 500,
+      "max": 400,
       "unit": "ms",
       "factor": 0.01,
-      "doc": "Swing either side of the centre delay. The pitch swings +-8 x rate x depth: 5 Hz and 1 ms is +-4%."
+      "step": 0.1,
+      "doc": "Swing either side of the centre delay, 0 to 4 ms. The pitch swings +-8 x rate x depth: 5 Hz and 1 ms is +-4%."
     }
   ]
 }

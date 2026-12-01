@@ -1,0 +1,23 @@
+{
+  "name": "jet_flanger",
+  "description": "A slow, resonant flanger on distortion: the jet plane taking off.",
+  "stages": [
+    {
+      "effect": "distortion",
+      "params": {
+        "drive": 16,
+        "tone": "60%",
+        "level": "70%"
+      }
+    },
+    {
+      "effect": "flanger",
+      "params": {
+        "rate": 0.12,
+        "depth": "100%",
+        "res": "90%",
+        "manual": 0.3
+      }
+    }
+  ]
+}

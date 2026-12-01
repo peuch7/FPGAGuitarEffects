@@ -3,67 +3,67 @@
 #include "fx_table.h"
 
 static const fx_knob_t knobs_overdrive[] = {
-    { "drive", 0, FX_SCALE_RAW, 1, 65535, 1024, 0.00390625, 0.0, "x", "Gain into the tanh curve. Q8.8: 1.0 (raw 256) = unity, 8.0 (raw 2048) = 8x." },
-    { "level", 1, FX_SCALE_Q16, 0, 65535, 32768, 1.0, 0.0, "", "Output attenuation." },
-    { "asymmetry", 2, FX_SCALE_Q16, 0, 65535, 0, 1.0, 0.0, "", "0 = symmetric; higher adds even harmonics." },
+    { "drive", 0, FX_SCALE_RAW, 256, 16384, 1536, 0.00390625, 0.0, 0.5, "x", "Gain into the soft clipper, 1x to 64x (0 to 36 dB). The output level is compensated, so more drive means more grit, not more volume." },
+    { "level", 1, FX_SCALE_Q16, 0, 65535, 45874, 1.0, 0.0, 0.01, "%", "Output level." },
+    { "asymmetry", 2, FX_SCALE_Q16, 0, 65535, 13107, 1.0, 0.0, 0.01, "%", "0% clips both halves alike; more drives the positive half harder for even harmonics, like a tube amp." },
 };
 
 static const fx_knob_t knobs_distortion[] = {
-    { "drive", 0, FX_SCALE_RAW, 1, 64, 4, 1.0, 0.0, "x", "Pre-clip gain. The clip threshold stays at full scale." },
-    { "tone", 1, FX_SCALE_Q16, 0, 65535, 32768, 1.0, 0.0, "", "0 = dark (~800 Hz one-pole), 1 = open (~12 kHz)." },
-    { "level", 2, FX_SCALE_Q16, 0, 65535, 32768, 1.0, 0.0, "", "Output attenuation, applied after clipping." },
+    { "drive", 0, FX_SCALE_RAW, 1, 64, 16, 1.0, 0.0, 1.0, "x", "Gain into the hard clipper, 1x to 64x (0 to 36 dB), as the overdrive. The output level is compensated." },
+    { "tone", 1, FX_SCALE_Q16, 0, 65535, 32768, 1.0, 0.0, 0.01, "%", "0% is dark (about 800 Hz), 100% open (about 12 kHz)." },
+    { "level", 2, FX_SCALE_Q16, 0, 65535, 45874, 1.0, 0.0, 0.01, "%", "Output level, after clipping." },
 };
 
 static const fx_knob_t knobs_delay[] = {
-    { "delay_samples", 0, FX_SCALE_RAW, 0, 48000, 12000, 1.0, 0.0, "samples", "Delay length. 48000 samples = 1.0 s at 48 kHz." },
-    { "feedback", 1, FX_SCALE_Q16, 0, 32768, 26214, 1.0, 0.0, "", "How much of the delayed signal is written back into the line. Maximum 50%; 0 = one repeat." },
-    { "mix", 2, FX_SCALE_Q16, 0, 65535, 32768, 1.0, 0.0, "", "Dry/wet balance. 0 = dry only, 1.0 = delayed only." },
+    { "time", 0, FX_SCALE_RAW, 960, 48000, 16800, 0.020833333333333332, 0.0, 10.0, "ms", "Delay time, 20 ms to 1 s. Slapback is 80-130 ms; a dotted eighth at 120 BPM is 375 ms." },
+    { "feedback", 1, FX_SCALE_Q16, 0, 32768, 19660, 1.0, 0.0, 0.01, "%", "How much of each repeat is fed back: 0% gives one repeat. Capped at 50%." },
+    { "mix", 2, FX_SCALE_Q16, 0, 65535, 22937, 1.0, 0.0, 0.01, "%", "Level of the repeats; the dry signal always passes at full level." },
 };
 
 static const fx_knob_t knobs_chorus[] = {
-    { "rate", 0, FX_SCALE_RAW, 10, 800, 55, 0.01, 0.0, "Hz", "LFO frequency. Stored in centi-hertz: 100 = 1.00 Hz." },
-    { "depth", 1, FX_SCALE_RAW, 0, 1000, 220, 0.01, 0.0, "ms", "Peak sweep either side of base_ms. Stored in 0.01 ms steps." },
-    { "mix", 2, FX_SCALE_Q16, 0, 65535, 32768, 1.0, 0.0, "", "Dry/wet balance." },
-    { "base_ms", 3, FX_SCALE_RAW, 0, 300, 80, 0.1, 0.0, "ms", "Centre delay. Stored in 0.1 ms steps; capped at 30 ms, beyond which it stops being a chorus and the buffer grows." },
+    { "rate", 0, FX_SCALE_RAW, 10, 800, 80, 0.01, 0.0, 0.05, "Hz", "LFO speed, 0.1 to 8 Hz." },
+    { "depth", 1, FX_SCALE_RAW, 0, 500, 200, 0.01, 0.0, 0.1, "ms", "How far the delay swings either side of its centre, 0 to 5 ms." },
+    { "mix", 2, FX_SCALE_Q16, 0, 65535, 32768, 1.0, 0.0, 0.01, "%", "Dry/wet balance; 50% is the classic chorus." },
+    { "delay", 3, FX_SCALE_RAW, 10, 300, 80, 0.1, 0.0, 0.5, "ms", "The centre delay, 1 to 30 ms. Shorter is tighter; above about 20 ms it doubles." },
 };
 
 static const fx_knob_t knobs_reverb[] = {
-    { "decay", 0, FX_SCALE_Q16, 0, 65535, 45874, 1.0, 0.0, "", "Comb feedback. Higher = longer tail." },
-    { "damping", 1, FX_SCALE_Q16, 0, 65535, 19660, 1.0, 0.0, "", "Lowpass inside the comb loop, so highs decay first." },
-    { "mix", 2, FX_SCALE_Q16, 0, 65535, 19660, 1.0, 0.0, "", "Dry/wet balance." },
+    { "decay", 0, FX_SCALE_Q16, 0, 64224, 45874, 1.0, 0.0, 0.01, "%", "How long the tail rings. Capped at 98%." },
+    { "damping", 1, FX_SCALE_Q16, 0, 64880, 19660, 1.0, 0.0, 0.01, "%", "How fast the highs die away inside the tail. Capped at 99%." },
+    { "mix", 2, FX_SCALE_Q16, 0, 65535, 16384, 1.0, 0.0, 0.01, "%", "Dry/wet balance." },
 };
 
 static const fx_knob_t knobs_flanger[] = {
-    { "rate", 0, FX_SCALE_RAW, 5, 1000, 40, 0.01, 0.0, "Hz", "LFO speed. Stored in centi-hertz: 100 = 1.00 Hz." },
-    { "depth", 1, FX_SCALE_Q16, 0, 65535, 39321, 1.0, 0.0, "", "How far the sweep travels above manual: 1.0 = 5 ms. 0 parks the notches at manual." },
-    { "res", 2, FX_SCALE_Q16, 0, 65535, 32768, 1.0, 0.0, "", "Resonance: feedback around the delay. Higher rings and whooshes more; capped at 0.95." },
-    { "manual", 3, FX_SCALE_RAW, 10, 500, 100, 0.01, 0.0, "ms", "Shortest delay, where the sweep starts. Stored in 0.01 ms steps (0.10..5.00 ms)." },
+    { "rate", 0, FX_SCALE_RAW, 10, 1000, 40, 0.01, 0.0, 0.05, "Hz", "LFO speed, 0.1 to 10 Hz." },
+    { "depth", 1, FX_SCALE_Q16, 0, 65535, 39321, 1.0, 0.0, 0.01, "%", "How far the sweep travels above manual: 100% is 5 ms." },
+    { "res", 2, FX_SCALE_Q16, 0, 62258, 32768, 1.0, 0.0, 0.01, "%", "Resonance: feedback around the delay. Higher rings and whooshes more. Capped at 95%." },
+    { "manual", 3, FX_SCALE_RAW, 10, 500, 100, 0.01, 0.0, 0.05, "ms", "The shortest delay, where the sweep starts, 0.1 to 5 ms." },
 };
 
 static const fx_knob_t knobs_lowpass[] = {
-    { "cutoff_hz", 0, FX_SCALE_RAW, 100, 10000, 1000, 1.0, 0.0, "Hz", "Cutoff frequency from 100 to 10000 Hz." },
+    { "cutoff", 0, FX_SCALE_RAW, 500, 10000, 3000, 1.0, 0.0, 100.0, "Hz", "Cutoff frequency, 500 Hz to 10 kHz. Lower is darker." },
 };
 
 static const fx_knob_t knobs_highpass[] = {
-    { "cutoff_hz", 0, FX_SCALE_RAW, 100, 10000, 1000, 1.0, 0.0, "Hz", "Cutoff frequency from 100 to 10000 Hz." },
+    { "cutoff", 0, FX_SCALE_RAW, 100, 2000, 150, 1.0, 0.0, 10.0, "Hz", "Cutoff frequency, 100 Hz to 2 kHz. Higher is thinner." },
 };
 
 static const fx_knob_t knobs_phaser[] = {
-    { "rate", 0, FX_SCALE_RAW, 5, 1000, 50, 0.01, 0.0, "Hz", "LFO speed. Stored in centi-hertz: 100 = 1.00 Hz." },
-    { "depth", 1, FX_SCALE_Q16, 0, 65535, 45874, 1.0, 0.0, "", "How far the sweep travels: 0 parks it at about 175 Hz, 1 sweeps up to 4 kHz (log scale)." },
-    { "res", 2, FX_SCALE_Q16, 0, 65535, 19660, 1.0, 0.0, "", "Resonance: feedback around the all-passes. Higher sharpens the notches; capped at 0.9." },
-    { "mix", 3, FX_SCALE_Q16, 0, 65535, 32768, 1.0, 0.0, "", "Dry/wet balance. 0.5, equal parts, gives the deepest notches." },
+    { "rate", 0, FX_SCALE_RAW, 10, 1000, 50, 0.01, 0.0, 0.05, "Hz", "LFO speed, 0.1 to 10 Hz." },
+    { "depth", 1, FX_SCALE_Q16, 0, 65535, 45874, 1.0, 0.0, 0.01, "%", "How far the sweep travels: 0% parks it at about 175 Hz, 100% reaches 4 kHz." },
+    { "res", 2, FX_SCALE_Q16, 0, 58982, 19660, 1.0, 0.0, 0.01, "%", "Resonance: feedback around the all-passes. Higher is more vocal. Capped at 90%." },
+    { "mix", 3, FX_SCALE_Q16, 0, 65535, 32768, 1.0, 0.0, 0.01, "%", "Dry/wet balance; 50% gives the deepest notches." },
 };
 
 static const fx_knob_t knobs_vibrato[] = {
-    { "rate", 0, FX_SCALE_RAW, 10, 1000, 500, 0.01, 0.0, "Hz", "LFO speed. Stored in centi-hertz: 100 = 1.00 Hz." },
-    { "depth", 1, FX_SCALE_RAW, 0, 500, 100, 0.01, 0.0, "ms", "Swing either side of the centre delay. The pitch swings +-8 x rate x depth: 5 Hz and 1 ms is +-4%." },
+    { "rate", 0, FX_SCALE_RAW, 100, 1500, 500, 0.01, 0.0, 0.1, "Hz", "LFO speed, 1 to 15 Hz." },
+    { "depth", 1, FX_SCALE_RAW, 0, 400, 100, 0.01, 0.0, 0.1, "ms", "Swing either side of the centre delay, 0 to 4 ms. The pitch swings +-8 x rate x depth: 5 Hz and 1 ms is +-4%." },
 };
 
 const fx_effect_t fx_effects[] = {
     { "overdrive", 1, 3, knobs_overdrive, "soft-clipping (tanh) overdrive" },
     { "distortion", 2, 3, knobs_distortion, "hard-clipping distortion with a tone control" },
-    { "delay", 3, 3, knobs_delay, "Fixed delay line with feedback and a dry/wet mix." },
+    { "delay", 3, 3, knobs_delay, "Delay line with feedback, the repeats added to the dry signal" },
     { "chorus", 4, 4, knobs_chorus, "LFO-modulated short delay mixed with the dry signal" },
     { "reverb", 5, 3, knobs_reverb, "Schroeder reverb: four parallel combs into two allpass stages" },
     { "flanger", 6, 4, knobs_flanger, "Swept short delay with resonance, in the spirit of the Boss BF-3" },
@@ -75,10 +75,27 @@ const fx_effect_t fx_effects[] = {
 const unsigned fx_n_effects = 10;
 
 const fx_preset_t fx_presets[] = {
-    { "ambient", "Chorus into a long, soft delay into a big reverb.", 3, { { 4, { 80, 250, 26214, 80, 0, 0, 0, 0 } }, { 3, { 21600, 29491, 22937, 0, 0, 0, 0, 0 } }, { 5, { 55705, 19660, 26214, 0, 0, 0, 0, 0 } } } },
+    { "ambient", "Chorus into a long, soft delay into a big reverb.", 3, { { 4, { 80, 250, 26214, 80, 0, 0, 0, 0 } }, { 3, { 21600, 29491, 26214, 0, 0, 0, 0, 0 } }, { 5, { 58982, 19660, 29491, 0, 0, 0, 0, 0 } } } },
+    { "brian_may", "Brian May (Queen), Brighton Rock: a treble booster into a cranked amp, with 800 ms repeats as loud as the dry signal.", 4, { { 8, { 400, 0, 0, 0, 0, 0, 0, 0 } }, { 1, { 4096, 45874, 13107, 0, 0, 0, 0, 0 } }, { 3, { 38400, 19660, 65535, 0, 0, 0, 0, 0 } }, { 5, { 32768, 26214, 9830, 0, 0, 0, 0, 0 } } } },
     { "clean", "No effects: the dry signal, straight through.", 0, { { 0 } } },
-    { "pedalboard", "Overdrive (8x) into delay into reverb.", 3, { { 1, { 2048, 45874, 0, 0, 0, 0, 0, 0 } }, { 3, { 14400, 22937, 19660, 0, 0, 0, 0, 0 } }, { 5, { 49151, 26214, 16384, 0, 0, 0, 0, 0 } } } },
+    { "cobain", "Kurt Cobain (Nirvana), Come As You Are: a clean amp through a Small Clone chorus, depth up and rate just below halfway.", 2, { { 4, { 120, 400, 32768, 80, 0, 0, 0, 0 } }, { 5, { 19660, 32768, 7864, 0, 0, 0, 0, 0 } } } },
+    { "eruption", "Eddie Van Halen, Eruption: the brown sound through a slow MXR Phase 90 (speed at 9 o'clock) and a touch of Echoplex.", 4, { { 1, { 6144, 45874, 16384, 0, 0, 0, 0, 0 } }, { 9, { 60, 45874, 9830, 32768, 0, 0, 0, 0 } }, { 3, { 12960, 9830, 13107, 0, 0, 0, 0, 0 } }, { 5, { 36044, 26214, 13107, 0, 0, 0, 0, 0 } } } },
+    { "gilmour", "David Gilmour (Pink Floyd), Comfortably Numb solo: Big Muff sustain into a 480 ms delay with four or five repeats, and a big hall.", 3, { { 2, { 40, 29491, 45874, 0, 0, 0, 0, 0 } }, { 3, { 23040, 26214, 22937, 0, 0, 0, 0, 0 } }, { 5, { 55705, 26214, 19660, 0, 0, 0, 0, 0 } } } },
+    { "hendrix", "In the style of Jimi Hendrix's Machine Gun: a Fuzz Face into a Uni-Vibe's phaser-like swirl (approximate settings).", 3, { { 2, { 48, 22937, 45874, 0, 0, 0, 0, 0 } }, { 9, { 150, 39321, 13107, 32768, 0, 0, 0, 0 } }, { 5, { 26214, 32768, 9830, 0, 0, 0, 0, 0 } } } },
+    { "jet_flanger", "A slow, resonant flanger on distortion: the jet plane taking off.", 2, { { 2, { 16, 39321, 45874, 0, 0, 0, 0, 0 } }, { 6, { 12, 65535, 58982, 30, 0, 0, 0, 0 } } } },
+    { "lofi_tape", "A worn tape: the highs rolled off and a slow pitch warble.", 3, { { 7, { 1800, 0, 0, 0, 0, 0, 0, 0 } }, { 10, { 100, 150, 0, 0, 0, 0, 0, 0 } }, { 5, { 32768, 39321, 13107, 0, 0, 0, 0, 0 } } } },
+    { "metal", "Tight high gain: a high-pass before the clipper tightens the lows, a low-pass after tames the fizz.", 4, { { 8, { 120, 0, 0, 0, 0, 0, 0, 0 } }, { 2, { 64, 36044, 42598, 0, 0, 0, 0, 0 } }, { 7, { 6000, 0, 0, 0, 0, 0, 0, 0 } }, { 5, { 19660, 32768, 6554, 0, 0, 0, 0, 0 } } } },
+    { "pedalboard", "Overdrive into delay into reverb: a classic three-pedal board.", 3, { { 1, { 2048, 45874, 13107, 0, 0, 0, 0, 0 } }, { 3, { 14400, 22937, 19660, 0, 0, 0, 0, 0 } }, { 5, { 49151, 26214, 16384, 0, 0, 0, 0, 0 } } } },
+    { "seasick", "A fast, deep vibrato: the pitch swings about 10% either way.", 1, { { 10, { 600, 200, 0, 0, 0, 0, 0, 0 } } } },
+    { "shoegaze", "A wall of sound: distortion, a deep chorus, long repeats and a huge reverb.", 4, { { 2, { 40, 26214, 42598, 0, 0, 0, 0, 0 } }, { 4, { 50, 400, 32768, 120, 0, 0, 0, 0 } }, { 3, { 21600, 29491, 29491, 0, 0, 0, 0, 0 } }, { 5, { 60292, 19660, 32768, 0, 0, 0, 0, 0 } } } },
+    { "slapback", "Rockabilly slapback: a single 110 ms repeat on a lightly driven amp.", 3, { { 1, { 768, 45874, 9830, 0, 0, 0, 0, 0 } }, { 3, { 5280, 0, 32768, 0, 0, 0, 0, 0 } }, { 5, { 22937, 32768, 9830, 0, 0, 0, 0, 0 } } } },
+    { "slash", "Slash (Guns N' Roses), Sweet Child O' Mine intro: a cranked Marshall, and the Roland SRV-2000's 318 ms delay at feedback 30.", 3, { { 1, { 5120, 45874, 19660, 0, 0, 0, 0, 0 } }, { 3, { 15264, 19660, 22937, 0, 0, 0, 0, 0 } }, { 5, { 26214, 32768, 9830, 0, 0, 0, 0, 0 } } } },
+    { "summers", "In the style of Andy Summers (The Police): a shimmering chorus into echo, for clean arpeggios (approximate settings).", 3, { { 4, { 60, 300, 29491, 100, 0, 0, 0, 0 } }, { 3, { 15840, 22937, 22937, 0, 0, 0, 0, 0 } }, { 5, { 29491, 26214, 13107, 0, 0, 0, 0, 0 } } } },
+    { "surf", "Surf: a clean amp drenched in bright reverb.", 2, { { 1, { 512, 45874, 6554, 0, 0, 0, 0, 0 } }, { 5, { 55705, 9830, 32768, 0, 0, 0, 0, 0 } } } },
+    { "the_edge", "The Edge (U2), Where the Streets Have No Name: a chiming, barely broken-up amp and a dotted-eighth delay at 126 BPM (357 ms), about 45% wet.", 4, { { 8, { 200, 0, 0, 0, 0, 0, 0, 0 } }, { 1, { 512, 45874, 6554, 0, 0, 0, 0, 0 } }, { 3, { 17136, 26214, 29491, 0, 0, 0, 0, 0 } }, { 5, { 32768, 26214, 13107, 0, 0, 0, 0, 0 } } } },
+    { "unchained", "In the style of Van Halen's Unchained: a slow, deep flanger on a high-gain rhythm (approximate settings).", 3, { { 1, { 6144, 45874, 16384, 0, 0, 0, 0, 0 } }, { 6, { 15, 58982, 45874, 60, 0, 0, 0, 0 } }, { 5, { 26214, 32768, 9830, 0, 0, 0, 0, 0 } } } },
+    { "vintage_phase", "A slow, vocal phaser on a clean tone, with a little room.", 2, { { 9, { 40, 52428, 32768, 32768, 0, 0, 0, 0 } }, { 5, { 29491, 26214, 11796, 0, 0, 0, 0, 0 } } } },
 };
-const unsigned fx_n_presets = 3;
+const unsigned fx_n_presets = 20;
 
 const char fx_power_on_preset[] = "clean";

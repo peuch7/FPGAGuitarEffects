@@ -24,11 +24,17 @@ int knob_parse(const fx_knob_t *k, const char *text, uint16_t *bits, const char 
 
 double knob_natural(const fx_knob_t *k, uint16_t bits);
 
-/* The natural value as text, e.g. "0.350", "14400", "0.55" (no float printf needed). */
+/* A q16 knob whose unit is "%": shown as 0..100 %, with the % in the text, which
+ * parses back to the same value ("50%" is 0.5 on every knob). */
+int knob_is_percent(const fx_knob_t *k);
+
+/* The natural value as text, e.g. "350", "50%", "0.55" (no float printf needed),
+ * with as many decimals as the knob's step needs. */
 void knob_format(const fx_knob_t *k, uint16_t bits, char *buf, size_t len);
 
-/* The same, but the raw value when that text would not parse back to exactly
- * `bits`: for commands that must replay exactly (the panel's echo). */
+/* The same, with more decimals if the display's would not parse back to exactly
+ * `bits`, and the raw value as a last resort: for commands that must replay
+ * exactly (the panel's echo). */
 void knob_format_exact(const fx_knob_t *k, uint16_t bits, char *buf, size_t len);
 
 /* A natural value to the nearest raw value, rounded as knob_parse does and

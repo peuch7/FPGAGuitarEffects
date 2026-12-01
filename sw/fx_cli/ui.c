@@ -182,6 +182,15 @@ static void pad(char *out, const char *text, int n)
     out[n] = '\0';
 }
 
+/* "jet_flanger" as the screen shows it: "jet flanger". */
+static void spaced(char *out, size_t size, const char *name)
+{
+    copy_text(out, size, name);
+    for (char *q = out; *q; ++q)
+        if (*q == '_')
+            *q = ' ';
+}
+
 static int same_chain(const patch_t *a, const patch_t *b)
 {
     if (a->n != b->n)
@@ -336,9 +345,9 @@ static int done(chain_result_t r, const char *what)
 
 /* -- knobs ---------------------------------------------------------------------- */
 
-/* One detent in natural units: about 1% of the range, rounded to the nearest
- * 1, 2 or 5 times a power of ten (a tenth of that when fine), and never less
- * than one raw step. */
+/* One detent in natural units: the knob's own step from its spec, or else about
+ * 1% of the range, rounded to the nearest 1, 2 or 5 times a power of ten. A
+ * tenth of that when fine, and never less than one raw step. */
 static double knob_step(const fx_knob_t *k, int fine)
 {
     static const double nice[] = { 1.0, 2.0, 5.0, 10.0 };
@@ -346,6 +355,10 @@ static double knob_step(const fx_knob_t *k, int fine)
     double target = (knob_natural(k, k->max) - knob_natural(k, k->min)) / 100.0;
     double decade, step, best = 1e300;
 
+    if (k->step > 0.0) {
+        step = fine ? k->step / 10.0 : k->step;
+        return step < raw1 ? raw1 : step;
+    }
     if (!(target > 0.0))
         return raw1;
     decade = pow(10.0, floor(log10(target)));
@@ -757,9 +770,11 @@ static void build_chain(void)
 
     if (p->bypass_all)
         snprintf(t, sizeof t, "MASTER    ALL BYPASSED");
-    else if (m >= 0)
-        snprintf(t, sizeof t, "MASTER    PRESET %s", fx_presets[m].name);
-    else if (u >= 0)
+    else if (m >= 0) {
+        char name[COLS + 1];
+        spaced(name, sizeof name, fx_presets[m].name);
+        snprintf(t, sizeof t, "MASTER    PRESET %s", name);
+    } else if (u >= 0)
         snprintf(t, sizeof t, "MASTER    PRESET %d", u + 1);
     else
         snprintf(t, sizeof t, "MASTER    CUSTOM CHAIN");
@@ -866,7 +881,9 @@ static void build_list(void)
         n = (int)fx_n_presets;
         add_row("PRESETS", "", COL_CYAN, C_BG);
         for (i = 0; i < n; ++i) {
-            snprintf(t, sizeof t, "  %s", fx_presets[i].name);
+            char name[COLS + 1];
+            spaced(name, sizeof name, fx_presets[i].name);
+            snprintf(t, sizeof t, "  %s", name);
             add_item(t, i == m ? "*" : "", g_sel == i, C_TEXT);
         }
         for (i = 0; i < CHAIN_N_STORED; ++i) {
@@ -967,7 +984,7 @@ static void build_boxes(void)
             knob_label(kn->name, b);
             knob_format(kn, bits, v, sizeof v);
             copy_text(b->value, sizeof b->value, v);
-            copy_text(b->unit, sizeof b->unit, kn->unit);
+            copy_text(b->unit, sizeof b->unit, knob_is_percent(kn) ? "" : kn->unit);  /* "50%" has it */
             b->bar = kn->max > kn->min
                          ? (int16_t)((long)(bits - kn->min) * BAR_W / (kn->max - kn->min)) : 0;
         }

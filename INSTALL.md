@@ -194,9 +194,10 @@ Open the serial port at **115200 baud, 8N1, no flow control**. Press Enter. You 
 see:
 
 ```
+fx_cli: built Nov 30 2026 21:33:41
 fx_cli: configuring the SSM2603 codec... ok
-
-Zybo guitar effects - 10 effects, 4 presets. Type 'help'.
+...
+Zybo guitar effects - 10 effects, 20 presets. Type 'help'.
 presets 1-3: on the SD card
 chain: empty (dry signal)
 fx>

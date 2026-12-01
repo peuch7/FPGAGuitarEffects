@@ -26,7 +26,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from test_cli import ROOT, active_chain_ok, build, run, stage  # noqa: E402
+from test_cli import PRESETS, ROOT, active_chain_ok, build, run, stage  # noqa: E402
 from fxlib import routermap as rm  # noqa: E402
 
 failures = []
@@ -161,13 +161,13 @@ def main() -> int:
                                "@pushturn k3 3", "@wait 400", "@turn k3 1", "@wait 400"])
     check(active_chain_ok(mem, [stage("delay", mix=0.91)]),
           "pushed turns are fine steps, and a short hold changes nothing")
-    check(echoes(out) == ["set delay mix=0.903", "set delay mix=0.910"],
+    check(echoes(out) == ["set delay mix=90.3%", "set delay mix=91%"],
           "one echo per settled knob, with the value it settled on; a pushed turn is no press")
     out, _ = run(cli, work, ["clear", "add delay", "@turn main 1", "@turn k3 2", "@turn k2 1", "@wait 400"])
-    # feedback's range is 0..0.5, so its step is 0.005; mix's is 0..1, step 0.01.
-    check(echoes(out) == ["set delay feedback=0.405 mix=0.520"], "knobs turned together echo as one set")
-    out, mem = run(cli, work, ["clear", "add delay", "@turn main 1", "@turn k1 -30", "@wait 400"])
-    check(active_chain_ok(mem, [stage("delay", delay_samples=0)]), "a slow turn stops at the bottom too")
+    # both step 1% (their specs' "step"): feedback 30% -> 31%, mix 35% -> 37%
+    check(echoes(out) == ["set delay feedback=31% mix=37%"], "knobs turned together echo as one set")
+    out, mem = run(cli, work, ["clear", "add delay", "@turn main 1", "@turn k1 -40", "@wait 400"])
+    check(active_chain_ok(mem, [stage("delay", time=20.0)]), "a slow turn stops at the bottom too (20 ms)")
     out, _ = run(cli, work, ["@turn k1 4", "@turn k2 -10", "@wait 400"])
     check("[codec] line in 1.5 dB" in out and "[codec] line in 6.0 dB" in out and "7.5 dB" not in out
           and "[codec] headphones -10 dB" in out, "MASTER knobs step the codec 1.5 / 1 dB at a time")
@@ -208,8 +208,9 @@ def main() -> int:
     s = dumps(out)
     check(echoes(out) == [] and s and "EMPTY" in s[-1][0].upper() and "save 2" not in out,
           "a short hold doesn't save, and an empty preset says so")
-    out, mem = run(cli, work, ["clear", "@hold main", "@click main", "@turn main -9", "@turn main 4",
-                               "@click main"], env=env)
+    # the list: the built-in presets, then PRESET 1..3
+    out, mem = run(cli, work, ["clear", "@hold main", "@click main", f"@turn main -{len(PRESETS) + 5}",
+                               f"@turn main {len(PRESETS) + 1}", "@click main"], env=env)
     check(active_slots(mem) == active_slots(mem_c) and echoes(out) == ["preset 2"],
           "preset 2 is in the preset list too")
     store.unlink(missing_ok=True)

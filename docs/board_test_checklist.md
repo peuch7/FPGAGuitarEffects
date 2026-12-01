@@ -188,45 +188,52 @@ Wire it with the power off ([front_panel.md](front_panel.md#wiring)).
 For each one: `clear`, `add ...`, play, change one knob with `set`, listen. LD0 and LD1
 must stay off throughout.
 
-- [ ] **delay:** `add delay delay_samples=24000 feedback=0.4 mix=0.5` gives
-      half-second repeats.
-  - [ ] `set delay delay_samples=6000` **while repeats are still sounding**. It
+- [ ] **delay:** `add delay time=500.0 feedback=40% mix=50%` gives half-second
+      repeats.
+  - [ ] `set delay time=125.0` **while repeats are still sounding**. It
         switches to short repeats cleanly, with no half-second of garbage. This is
         the delay-shortening bug that was fixed.
-  - [ ] `set delay feedback=0.5` (the most it takes) gives long trails;
+  - [ ] `set delay feedback=50%` (the most it takes) gives long trails;
         `set delay feedback=0` gives one repeat.
   - [ ] `set delay mix=1.0` while playing loud: the repeats are as loud as the dry
         sound, and the peaks clip cleanly rather than crackling (the output
         saturates instead of wrapping).
-- [ ] **reverb:** `add reverb decay=0.85 mix=0.4` gives a room or hall tail.
-      `set reverb damping=0.8` makes it darker.
-- [ ] **chorus:** `add chorus rate=1.0 depth=3.0 mix=0.5` gives a gentle wobble or
+- [ ] **reverb:** `add reverb decay=85% mix=40%` gives a room or hall tail.
+      `set reverb damping=80%` makes it darker.
+- [ ] **chorus:** `add chorus rate=1.0 depth=3.0 mix=50%` gives a gentle wobble or
       shimmer. `set chorus rate=5.0` makes it faster.
-- [ ] **flanger:** `add flanger` gives the slow jet-plane sweep. `set flanger res=0.9`
+- [ ] **flanger:** `add flanger` gives the slow jet-plane sweep. `set flanger res=90%`
       makes it ring and whoosh; `set flanger depth=0 manual=2.0` parks it on one
       hollow tone. `set flanger rate=4.0` gives a fast warble.
-- [ ] **phaser:** `add phaser` gives the slow, swirling sweep. `set phaser res=0.8`
-      makes it vocal; `set phaser mix=0` is dry, `mix=0.5` the deepest.
+- [ ] **phaser:** `add phaser` gives the slow, swirling sweep. `set phaser res=80%`
+      makes it vocal; `set phaser mix=0%` is dry, `mix=50%` the deepest.
 - [ ] **vibrato:** `add vibrato` wobbles the pitch, like a whammy bar shaken gently.
       `set vibrato depth=3.0` is seasick; `set vibrato depth=0` is just the dry
       sound, 0.5 ms late.
-- [ ] **distortion:** turn the volume down first. `add distortion drive=16 tone=0.6
-      level=0.3` gives hard clipping. `set distortion tone=0.1` makes it darker.
-- [ ] **overdrive:** `add overdrive drive=8.0 level=0.5` gives softer saturation than
+- [ ] **distortion:** turn the volume down first. `add distortion drive=16 tone=60%
+      level=30%` gives hard clipping. `set distortion tone=10%` makes it darker.
+- [ ] **overdrive:** `add overdrive drive=8.0 level=50%` gives softer saturation than
       distortion. `drive=1.0` should be nearly clean. Turning `drive` up keeps the
       loudness about the same. `set overdrive asymmetry=0.8` sounds warmer, with
       more even harmonics.
 - [ ] **distortion, overdrive:** sweeping `drive` from low to high changes the
       gain, not the volume, much.
-- [ ] **lowpass:** `add lowpass cutoff_hz=500` muffles the sound; `cutoff_hz=8000`
-      only softens the top.
-- [ ] **highpass:** `add highpass cutoff_hz=800` thins the sound out; `cutoff_hz=100`
-      only trims the lowest bass.
+- [ ] **lowpass:** `add lowpass cutoff=500` muffles the sound; `cutoff=8000` only
+      softens the top.
+- [ ] **highpass:** `add highpass cutoff=800` thins the sound out; `cutoff=100` only
+      trims the lowest bass.
+- [ ] **The panel shows real units:** delay time in ms (`350.0 MS`), the percent knobs
+      as `35%`, the LFO rates in Hz, drive as `6.0 X`.
 
 ## 7. Chains and switching
 
 - [ ] `preset pedalboard`: overdrive into delay into reverb sounds right.
 - [ ] `preset ambient`: chorus into delay into reverb.
+- [ ] **Expo presets:** play each one (`preset` lists them): `slash`, `gilmour`,
+      `the_edge` (play to 126 BPM), `eruption`, `unchained`, `cobain`, `hendrix`,
+      `brian_may`, `summers`, `jet_flanger`, `vintage_phase`, `shoegaze`, `slapback`,
+      `surf`, `lofi_tape`, `seasick`, `metal`. Note any whose volume jumps against the
+      others (tune its `level` or `mix` in `presets/<name>.json`): ____
 - [ ] `mv reverb 1`, `insert 2 chorus`, `rm delay`: each change is audible and `show`
       matches.
 - [ ] **Bypass:** `preset pedalboard`, then `bypass delay` while repeats are sounding.

@@ -12,7 +12,7 @@ either one makes goes through `sw/fx_cli/chain.c` ([firmware.md](firmware.md#one
 so the rules, the checks and the patch writes are the same code. The two stay in
 sync:
 - Whatever you do on the panel is printed on the serial port as the command that
-  does the same, for example `[panel] set delay mix=0.520` or `[panel] mv reverb 1`.
+  does the same, for example `[panel] set delay mix=52%` or `[panel] mv reverb 1`.
   Pasting those lines back into `fx>` rebuilds the same chain; `make -C sim ui`
   checks that.
 - Whatever you type over serial appears on the screen straight away.
@@ -124,9 +124,10 @@ JE4.
   survive power-off. With no card in (a JTAG run, say) they work until power-off; the
   boot message and the save message say which ([firmware.md](firmware.md#stored-presets)).
 
-- **A knob step** is about 1% of its range, rounded to 1, 2 or 5 of the knob's unit:
-  0.01 for 0..1 knobs (mix, feedback, ...), 500 samples for `delay_samples`, 0.1 Hz for
-  chorus `rate`. Values always land on that grid, so they read cleanly.
+- **A knob step** comes from the effect's spec (`step`): 1% for the percent knobs (mix,
+  feedback, depth, ...), 10 ms for delay time, 0.05 Hz for LFO rates, 0.5x for overdrive
+  drive, 100 Hz and 10 Hz for the filters' cutoffs. Values always land on that grid, so
+  they read cleanly: `350.0 ms`, `35%`, `0.45 Hz`.
 - **Spinning fast** moves 5 steps per click.
 - **Values stop at their limits;** they don't wrap.
 
@@ -288,6 +289,7 @@ The events are listed at the top of `sim/host/host_panel.c`: `@turn`, `@spin`,
 
 | symptom | check |
 |---|---|
+| changing `PANEL_ENC_REVERSE` (or any panel setting) has no effect | the board runs an older build. The boot's `fx_cli: built ...` line shows when the running firmware was compiled, and `front panel started (encoder reverse mask 0x..)` the mask it has. Booting from SD: copy the new `build/BOOT.BIN` to the card |
 | boot says `front panel NOT started` | the XSA lacks SPI1 or EMIO GPIO: rebuild with `build_all --force`. Booting from SD: the card's `BOOT.BIN` is older than the hardware; copy the new `build/BOOT.BIN` to it after the rebuild |
 | backlight never comes on | 5 V on the USB pin, grounds joined; 3.3 V on the 3V pin; FeatherWing switch ON |
 | backlight lights, then goes dark until the 5 V is reapplied | on boards with the TPS61169 driver (with the TSC2007 touch controller), its open-LED protection latches it off. With the 5 V left on, flip the ON/OFF switch off and on: if the light returns, check the display's flex cable. If not, measure 5 V at USB and about 2.5 V at LITE |

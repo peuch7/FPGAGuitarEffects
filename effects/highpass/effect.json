@@ -8,14 +8,15 @@
   ],
   "params": [
     {
-      "name": "cutoff_hz",
+      "name": "cutoff",
       "index": 0,
-      "default": 1000,
+      "default": 150,
       "scale": "raw",
       "min": 100,
-      "max": 10000,
+      "max": 2000,
       "unit": "Hz",
-      "doc": "Cutoff frequency from 100 to 10000 Hz."
+      "step": 10,
+      "doc": "Cutoff frequency, 100 Hz to 2 kHz. Higher is thinner."
     }
   ]
 }

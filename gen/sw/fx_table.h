@@ -26,7 +26,8 @@ typedef struct {
     uint16_t    def;
     double      factor;
     double      offset;
-    const char *unit;
+    double      step;         /* natural units per panel detent; 0: about 1% of the range */
+    const char *unit;         /* "%" on a q16 knob: shown as 0..100 % */
     const char *doc;
 } fx_knob_t;
 

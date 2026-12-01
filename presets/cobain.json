@@ -1,0 +1,23 @@
+{
+  "name": "cobain",
+  "description": "Kurt Cobain (Nirvana), Come As You Are: a clean amp through a Small Clone chorus, depth up and rate just below halfway.",
+  "stages": [
+    {
+      "effect": "chorus",
+      "params": {
+        "rate": 1.2,
+        "depth": 4.0,
+        "mix": "50%",
+        "delay": 8.0
+      }
+    },
+    {
+      "effect": "reverb",
+      "params": {
+        "decay": "30%",
+        "damping": "50%",
+        "mix": "12%"
+      }
+    }
+  ]
+}

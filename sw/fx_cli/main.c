@@ -16,7 +16,10 @@ int main(void)
 {
     int panel;
 
-    cli_printf("\n\nfx_cli: configuring the SSM2603 codec... ");
+    /* When this firmware was compiled: tells at a glance whether the board runs
+     * the build just made (an old BOOT.BIN on the SD card, say, would not). */
+    cli_printf("\n\nfx_cli: built " __DATE__ " " __TIME__ "\n");
+    cli_printf("fx_cli: configuring the SSM2603 codec... ");
     cli_printf(codec_init() ? "NO ANSWER on I2C (check the IIC_0 EMIO pins in the XDC)\n" : "ok\n");
     /* The first access to the PL. If the bitstream is not loaded, nothing answers
      * on AXI and the CPU stalls here: say so first, so the hang is explained. */
@@ -25,9 +28,11 @@ int main(void)
     chain_init();
     cli_printf("ok\n");
     panel = panel_init() == 0;
-    if (panel)
+    if (panel) {
+        cli_printf("fx_cli: front panel started (encoder reverse mask 0x%02X)\n",
+                   (unsigned)PANEL_ENC_REVERSE);
         ui_init();
-    else
+    } else
         cli_printf("fx_cli: front panel NOT started: SPI1 or GPIO is missing from the XSA, or the\n"
                    "        boot didn't clock them (a BOOT.BIN older than the hardware?); serial only\n");
     cli_banner();

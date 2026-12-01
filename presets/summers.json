@@ -1,0 +1,31 @@
+{
+  "name": "summers",
+  "description": "In the style of Andy Summers (The Police): a shimmering chorus into echo, for clean arpeggios (approximate settings).",
+  "stages": [
+    {
+      "effect": "chorus",
+      "params": {
+        "rate": 0.6,
+        "depth": 3.0,
+        "mix": "45%",
+        "delay": 10.0
+      }
+    },
+    {
+      "effect": "delay",
+      "params": {
+        "time": 330.0,
+        "feedback": "35%",
+        "mix": "35%"
+      }
+    },
+    {
+      "effect": "reverb",
+      "params": {
+        "decay": "45%",
+        "damping": "40%",
+        "mix": "20%"
+      }
+    }
+  ]
+}

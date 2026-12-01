@@ -1,0 +1,13 @@
+{
+  "name": "seasick",
+  "description": "A fast, deep vibrato: the pitch swings about 10% either way.",
+  "stages": [
+    {
+      "effect": "vibrato",
+      "params": {
+        "rate": 6.0,
+        "depth": 2.0
+      }
+    }
+  ]
+}
