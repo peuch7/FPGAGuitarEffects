@@ -105,7 +105,7 @@ patch_result_t patch_apply(const patch_t *p)
     wait_for_bank(bank);
 
     bank ^= 1u;
-    for (unsigned i = 0; i < p->n; ++i)
+    for (unsigned i = 0; i < p->n && !p->bypass_all; ++i)
         if (!p->stage[i].bypass)
             router_write_slot(g_base, bank, slot++, p->stage[i].fx->id, p->stage[i].knobs);
     router_write_end(g_base, bank, slot);

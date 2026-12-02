@@ -37,7 +37,9 @@ module <name>_top (
 - **Your state only moves on your strobe.** The effect sees `sample_in` on every
   sample but gets `sample_in_valid` only when it is in the chain. The router holds
   `params` steady between strobes.
-- **Block RAM:** the board has 60 RAMB36, and the six current effects use about 50.
+- **Block RAM:** the board has 60 RAMB36, and the last build used all of them. Keep a new
+  effect's small memories in LUT RAM (`(* ram_style = "distributed" *)`), as the
+  flanger and vibrato do.
 
 ## Three ways in
 
@@ -90,7 +92,7 @@ python3 scripts/fx.py add tremolo.json rtl/a.sv rtl/b.sv   # ...or listed on the
 
 If your RTL already has a `<name>_top` that meets the contract, give
 `"top": "tremolo_top"` instead of `"module"` and include that file in `sources`. All
-six current effects work this way. A spec with any other key is refused, so a typo
+current effects work this way. A spec with any other key is refused, so a typo
 can't be silently ignored.
 
 ### 3. From bare RTL

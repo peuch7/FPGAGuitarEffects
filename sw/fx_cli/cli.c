@@ -127,6 +127,8 @@ static void print_chain(void)
         bypassed += p->stage[i].bypass;
     if (p->n == 0)
         cli_printf("chain: empty (dry signal)\n");
+    else if (p->bypass_all)
+        cli_printf("chain: %u stage%s, ALL BYPASSED (dry signal)\n", p->n, p->n == 1 ? "" : "s");
     else if (bypassed)
         cli_printf("chain: %u stage%s, %u bypassed\n", p->n, p->n == 1 ? "" : "s", bypassed);
     else
@@ -235,8 +237,10 @@ static void cmd_help(void)
         "  rm <pos|fx>                   remove a stage",
         "  mv <from> <to>                move a stage",
         "  bypass <pos|fx> [on|off]      out of the signal path, knobs kept (no on/off: toggle)",
+        "  bypass all [on|off]           the whole chain out: dry signal, chain kept",
         "  clear                         empty chain: dry signal",
-        "  preset [name]                 list presets, or load one",
+        "  preset [name|1-3]             list presets, or load one (1-3: the ones you saved)",
+        "  save <1-3>                    save the chain as preset 1, 2 or 3 (on the SD card)",
         "  status                        router flags, and whether audio is flowing",
         "  gain <dB>                     codec line-in gain, -34.5..+33 in 1.5 dB steps",
         "  vol <dB>                      codec headphone volume, -73..+6",
@@ -354,23 +358,66 @@ static void cmd_mv(int argc, char **argv)
     report(chain_move((unsigned)from, (unsigned)to - 1));
 }
 
+/* "on" or "off" into *on; with no word, the opposite of now. 0, or -1 if neither. */
+static int on_off(int argc, char **argv, int now, int *on)
+{
+    if (argc == 2)
+        *on = !now;
+    else if (!strcmp(argv[2], "on") || !strcmp(argv[2], "off"))
+        *on = !strcmp(argv[2], "on");
+    else
+        return -1;
+    return 0;
+}
+
 static void cmd_bypass(int argc, char **argv)
 {
     const patch_t *p = patch_current();
     int i, on;
+    if (argc >= 2 && argc <= 3 && !strcmp(argv[1], "all")) {
+        if (on_off(argc, argv, chain_bypass_all(), &on))
+            cli_printf("usage: bypass all [on|off]: on passes the dry signal, keeping the chain\n");
+        else
+            report(chain_set_bypass_all(on));
+        return;
+    }
     if (argc < 2 || argc > 3 || (i = stage_ref(p, argv[1])) < 0) {
         cli_printf("usage: bypass <pos|fx> [on|off], with a stage that is in the chain\n");
         return;
     }
-    if (argc == 2)
-        on = !p->stage[i].bypass;
-    else if (!strcmp(argv[2], "on") || !strcmp(argv[2], "off"))
-        on = !strcmp(argv[2], "on");
-    else {
+    if (on_off(argc, argv, p->stage[i].bypass, &on)) {
         cli_printf("usage: bypass <pos|fx> [on|off]: on takes it out of the signal path\n");
         return;
     }
     report(chain_set_bypass((unsigned)i, on));
+}
+
+static void list_stored(void)
+{
+    char d[CLI_LINE_MAX];
+    for (unsigned i = 0; i < CHAIN_N_STORED; ++i) {
+        chain_stored_describe(i, d, sizeof d);
+        cli_printf("  %-14u %s\n", i + 1, chain_stored_used(i) ? d : "(empty)");
+    }
+}
+
+static void cmd_load_stored(const char *arg)
+{
+    long n = parse_pos(arg, 1, CHAIN_N_STORED);
+    chain_result_t r;
+    if (n < 0) {
+        cli_printf("no preset '%s'; try: preset\n", arg);
+        return;
+    }
+    r = chain_load_stored((unsigned)n - 1);
+    if (r == CHAIN_E_EMPTY)
+        cli_printf("preset %ld is empty; to save the chain there: save %ld\n", n, n);
+    else if (r == CHAIN_E_UNKNOWN_FX)
+        cli_printf("preset %ld uses an effect this build doesn't have\n", n);
+    else if (r == CHAIN_E_RANGE)
+        cli_printf("preset %ld has a knob value this build doesn't accept\n", n);
+    else
+        report(r);
 }
 
 static void cmd_preset(int argc, char **argv)
@@ -379,6 +426,12 @@ static void cmd_preset(int argc, char **argv)
         for (unsigned i = 0; i < fx_n_presets; ++i)
             cli_printf("  %-14s %s%s\n", fx_presets[i].name, fx_presets[i].description,
                        strcmp(fx_presets[i].name, fx_power_on_preset) == 0 ? " [power-on]" : "");
+        list_stored();
+        cli_printf("presets 1-%u: %s\n", CHAIN_N_STORED, chain_stored_note());
+        return;
+    }
+    if (argv[1][0] >= '0' && argv[1][0] <= '9') {   /* preset names start with a letter */
+        cmd_load_stored(argv[1]);
         return;
     }
     for (unsigned i = 0; i < fx_n_presets; ++i) {
@@ -400,6 +453,23 @@ static void cmd_preset(int argc, char **argv)
         return;
     }
     cli_printf("no preset '%s'; try: preset\n", argv[1]);
+}
+
+static void cmd_save(int argc, char **argv)
+{
+    long n = argc == 2 ? parse_pos(argv[1], 1, CHAIN_N_STORED) : -1;
+    char d[CLI_LINE_MAX];
+    chain_result_t r;
+    if (n < 0) {
+        cli_printf("usage: save <1-%u>: the chain as it is becomes that preset\n", CHAIN_N_STORED);
+        return;
+    }
+    r = chain_save_stored((unsigned)n - 1);
+    if (refused(r, NULL))
+        return;
+    chain_stored_describe((unsigned)n - 1, d, sizeof d);
+    cli_printf("saved preset %ld: %s%s\n", n, d,
+               r == CHAIN_NO_STORAGE ? " (until power-off: no SD card)" : " (on the SD card)");
 }
 
 static void cmd_status(void)
@@ -468,6 +538,8 @@ void cli_exec(char *line)
         report(chain_clear());
     else if (!strcmp(argv[0], "preset"))
         cmd_preset(argc, argv);
+    else if (!strcmp(argv[0], "save"))
+        cmd_save(argc, argv);
     else if (!strcmp(argv[0], "status"))
         cmd_status();
     else if (!strcmp(argv[0], "gain"))
@@ -482,6 +554,7 @@ void cli_banner(void)
 {
     cli_printf("Zybo guitar effects - %u effects, %u presets. Type 'help'.\n",
                fx_n_effects, fx_n_presets);
+    cli_printf("presets 1-%u: %s\n", CHAIN_N_STORED, chain_stored_note());
     if (patch_unknown_ids())
         cli_printf("note: the active patch has %u effect id(s) this software does not know\n",
                    patch_unknown_ids());

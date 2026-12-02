@@ -1,0 +1,47 @@
+{
+  "name": "flanger",
+  "description": "Swept short delay with resonance, in the spirit of the Boss BF-3",
+  "top": "flanger_top",
+  "sources": [
+    "rtl/flanger.sv",
+    "rtl/flanger_top.sv"
+  ],
+  "params": [
+    {
+      "name": "rate",
+      "index": 0,
+      "default": 0.4,
+      "scale": "raw",
+      "min": 5,
+      "max": 1000,
+      "unit": "Hz",
+      "factor": 0.01,
+      "doc": "LFO speed. Stored in centi-hertz: 100 = 1.00 Hz."
+    },
+    {
+      "name": "depth",
+      "index": 1,
+      "default": 0.6,
+      "scale": "q16",
+      "doc": "How far the sweep travels above manual: 1.0 = 5 ms. 0 parks the notches at manual."
+    },
+    {
+      "name": "res",
+      "index": 2,
+      "default": 0.5,
+      "scale": "q16",
+      "doc": "Resonance: feedback around the delay. Higher rings and whooshes more; capped at 0.95."
+    },
+    {
+      "name": "manual",
+      "index": 3,
+      "default": 1.0,
+      "scale": "raw",
+      "min": 10,
+      "max": 500,
+      "unit": "ms",
+      "factor": 0.01,
+      "doc": "Shortest delay, where the sweep starts. Stored in 0.01 ms steps (0.10..5.00 ms)."
+    }
+  ]
+}

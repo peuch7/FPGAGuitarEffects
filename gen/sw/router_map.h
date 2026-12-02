@@ -25,9 +25,13 @@
 #define ROUTER_FX_OVERDRIVE  1u
 #define ROUTER_FX_DISTORTION 2u
 #define ROUTER_FX_DELAY      3u
-#define ROUTER_FX_ECHO       4u
-#define ROUTER_FX_CHORUS     5u
-#define ROUTER_FX_REVERB     6u
+#define ROUTER_FX_CHORUS     4u
+#define ROUTER_FX_REVERB     5u
+#define ROUTER_FX_FLANGER    6u
+#define ROUTER_FX_LOWPASS    7u
+#define ROUTER_FX_HIGHPASS   8u
+#define ROUTER_FX_PHASER     9u
+#define ROUTER_FX_VIBRATO    10u
 
 #define ROUTER_SLOTS        8u
 #define ROUTER_CTRL_WORD    0u

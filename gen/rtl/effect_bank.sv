@@ -100,30 +100,7 @@ module effect_bank (
         .sample_out_valid (delay_out_valid)
     );
 
-    // ---- echo (id 4) ----------------------------------------------
-    logic [`PARAM_BUS_WIDTH-1:0]     echo_knobs;
-    logic signed [`SAMPLE_WIDTH-1:0] echo_out;
-    logic                            echo_out_valid;
-    wire                             echo_selected = (fx_sel == `FX_ECHO);
-
-    always_ff @(posedge clk) begin
-        if (!rst_n)
-            echo_knobs <= '0;
-        else if (fx_params_load && echo_selected)
-            echo_knobs <= fx_params;
-    end
-
-    echo_top u_echo (
-        .clk              (clk),
-        .rst_n            (rst_n),
-        .sample_in        (fx_sample),
-        .sample_in_valid  (fx_valid && echo_selected),
-        .params           (echo_knobs),
-        .sample_out       (echo_out),
-        .sample_out_valid (echo_out_valid)
-    );
-
-    // ---- chorus (id 5) ----------------------------------------------
+    // ---- chorus (id 4) ----------------------------------------------
     logic [`PARAM_BUS_WIDTH-1:0]     chorus_knobs;
     logic signed [`SAMPLE_WIDTH-1:0] chorus_out;
     logic                            chorus_out_valid;
@@ -146,7 +123,7 @@ module effect_bank (
         .sample_out_valid (chorus_out_valid)
     );
 
-    // ---- reverb (id 6) ----------------------------------------------
+    // ---- reverb (id 5) ----------------------------------------------
     logic [`PARAM_BUS_WIDTH-1:0]     reverb_knobs;
     logic signed [`SAMPLE_WIDTH-1:0] reverb_out;
     logic                            reverb_out_valid;
@@ -169,14 +146,133 @@ module effect_bank (
         .sample_out_valid (reverb_out_valid)
     );
 
+    // ---- flanger (id 6) ----------------------------------------------
+    logic [`PARAM_BUS_WIDTH-1:0]     flanger_knobs;
+    logic signed [`SAMPLE_WIDTH-1:0] flanger_out;
+    logic                            flanger_out_valid;
+    wire                             flanger_selected = (fx_sel == `FX_FLANGER);
+
+    always_ff @(posedge clk) begin
+        if (!rst_n)
+            flanger_knobs <= '0;
+        else if (fx_params_load && flanger_selected)
+            flanger_knobs <= fx_params;
+    end
+
+    flanger_top u_flanger (
+        .clk              (clk),
+        .rst_n            (rst_n),
+        .sample_in        (fx_sample),
+        .sample_in_valid  (fx_valid && flanger_selected),
+        .params           (flanger_knobs),
+        .sample_out       (flanger_out),
+        .sample_out_valid (flanger_out_valid)
+    );
+
+    // ---- lowpass (id 7) ----------------------------------------------
+    logic [`PARAM_BUS_WIDTH-1:0]     lowpass_knobs;
+    logic signed [`SAMPLE_WIDTH-1:0] lowpass_out;
+    logic                            lowpass_out_valid;
+    wire                             lowpass_selected = (fx_sel == `FX_LOWPASS);
+
+    always_ff @(posedge clk) begin
+        if (!rst_n)
+            lowpass_knobs <= '0;
+        else if (fx_params_load && lowpass_selected)
+            lowpass_knobs <= fx_params;
+    end
+
+    lowpass_top u_lowpass (
+        .clk              (clk),
+        .rst_n            (rst_n),
+        .sample_in        (fx_sample),
+        .sample_in_valid  (fx_valid && lowpass_selected),
+        .params           (lowpass_knobs),
+        .sample_out       (lowpass_out),
+        .sample_out_valid (lowpass_out_valid)
+    );
+
+    // ---- highpass (id 8) ----------------------------------------------
+    logic [`PARAM_BUS_WIDTH-1:0]     highpass_knobs;
+    logic signed [`SAMPLE_WIDTH-1:0] highpass_out;
+    logic                            highpass_out_valid;
+    wire                             highpass_selected = (fx_sel == `FX_HIGHPASS);
+
+    always_ff @(posedge clk) begin
+        if (!rst_n)
+            highpass_knobs <= '0;
+        else if (fx_params_load && highpass_selected)
+            highpass_knobs <= fx_params;
+    end
+
+    highpass_top u_highpass (
+        .clk              (clk),
+        .rst_n            (rst_n),
+        .sample_in        (fx_sample),
+        .sample_in_valid  (fx_valid && highpass_selected),
+        .params           (highpass_knobs),
+        .sample_out       (highpass_out),
+        .sample_out_valid (highpass_out_valid)
+    );
+
+    // ---- phaser (id 9) ----------------------------------------------
+    logic [`PARAM_BUS_WIDTH-1:0]     phaser_knobs;
+    logic signed [`SAMPLE_WIDTH-1:0] phaser_out;
+    logic                            phaser_out_valid;
+    wire                             phaser_selected = (fx_sel == `FX_PHASER);
+
+    always_ff @(posedge clk) begin
+        if (!rst_n)
+            phaser_knobs <= '0;
+        else if (fx_params_load && phaser_selected)
+            phaser_knobs <= fx_params;
+    end
+
+    phaser_top u_phaser (
+        .clk              (clk),
+        .rst_n            (rst_n),
+        .sample_in        (fx_sample),
+        .sample_in_valid  (fx_valid && phaser_selected),
+        .params           (phaser_knobs),
+        .sample_out       (phaser_out),
+        .sample_out_valid (phaser_out_valid)
+    );
+
+    // ---- vibrato (id 10) ----------------------------------------------
+    logic [`PARAM_BUS_WIDTH-1:0]     vibrato_knobs;
+    logic signed [`SAMPLE_WIDTH-1:0] vibrato_out;
+    logic                            vibrato_out_valid;
+    wire                             vibrato_selected = (fx_sel == `FX_VIBRATO);
+
+    always_ff @(posedge clk) begin
+        if (!rst_n)
+            vibrato_knobs <= '0;
+        else if (fx_params_load && vibrato_selected)
+            vibrato_knobs <= fx_params;
+    end
+
+    vibrato_top u_vibrato (
+        .clk              (clk),
+        .rst_n            (rst_n),
+        .sample_in        (fx_sample),
+        .sample_in_valid  (fx_valid && vibrato_selected),
+        .params           (vibrato_knobs),
+        .sample_out       (vibrato_out),
+        .sample_out_valid (vibrato_out_valid)
+    );
+
     always_comb begin
         case (fx_sel)
             `FX_OVERDRIVE:   begin fx_result = overdrive_out; fx_result_valid = overdrive_out_valid; end
             `FX_DISTORTION:  begin fx_result = distortion_out; fx_result_valid = distortion_out_valid; end
             `FX_DELAY:       begin fx_result = delay_out; fx_result_valid = delay_out_valid; end
-            `FX_ECHO:        begin fx_result = echo_out; fx_result_valid = echo_out_valid; end
             `FX_CHORUS:      begin fx_result = chorus_out; fx_result_valid = chorus_out_valid; end
             `FX_REVERB:      begin fx_result = reverb_out; fx_result_valid = reverb_out_valid; end
+            `FX_FLANGER:     begin fx_result = flanger_out; fx_result_valid = flanger_out_valid; end
+            `FX_LOWPASS:     begin fx_result = lowpass_out; fx_result_valid = lowpass_out_valid; end
+            `FX_HIGHPASS:    begin fx_result = highpass_out; fx_result_valid = highpass_out_valid; end
+            `FX_PHASER:      begin fx_result = phaser_out; fx_result_valid = phaser_out_valid; end
+            `FX_VIBRATO:     begin fx_result = vibrato_out; fx_result_valid = vibrato_out_valid; end
             default:         begin fx_result = fx_sample; fx_result_valid = fx_valid; end
         endcase
     end

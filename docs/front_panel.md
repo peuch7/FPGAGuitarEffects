@@ -102,11 +102,27 @@ JE4.
 
 ## Controls
 
-| control | turn | click | hold (0.6 s) |
+| control | turn | click | hold |
 |---|---|---|---|
-| **main** | move through the list | open, choose, drop | back / cancel; on the home screen, jump to the top |
-| **knob 1..4** | change the value in the box above it | more knobs, for an effect with more than four | reset that value to its default |
+| **main** | move through the list | open, choose, drop | (0.6 s) back / cancel; on the home screen, jump to the top |
+| **knob 1** | change the value in the box above it | **bypass**: the whole chain out, or back in | |
+| **knobs 2, 3, 4** | change the value in the box above it | **load preset 1, 2, 3** | (1.5 s) **save** the chain as preset 1, 2, 3 |
 | **knob, pushed in while turning** | fine: a tenth of the usual step | | |
+
+- **Knob presses do the same thing on every screen,** whatever the boxes above show,
+  so they work mid-song without navigating. The strip along the bottom of the screen
+  says what each one does ([below](#the-button-strip)).
+- **Bypass** sends the dry signal through while keeping the chain and its settings:
+  knob changes still land, and pressing again brings it all back. Loading a preset
+  turns bypass off. Serial: `bypass all`.
+- **Saving** takes a long hold, so a slip can't overwrite a preset. At 0.6 s the
+  status bar says `KEEP HOLDING TO SAVE PRESET 2`; at 1.5 s it saves (`SAVED PRESET
+  2`). Let go before that and nothing is saved. A preset keeps the chain, every knob,
+  and which stages are bypassed, but not the input gain or volume. Serial: `save 2`,
+  `preset 2`.
+- **Presets 1–3 are kept on the SD card** in `FXPRESET.BIN`, next to `BOOT.BIN`, and
+  survive power-off. With no card in (a JTAG run, say) they work until power-off; the
+  boot message and the save message say which ([firmware.md](firmware.md#stored-presets)).
 
 - **A knob step** is about 1% of its range, rounded to 1, 2 or 5 of the knob's unit:
   0.01 for 0..1 knobs (mix, feedback, ...), 500 samples for `delay_samples`, 0.1 Hz for
@@ -122,8 +138,8 @@ The list is the signal path, top to bottom:
 
 | row | shows | the knobs turn | click |
 |---|---|---|---|
-| **MASTER** | the preset the chain matches, or `CUSTOM CHAIN` | 1: input gain (1.5 dB steps), 2: output volume (1 dB) | the preset list |
-| **1, 2, ...** each stage | its effect; `BYP` and gray when bypassed | that effect's knobs | the stage menu |
+| **MASTER** | the preset the chain matches (built-in, or `PRESET 1`–`3`), `CUSTOM CHAIN`, or `ALL BYPASSED` in red | 1: input gain (1.5 dB steps), 2: output volume (1 dB) | the preset list |
+| **1, 2, ...** each stage | its effect; `BYP` and gray when bypassed, all gray when the whole chain is | that effect's knobs | the stage menu |
 | **+ ADD EFFECT** | (hidden when every effect is in the chain) | nothing | the effect picker |
 
 The knobs are always live: select a stage and turn. No menu is needed to tweak.
@@ -132,6 +148,15 @@ The knobs are always live: select a stage and turn. No menu is needed to tweak.
 
 Each box shows the knob's name, its value, its unit, and a bar for where it sits in
 its range. A box lights up while its knob is being turned.
+
+### The button strip
+
+Along the bottom, under the boxes, on every screen: what pressing each knob does.
+
+| key | shows |
+|---|---|
+| `BYPASS` | white on gray; `BYPASSED`, white on red, while the whole chain is bypassed |
+| `PRESET 1`..`3` | white on gray when saved; green when the chain is that preset; gray text when empty |
 
 ### Stage menu
 
@@ -142,6 +167,7 @@ its range. A box lights up while its knob is being turned.
 | BYPASS / TURN ON | takes the effect out of the signal path, keeping its settings | `bypass <fx> on` / `off` |
 | MOVE | lifts the stage: turn to move it, click to drop it there | `mv <fx> <pos>` |
 | REMOVE | removes it at once | `rm <fx>` |
+| MORE KNOBS (1/2) | only for an effect with more than four knobs: the boxes show the next four | |
 | RESET KNOBS | every knob back to its default | `set <fx> knob=default ...` |
 | BACK | | |
 
@@ -165,8 +191,10 @@ in with default knobs, and the selection lands on it so the knobs are live at on
 
 ![Presets](img/panel_presets.png)
 
-Every preset, with `*` on the one the chain matches; `EMPTY CHAIN` (the dry signal,
-`clear`); `BACK`. The bottom shows the selected preset's description. Click loads it.
+The built-in presets, then `PRESET 1`–`3` (gray and tagged `EMPTY` until saved), with
+`*` on the one the chain matches; `EMPTY CHAIN` (the dry signal, `clear`); `BACK`. The
+bottom shows the selected preset's description, or for presets 1–3 the chain saved
+there. Click loads it.
 
 ### Status bar
 
@@ -177,7 +205,8 @@ Every preset, with `*` on the one the chain matches; `EMPTY CHAIN` (the dry sign
 - **Right:** the audio badge, checked 4 times a second from the router's STATUS word:
   - `AUDIO OK` (green): the heartbeat is moving;
   - `NO AUDIO`: no samples in the last 250 ms (check the codec, MCLK, LD3);
-  - `OVERRUN`, `FX TMOUT`: the router's sticky flags, the same as LD0 and LD1.
+  - `OVERRUN`, `FX TMOUT`: the router's sticky flags, the same as LD0 and LD1;
+  - `BYPASS` (yellow): the whole chain is bypassed, by knob 1 or `bypass all`.
 
 ## Staying in sync with the serial port
 
@@ -201,12 +230,12 @@ Every preset, with `*` on the one the chain matches; `EMPTY CHAIN` (the dry sign
 | `TFT_MADCTL` | `0xA0` | the screen is upside down: `0x60` |
 | `TFT_PIN_RST` | `9` | RST isn't wired: `-1` |
 | `PANEL_ENC_MAIN`, `PANEL_ENC_KNOB0` | `4`, `0` | the encoders are wired in another order |
-| `PANEL_ENC_REVERSE` | `0x00` | an encoder counts the wrong way: set bit k for encoder k |
+| `PANEL_ENC_REVERSE` | `0x1F` (all five reversed, to match the built panel) | an encoder counts the wrong way: toggle bit k for encoder k |
 | `PANEL_STEPS_PER_DETENT` | `4` | it takes two clicks to move by one: `2` |
 | `PANEL_POLL_HZ` | `2000` | rarely; 1000–4000 all work |
 
-The timing of clicks and holds, steps and the echo delay are `#define`s at the top of
-`sw/fx_cli/ui.c`.
+The timing of clicks, holds and the 1.5 s save hold (`SAVE_MS`), steps and the echo
+delay are `#define`s at the top of `sw/fx_cli/ui.c`.
 
 ## How it works
 
@@ -269,6 +298,7 @@ The events are listed at the top of `sim/host/host_panel.c`: `@turn`, `@spin`,
 | an encoder counts the wrong way | its bit in `PANEL_ENC_REVERSE` |
 | an encoder moves every other click | `PANEL_STEPS_PER_DETENT` = `2` |
 | an encoder never changes | its wiring; the C pin to GND; the XDC's `GPIO_0_0_tri_io` pins |
+| presets 1–3 are gone after power-off | the boot line `presets 1-3:` says why: no SD card, or the card's file unreadable. If `create_workspace.py` warned `no xilffs in the platform`, the firmware was built without the SD file system |
 | a build error on an `XPAR_...` name | open the platform's `xparameters.h` and use the name there in `panel_zynq.c` |
 
 ## Credits

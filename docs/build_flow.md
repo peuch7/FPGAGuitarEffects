@@ -165,6 +165,11 @@ when you click through the GUI.
 2. **Platform `zybo_platform`:** from the XSA, standalone OS, `ps7_cortexa9_0`, domain
    `standalone_ps7_cortexa9_0`. Vitis adds the FSBL boot domain automatically.
 
+   Every run, it also adds the **xilffs** library (FatFs) to the domain. The firmware
+   uses it to keep presets 1–3 on the SD card ([firmware.md](firmware.md#stored-presets)).
+   Without it the firmware still builds, presets then last until power-off, and the
+   script warns `no xilffs in the platform`.
+
    **A new XSA means a new workspace.** The script stores the hash of the XSA it was
    made from in `build/vitis/fx_xsa.sha256`. When the XSA differs, or with
    `--update`, it deletes `build/vitis` and starts over.
@@ -179,7 +184,7 @@ when you click through the GUI.
    - `USER_COMPILE_SOURCES`: absolute paths of `sw/fx_cli/*.c` and
      `gen/sw/fx_table.c`;
    - `USER_INCLUDE_DIRECTORIES`: `sw/fx_cli` and `gen/sw`;
-   - `USER_LINK_LIBRARIES`: `m`.
+   - `USER_LINK_LIBRARIES`: `m`, plus `xilffs` when the platform built it.
 
    The app therefore **compiles straight from the repo**: edit, then rebuild. If this
    Vitis version refuses absolute paths, the script falls back to importing copies.

@@ -8,7 +8,8 @@ Builds the same host binary as test_cli.py and plays scripted encoder events
   - every panel edit is echoed as a command, and replaying the echo through
     the CLI rebuilds the same chain: the two front ends are one implementation;
   - edits made over serial show up on the screen, and close a stale menu;
-  - knob steps, limits, fine steps and reset-to-default.
+  - knob steps, limits and fine steps;
+  - knob presses: knob 1 bypasses the chain, knobs 2..4 load and save presets 1..3.
 
 Screenshots of the main screens go to build/sim/ui/*.png.
 
@@ -97,7 +98,7 @@ def main() -> int:
     # 1. Add with the picker, placed in the middle: the same chain as `insert`.
     out, mem = run(cli, work, ["clear", "add delay", "add reverb",
                                "@turn main 3", "@click main",      # + ADD EFFECT -> picker
-                               "@turn main 3", "@click main",      # overdrive distortion echo [chorus]
+                               "@turn main 2", "@click main",      # overdrive distortion [chorus]
                                "@turn main -1", "@click main",     # place before reverb
                                "@wait 400"])
     check(active_chain_ok(mem, [stage("delay"), stage("chorus"), stage("reverb")]),
@@ -157,19 +158,20 @@ def main() -> int:
                                "show"])
     check(active_chain_ok(mem, [stage("delay", mix=1.0)]), "a fast spin stops at the top of the range")
     out, mem = run(cli, work, ["clear", "add delay mix=0.9", "@turn main 1", "@hold k3", "@wait 400",
-                               "@pushturn k3 3", "@wait 400"])
-    check(active_chain_ok(mem, [stage("delay", mix=0.503)]), "hold resets to default; pushed turns are fine")
-    check(echoes(out) == ["set delay mix=0.500", "set delay mix=0.503"],
-          "one echo per settled knob, with the value it settled on")
+                               "@pushturn k3 3", "@wait 400", "@turn k3 1", "@wait 400"])
+    check(active_chain_ok(mem, [stage("delay", mix=0.91)]),
+          "pushed turns are fine steps, and a short hold changes nothing")
+    check(echoes(out) == ["set delay mix=0.903", "set delay mix=0.910"],
+          "one echo per settled knob, with the value it settled on; a pushed turn is no press")
     out, _ = run(cli, work, ["clear", "add delay", "@turn main 1", "@turn k3 2", "@turn k2 1", "@wait 400"])
-    check(echoes(out) == ["set delay feedback=0.410 mix=0.520"], "knobs turned together echo as one set")
+    # feedback's range is 0..0.5, so its step is 0.005; mix's is 0..1, step 0.01.
+    check(echoes(out) == ["set delay feedback=0.405 mix=0.520"], "knobs turned together echo as one set")
     out, mem = run(cli, work, ["clear", "add delay", "@turn main 1", "@turn k1 -30", "@wait 400"])
     check(active_chain_ok(mem, [stage("delay", delay_samples=0)]), "a slow turn stops at the bottom too")
-    out, _ = run(cli, work, ["@turn k1 4", "@turn k2 -10", "@hold k1", "@wait 400"])
+    out, _ = run(cli, work, ["@turn k1 4", "@turn k2 -10", "@wait 400"])
     check("[codec] line in 1.5 dB" in out and "[codec] line in 6.0 dB" in out and "7.5 dB" not in out
-          and "[codec] headphones -10 dB" in out and "[codec] line in 0.0 dB" in out,
-          "MASTER knobs step the codec 1.5 / 1 dB at a time; hold goes back to 0 dB")
-    check(echoes(out) == ["gain 6", "vol -10", "gain 0"], "level echoes in order")
+          and "[codec] headphones -10 dB" in out, "MASTER knobs step the codec 1.5 / 1 dB at a time")
+    check(echoes(out) == ["gain 6", "vol -10"], "level echoes in order")
 
     # 6. Bypass from the panel and from the CLI agree.
     _, mem_p = run(cli, work, ["preset pedalboard", "@turn main 2", "@click main", "@click main"])
@@ -183,6 +185,34 @@ def main() -> int:
     s = dumps(out)
     check(active_chain_ok(mem, [stage("overdrive")]) and s and "NO AUDIO" in s[-1][0].upper(),
           "no audio: added anyway, and the status bar says so")
+
+    # 7b. Knob presses: 1 is the bypass switch, 2..4 are presets 1..3, the same as the commands.
+    store = work / "fx_presets.bin"
+    store.unlink(missing_ok=True)
+    env = {"FX_STORE": str(store)}
+    out, mem = run(cli, work, ["preset pedalboard", "@click k1", "@wait 600", "@dump"], env=env)
+    s = dumps(out)
+    check(active_slots(mem) == [] and "bypass all on" in echoes(out) and s
+          and "BYPASSED[x]" in s[-1][-1] and "BYPASS" in s[-1][0] and "ALL BYPASSED" in s[-1][1],
+          "knob 1: the whole chain bypassed, shown on the key, badge and MASTER")
+    _, mem_c = run(cli, work, ["preset pedalboard"])
+    out, mem = run(cli, work, ["preset pedalboard", "@click k1", "@click k1"], env=env)
+    check(active_slots(mem) == active_slots(mem_c) and echoes(out) == ["bypass all on", "bypass all off"],
+          "knob 1 again: the chain is back")
+    out, mem = run(cli, work, ["preset pedalboard", "@hold k3 1700", "clear", "@click k3", "@dump"], env=env)
+    s = dumps(out)
+    check(active_slots(mem) == active_slots(mem_c) and echoes(out) == ["save 2", "preset 2"] and s
+          and "PRESET 2[x]" in s[-1][-1] and "PRESET 1[-]" in s[-1][-1],
+          "knob 3: a long hold saves preset 2, a click loads it, and the key shows it loaded")
+    out, mem = run(cli, work, ["preset ambient", "@hold k3", "@click k2", "@dump"], env=env)
+    s = dumps(out)
+    check(echoes(out) == [] and s and "EMPTY" in s[-1][0].upper() and "save 2" not in out,
+          "a short hold doesn't save, and an empty preset says so")
+    out, mem = run(cli, work, ["clear", "@hold main", "@click main", "@turn main -9", "@turn main 4",
+                               "@click main"], env=env)
+    check(active_slots(mem) == active_slots(mem_c) and echoes(out) == ["preset 2"],
+          "preset 2 is in the preset list too")
+    store.unlink(missing_ok=True)
 
     # 8. Screenshots of the main screens, for a look at the layout.
     shots = {"home": ["preset pedalboard", "@wait 300"],

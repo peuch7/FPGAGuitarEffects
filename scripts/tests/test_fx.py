@@ -97,7 +97,8 @@ def test_registry_ids_are_pinned():
     # Ids are what a saved patch means. Changing one is a breaking change, so it
     # has to be deliberate: update this test along with it.
     reg = Project().registry
-    assert reg.effects == {"overdrive": 1, "distortion": 2, "delay": 3, "echo": 4, "chorus": 5, "reverb": 6}
+    assert reg.effects == {"overdrive": 1, "distortion": 2, "delay": 3, "chorus": 4, "reverb": 5,
+                           "flanger": 6, "lowpass": 7, "highpass": 8, "phaser": 9, "vibrato": 10}
 
 
 # -- generation ------------------------------------------------------------------
@@ -165,14 +166,14 @@ def test_power_on_image_runs_like_the_same_preset_written_by_the_arm(repo, tmp_p
 # -- ids -------------------------------------------------------------------------
 
 def test_ids_are_append_only(repo, tmp_path):
-    assert repo.remove_effect("echo") == 4
-    assert repo.registry.retired == {"echo": 4}
+    assert repo.remove_effect("distortion") == 2
+    assert repo.registry.retired == {"distortion": 2}
     fx_id = repo.import_effect(Spec.load(tremolo_spec(tmp_path)))
-    assert fx_id == 7, "a retired id must not be reused"
-    assert repo.import_effect(Spec.load(repo.layout.spec_path("echo"))) == 4
+    assert fx_id == 11, "a retired id must not be reused"
+    assert repo.import_effect(Spec.load(repo.layout.spec_path("distortion"))) == 2
     repo.gen()
     svh = (repo.layout.gen_rtl / "router_patch.svh").read_text()
-    assert "`define ROUTER_N_FX        7" in svh
+    assert "`define ROUTER_N_FX        11" in svh
 
 
 def test_remove_refuses_effect_used_by_a_preset(repo):
@@ -342,12 +343,12 @@ def test_new_effect_lints_and_runs_through_the_router(repo, tmp_path):
 
 @needs_verilator
 def test_retired_id_in_a_patch_is_bypassed_not_hung(repo, tmp_path):
-    repo.remove_effect("echo")
+    repo.remove_effect("distortion")
     repo.gen()
     work = tmp_path / "work"
     work.mkdir()
     exe = sim.compile_tb(repo.layout, work)
-    stats = sim.run_patch(repo.layout, exe, work, "gap", [(4, [0] * 8)], 256, 32)
+    stats = sim.run_patch(repo.layout, exe, work, "gap", [(2, [0] * 8)], 256, 32)
     assert stats["samples_out"] == stats["samples_in"] and not stats["fx_timeout"]
 
 
@@ -362,16 +363,16 @@ def test_add_from_bare_rtl_on_the_command_line(repo, tmp_path):
     (tmp_path / "tremolo.sv").write_text(TREMOLO_CONTRACT_SV)
     res = fx(repo, "add", tmp_path / "tremolo.sv")
     assert res.returncode == 0, res.stderr
-    assert "added tremolo as id 7" in res.stdout
+    assert "added tremolo as id 11" in res.stdout
     assert (repo.layout.gen_rtl / "tremolo_top.sv").exists()
-    assert '"tremolo", 7' in (repo.layout.gen_sw / "fx_table.c").read_text()
+    assert '"tremolo", 11' in (repo.layout.gen_sw / "fx_table.c").read_text()
 
 
 def test_re_adding_an_effect_from_its_own_folder_keeps_it(repo):
     before = (repo.layout.effect_dir("chorus") / "rtl" / "chorus.sv").read_text()
     res = fx(repo, "add", repo.layout.spec_path("chorus"))
     assert res.returncode == 0, res.stderr
-    assert "added chorus as id 5" in res.stdout
+    assert "added chorus as id 4" in res.stdout
     assert (repo.layout.effect_dir("chorus") / "rtl" / "chorus.sv").read_text() == before
     assert (repo.layout.effect_dir("chorus") / "rtl" / "chorus_sine_table.svh").exists()
 

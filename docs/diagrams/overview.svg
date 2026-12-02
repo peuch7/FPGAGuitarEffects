@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="660" viewBox="0 0 1440 660">
+  <defs><marker id="h-signal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0.5 L10,5 L0,9.5 z" fill="#1e2b3c"/></marker><marker id="h-control" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0.5 L10,5 L0,9.5 z" fill="#b07d2e"/></marker><marker id="h-data" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0.5 L10,5 L0,9.5 z" fill="#3d5f8a"/></marker><marker id="h-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0.5 L10,5 L0,9.5 z" fill="#3c8279"/></marker></defs>
+  <rect width="1440" height="660" fill="#ffffff"/>
+  <rect x="330" y="30" width="220" height="74" rx="10" fill="#f8ebcf" stroke="#b88a3c" stroke-width="2"/>
+  <text x="440.0" y="73.2" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Rotary Encoders</text>
+  <rect x="620" y="30" width="220" height="74" rx="10" fill="#f8ebcf" stroke="#b88a3c" stroke-width="2"/>
+  <text x="730.0" y="73.2" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="bold" fill="#1e2b3c" text-anchor="middle">LCD Screen</text>
+  <rect x="910" y="30" width="220" height="74" rx="10" fill="#f8ebcf" stroke="#b88a3c" stroke-width="2"/>
+  <text x="1020.0" y="62.4" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Serial Terminal</text>
+  <text x="1020.0" y="86.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="normal" fill="#4f5f75" text-anchor="middle">PC over USB</text>
+  <rect x="240" y="135" width="960" height="495" rx="14" fill="#f3f6fa" stroke="#8a99b0" stroke-width="2"/>
+  <text x="262.0" y="169.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="bold" fill="#3d5f8a" text-anchor="start">Zybo Z7-10</text>
+  <rect x="530" y="180" width="380" height="84" rx="10" fill="#dde9f5" stroke="#3d5f8a" stroke-width="2"/>
+  <text x="720.0" y="218.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="21" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Processing System</text>
+  <text x="720.0" y="241.6" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="normal" fill="#4f5f75" text-anchor="middle">ARM Cortex-A9 running the firmware</text>
+  <path d="M440,104 L440,150 L590,150 L590,180" fill="none" stroke="#b07d2e" stroke-width="2.2" stroke-dasharray="7 5" marker-end="url(#h-control)" stroke-linejoin="round"/>
+  <path d="M730,180 L730,104" fill="none" stroke="#b07d2e" stroke-width="2.2" stroke-dasharray="7 5" marker-end="url(#h-control)" stroke-linejoin="round"/>
+  <path d="M1020,104 L1020,150 L850,150 L850,180" fill="none" stroke="#b07d2e" stroke-width="2.2" stroke-dasharray="7 5" marker-end="url(#h-control)" marker-start="url(#h-control)" stroke-linejoin="round"/>
+  <rect x="410" y="300" width="620" height="310" rx="14" fill="#e8f2f1" stroke="#3c8279" stroke-width="2"/>
+  <text x="720.0" y="334.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="bold" fill="#3c8279" text-anchor="middle">Programmable Logic</text>
+  <path d="M720,264 L720,300" fill="none" stroke="#3d5f8a" stroke-width="2.2" stroke-dasharray="7 5" marker-end="url(#h-data)" stroke-linejoin="round"/>
+  <text x="732.0" y="287.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="normal" fill="#3d5f8a" text-anchor="start">effect order + knobs</text>
+  <rect x="426.0" y="352" width="111.2" height="48" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
+  <text x="481.6" y="380.9" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Overdrive</text>
+  <rect x="545.2" y="352" width="111.2" height="48" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
+  <text x="600.8" y="380.9" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Distortion</text>
+  <rect x="664.4" y="352" width="111.2" height="48" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
+  <text x="720.0" y="380.9" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Delay</text>
+  <rect x="783.6" y="352" width="111.2" height="48" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
+  <text x="839.2" y="380.9" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Chorus</text>
+  <rect x="902.8" y="352" width="111.2" height="48" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
+  <text x="958.4" y="380.9" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Reverb</text>
+  <rect x="426.0" y="410" width="111.2" height="48" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
+  <text x="481.6" y="438.9" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Flanger</text>
+  <rect x="545.2" y="410" width="111.2" height="48" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
+  <text x="600.8" y="438.9" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Lowpass</text>
+  <rect x="664.4" y="410" width="111.2" height="48" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
+  <text x="720.0" y="438.9" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Highpass</text>
+  <rect x="783.6" y="410" width="111.2" height="48" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
+  <text x="839.2" y="438.9" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Phaser</text>
+  <rect x="902.8" y="410" width="111.2" height="48" rx="10" fill="#ffffff" stroke="#3c8279" stroke-width="2"/>
+  <text x="958.4" y="438.9" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Vibrato</text>
+  <path d="M720,462 L720,494" fill="none" stroke="#3c8279" stroke-width="2.2" marker-end="url(#h-teal)" marker-start="url(#h-teal)" stroke-linejoin="round"/>
+  <text x="732.0" y="483.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="normal" fill="#3c8279" text-anchor="start">one effect at a time, in the chain&#x27;s order</text>
+  <rect x="426" y="496" width="588" height="64" rx="10" fill="#cfe6e2" stroke="#3c8279" stroke-width="2"/>
+  <text x="720.0" y="524.1" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="21" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Routing Block</text>
+  <text x="720.0" y="547.6" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="normal" fill="#4f5f75" text-anchor="middle">runs the sample through the chain</text>
+  <rect x="40" y="432" width="160" height="96" rx="10" fill="#f0e7f7" stroke="#8b6aa9" stroke-width="2"/>
+  <text x="120.0" y="475.5" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Amplification</text>
+  <text x="120.0" y="494.2" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="bold" fill="#1e2b3c" text-anchor="middle">/ Buffering</text>
+  <text x="120.0" y="420.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="normal" fill="#4f5f75" text-anchor="middle">from guitar</text>
+  <rect x="265" y="432" width="130" height="96" rx="10" fill="#dde9f5" stroke="#3d5f8a" stroke-width="2"/>
+  <text x="330.0" y="475.5" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Audio Codec</text>
+  <text x="330.0" y="494.2" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="bold" fill="#1e2b3c" text-anchor="middle">(ADC)</text>
+  <rect x="1045" y="432" width="130" height="96" rx="10" fill="#dde9f5" stroke="#3d5f8a" stroke-width="2"/>
+  <text x="1110.0" y="475.5" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="bold" fill="#1e2b3c" text-anchor="middle">Audio Codec</text>
+  <text x="1110.0" y="494.2" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="bold" fill="#1e2b3c" text-anchor="middle">(DAC)</text>
+  <rect x="1240" y="432" width="160" height="96" rx="10" fill="#f0e7f7" stroke="#8b6aa9" stroke-width="2"/>
+  <text x="1320.0" y="474.3" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="bold" fill="#1e2b3c" text-anchor="middle">3.5 mm</text>
+  <text x="1320.0" y="498.1" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="bold" fill="#1e2b3c" text-anchor="middle">to ¼″</text>
+  <text x="1320.0" y="420.0" font-family="'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="normal" fill="#4f5f75" text-anchor="middle">to amplifier</text>
+  <path d="M200,480 L265,480" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
+  <path d="M395,480 L410,480 L410,528 L426,528" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
+  <path d="M1014,528 L1030,528 L1030,480 L1045,480" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
+  <path d="M1175,480 L1240,480" fill="none" stroke="#1e2b3c" stroke-width="2.2" marker-end="url(#h-signal)" stroke-linejoin="round"/>
+</svg>

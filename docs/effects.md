@@ -24,12 +24,16 @@ about 9 clocks of router overhead plus the effect's own latency, as measured by
 
 | id | effect | what it does | clocks per stage | block RAM (est.) | status |
 |---:|---|---|---:|---:|---|
-| 1 | overdrive | soft clipping through a tanh curve | 11 | 0 (LUT ROM) | `tone`, `asymmetry` not implemented |
-| 2 | distortion | hard clipping, one-pole tone filter | 10 | 0 | complete |
+| 1 | overdrive | soft clipping through a tanh curve, with asymmetry | 13 | 0 (LUT ROM) | complete |
+| 2 | distortion | hard clipping, one-pole tone filter | 12 | 0 | complete |
 | 3 | delay | 1 s delay line with feedback | 11 | ~36 RAMB36 | complete; see the feedback note |
-| 4 | echo | (planned) discrete decaying repeats | 10 | 0 | **stub: passes audio through** |
-| 5 | chorus | LFO-modulated short delay | 22 | ~2.5 RAMB36 | complete |
-| 6 | reverb | Schroeder reverb, 4 combs + 2 all-passes | 14 | ~10 RAMB36 | complete |
+| 4 | chorus | LFO-modulated short delay | 22 | ~2.5 RAMB36 | complete |
+| 5 | reverb | Schroeder reverb, 4 combs + 2 all-passes | 14 | ~10 RAMB36 | complete |
+| 6 | flanger | swept short delay with resonance, BF-3 style | 18 | 0 (LUT RAM) | complete |
+| 7 | lowpass | first-order low-pass filter | 10 | 0 | complete |
+| 8 | highpass | first-order high-pass filter | 10 | 0 | complete |
+| 9 | phaser | four swept all-pass stages with resonance | 17 | 0 (LUT ROM) | complete |
+| 10 | vibrato | pitch wobble from a smoothly swept delay | 16 | 0 (LUT RAM) | complete |
 
 ---
 
@@ -38,32 +42,37 @@ about 9 clocks of router overhead plus the effect's own latency, as measured by
 `effects/overdrive/rtl/overdrive.sv`, `overdrive_top.sv`, `tanh_lut.svh`
 
 ```
-y = tanh(drive · x) · level
+g = drive · (1 ± asymmetry/2)            + for positive samples, − for negative
+y = tanh(g · x) · comp(drive) · level    comp: keeps the loudness level as drive rises
 ```
 
-**Pipeline:**
-1. **Clock 1** registers `x · drive`. `drive` is Q8.8, so the product's binary point
-   puts 1.0 at 2³¹.
-2. **Clock 2** looks the product up in a 256-entry tanh table covering −4..+4, with
-   8-bit linear interpolation between entries. Beyond ±4 the output is the table's
-   end value (tanh(±4) ≈ ±0.9993). The result is scaled by `level` and registered.
+**Pipeline, four clocks:**
+1. Registers the sample and its drive: `drive` (Q8.8) times the asymmetry gain, which
+   is 1 + `asymmetry`/2 for positive samples and 1 − `asymmetry`/2 for negative ones.
+   Also looks up `comp(drive)` and latches `level`.
+2. Registers `x · g`, scaled so 1.0 sits at 2³¹.
+3. Looks it up in a 256-entry tanh table covering −4..+4, with 8-bit linear
+   interpolation; beyond ±4 it holds the table's end value (tanh(±4) ≈ ±0.9993). Then
+   scales by `comp(drive)`.
+4. Scales by `level`.
+
+**Output compensation.** More drive would otherwise mean more volume. `comp(drive)` is
+a 257-point table, 32 points per octave of drive, interpolated. It is calibrated so a
+sine at 0.1 of full scale comes out with the same RMS at any drive as at drive 1.0.
+It never boosts: at drive 1.0 and below it is exactly 1.
 
 | slot | knob | scale | range | default | meaning |
 |---|---|---|---|---|---|
 | 0 | `drive` | raw, factor 1/256 | 0.0039..256 x (raw 1..65535) | 4.0 x (raw 1024) | gain into the curve; 1.0 = unity |
-| 1 | `tone` | q16 | 0..1 | 0.5 | **ignored by the RTL** |
-| 2 | `level` | q16 | 0..1 | 0.5 | output level |
-| 3 | `asymmetry` | q16 | 0..1 | 0 | **ignored by the RTL** |
+| 1 | `level` | q16 | 0..1 | 0.5 | output level |
+| 2 | `asymmetry` | q16 | 0..1 | 0 | 0 = symmetric; higher drives the positive half harder (up to 1.5x) and the negative softer (down to 0.5x), adding even harmonics |
 
-**Latency:** 2 clocks. **Memory:** the 256 × 24-bit table is read at two addresses
-combinationally, so Vivado builds it from LUTs.
+**Latency:** 4 clocks. **Memory:** the tanh and compensation tables are read
+combinationally, so Vivado builds them from LUTs.
 
 **Notes:**
 - `drive` is a gain in natural units: `drive=8.0` is 8x. A plain integer is the raw
-  Q8.8 field, so `drive=8` is 1/32x and makes the output about 30 dB quieter.
-- `tone` and `asymmetry` exist in the spec so presets and the CLI keep their slots.
-  Implementing them means adding the distortion-style tone filter and an input
-  offset before the table.
+  Q8.8 field, so `drive=8` is 1/32x.
 
 ## distortion (id 2)
 
@@ -72,12 +81,16 @@ combinationally, so Vivado builds it from LUTs.
 ```
 c = clip(x · drive)                      hard clip to full scale
 s = s + α(tone) · (c − s)                one-pole low-pass ("tone")
-y = s · level
+y = s · comp(drive) · level              comp: keeps the loudness level as drive rises
 ```
 
 `α` comes from a 17-entry table for cutoffs swept logarithmically from about 800 Hz
-(`tone` = 0) to 12 kHz (`tone` = 1), as α = 1 − exp(−2π f / 48000). It is
-interpolated linearly between entries using the knob's low 12 bits.
+(`tone` = 0) to 12 kHz (`tone` = 1), as α = 1 − exp(−2π f / 48000), interpolated with
+the knob's low 12 bits.
+
+**Output compensation,** as in the overdrive: a 257-point table, 16 points per octave
+of drive, calibrated so a sine at 0.1 of full scale keeps the RMS it has at drive 1.
+It is exactly 1 at drive 1.
 
 | slot | knob | scale | range | default | meaning |
 |---|---|---|---|---|---|
@@ -85,7 +98,8 @@ interpolated linearly between entries using the knob's low 12 bits.
 | 1 | `tone` | q16 | 0..1 | 0.5 | 0 = dark (~800 Hz), 1 = open (~12 kHz) |
 | 2 | `level` | q16 | 0..1 | 0.5 | output level, after clipping |
 
-**Latency:** 1 clock (combinational, registered output). **Memory:** none.
+**Latency:** 3 clocks: the clipper and tone filter, the compensation, the level.
+**Memory:** none.
 
 ## delay (id 3)
 
@@ -95,15 +109,15 @@ A circular buffer of 48000 samples (1 s):
 
 ```
 d   = buf[n]                             the sample written delay_samples ago
-y   = x · (1 − mix) + d · mix
+y   = sat(x + d · mix)                   the dry signal always at full level
 buf[n] ← x · (1 − feedback) + d' · feedback
 ```
 
 | slot | knob | scale | range | default | meaning |
 |---|---|---|---|---|---|
 | 0 | `delay_samples` | raw | 0..48000 | 12000 (250 ms) | delay length; 48000 = 1 s |
-| 1 | `feedback` | q16 | 0..1 | 0.4 | share of the delayed signal written back; 0 = a single repeat |
-| 2 | `mix` | q16 | 0..1 | 0.5 | 0 = dry only, 1 = delayed only |
+| 1 | `feedback` | q16 | 0..0.5 | 0.4 | share of the delayed signal written back; 0 = a single repeat. Capped at 0.5 |
+| 2 | `mix` | q16 | 0..1 | 0.5 | level of the repeats; 0 = dry only, 1 = repeats as loud as the dry signal |
 
 **Latency:** 2 clocks. **Memory:** 48000 × 24 bits, about 36 RAMB36, the largest
 single user of block RAM.
@@ -117,38 +131,15 @@ single user of block RAM.
 - **Changing `delay_samples` while running is safe.** When the delay shrinks, the
   write pointer wraps immediately if it is already past the new end. The regression
   test is `make -C sim delay`.
+- **Mix adds the repeats; it doesn't trade the dry signal for them.** Dry plus
+  repeats can reach twice full scale, so the output saturates there rather than
+  wrapping to the opposite rail.
+- **Feedback stops at 0.5:** `delay_top` clamps it, and the knob's range says so.
 - `delay_samples` above 48000 is clamped; 0 gives a one-sample delay.
 - `MAX_DELAY_SAMPLES` in `delay.sv` sets the buffer size. Halving it frees about 18
   RAMB36 if you need room for another memory-hungry effect.
 
-## echo (id 4)
-
-`effects/echo/rtl/echo.sv`, `echo_top.sv`
-
-**A stub.** It registers the input and passes it through unchanged (latency 1 clock),
-so it routes correctly and can be tested in chains, but makes no sound of its own.
-
-The intended behavior: a fixed number of discrete repeats, each `decay` times the
-previous, spaced `delay_samples` apart, mixed with the dry signal.
-
-| slot | knob | scale | range | default | meaning |
-|---|---|---|---|---|---|
-| 0 | `delay_samples` | raw | 0..48000 | 12000 | spacing between repeats |
-| 1 | `decay` | q16 | 0..1 | 0.5 | ratio between consecutive repeats |
-| 2 | `taps` | raw | 1..8 | 4 | number of repeats |
-| 3 | `mix` | q16 | 0..1 | 0.5 | dry/wet balance |
-
-**Implementation warning:** feed-forward taps read `taps × delay_samples` into the
-past. At the full ranges that is 8 s, or 384,000 samples, which is about 8× the whole
-chip's block RAM. A practical echo either:
-- shares delay's buffer idea with a shorter maximum (for example 8 taps over 1 s
-  total);
-- uses feedback (a single buffer, like delay) with a tap counter;
-- or stores reduced-precision samples.
-
-Check the budget with `vivado/build.tcl` before committing to a size.
-
-## chorus (id 5)
+## chorus (id 4)
 
 `effects/chorus/rtl/chorus.sv`, `chorus_top.sv`, `chorus_sine_table.svh`
 
@@ -183,7 +174,7 @@ A 13-state sequencer handles each sample:
 - **No back-pressure.** A sample arriving less than 13 clocks after the previous one
   is dropped. The router never does that.
 
-## reverb (id 6)
+## reverb (id 5)
 
 `effects/reverb/rtl/reverb.sv`, `reverb_top.sv`
 
@@ -210,6 +201,160 @@ whole blocks.
 
 **Note:** the clamps keep the combs stable (feedback below 1) regardless of the knob.
 
+
+## flanger (id 6)
+
+`effects/flanger/rtl/flanger.sv`, `flanger_top.sv`
+
+In the spirit of the Boss BF-3's standard mode, for guitar: a very short delay swept up
+and down by a triangle LFO and mixed 50/50 with the dry signal, so the comb filter's
+notches sweep across the spectrum. RES feeds the delayed signal back for the sharper,
+ringing sound.
+
+```
+lfo   = triangle at rate, 0..1                    40-bit phase accumulator
+delay = manual + depth · lfo · 5 ms               fractional samples, at least 1
+wet   = buf[n − delay]                            linear interpolation between taps
+buf[n] = x + res · wet                            saturated to 24 bits
+y     = (x + wet) / 2                             equal parts: the deepest notches
+```
+
+| slot | knob | scale | range | default | meaning |
+|---|---|---|---|---|---|
+| 0 | `rate` | raw, factor 0.01 | 0.05..10.00 Hz | 0.4 Hz | LFO speed |
+| 1 | `depth` | q16 | 0..1 | 0.6 | how far the sweep travels above `manual`: 1.0 = 5 ms |
+| 2 | `res` | q16 | 0..1 | 0.5 | resonance (feedback), capped at 0.95 inside |
+| 3 | `manual` | raw, factor 0.01 | 0.10..5.00 ms | 1.0 ms | the shortest delay, where the sweep starts |
+
+Four knobs, one per panel knob. There's no mix knob: like the BF-3, dry and wet are
+always equal, which gives the deepest notches.
+
+**Left out, for now:** the BF-3's other modes (Ultra, Gate/Pan, Momentary), tap tempo,
+its stereo outputs and its bass input.
+
+**Latency:** 9 clocks. **Memory:** a 512 × 24-bit line (10.7 ms, enough for `manual`
++ the full sweep = 10 ms), in LUT RAM (about 200 LUTs): block RAM is full.
+
+**Tested** against a floating-point model of the same algorithm, on noise, sines and
+full-scale squares, with `res` at its cap: within 12 LSB.
+
+## lowpass (id 7)
+
+`effects/lowpass/rtl/lowpass.sv`, `lowpass_top.sv`
+
+```
+y = y + α (x − y)              α = f / (f + fs/2π),  fs/2π = 7639
+```
+
+| slot | knob | scale | range | default | meaning |
+|---|---|---|---|---|---|
+| 0 | `cutoff_hz` | raw | 100..10000 Hz | 1000 Hz | cutoff frequency |
+
+**Latency:** 1 clock. **Memory:** none.
+
+**Notes:**
+- α is computed in Q15 by a combinational division, every clock. It is exact at low
+  settings and runs low at the top: the real −3 dB point is about 940 Hz at a
+  setting of 1000 Hz, 3.8 kHz at 5000 Hz, and 6.4 kHz at 10000 Hz.
+- The division is a large block of logic in one clock. See the timing note under
+  highpass.
+
+## highpass (id 8)
+
+`effects/highpass/rtl/highpass.sv`, `highpass_top.sv`
+
+```
+y = α (y + x − x[n−1])         α = (fs/2π) / (f + fs/2π)
+```
+
+| slot | knob | scale | range | default | meaning |
+|---|---|---|---|---|---|
+| 0 | `cutoff_hz` | raw | 100..10000 Hz | 1000 Hz | cutoff frequency |
+
+**Latency:** 1 clock. **Memory:** none.
+
+**Notes:**
+- Rounds symmetrically and saturates to 24 bits: a high-pass overshoots on sharp
+  edges.
+- α is the same approximation as the low-pass's, so the cutoff also reads high at the
+  top of the range.
+- **Timing:** each filter divides 32 bits by 32 bits combinationally, every clock, to
+  get α. That is a long chain of logic for one 81 ns clock. If Vivado reports
+  negative slack on these paths, compute α with a small sequential divider (the
+  effect has 256 clocks per sample), or with a table, as the phaser does.
+
+## phaser (id 9)
+
+`effects/phaser/rtl/phaser.sv`, `phaser_top.sv`, `phaser_coef_table.svh`
+
+In the spirit of the classic guitar phasers: four first-order all-pass filters in a
+row, their corner frequency swept by a triangle LFO, mixed with the dry signal. An
+all-pass only shifts phase, so the mix cancels wherever the chain has turned the
+signal half a cycle: two notches that glide up and down. RES feeds the output back,
+sharpening them.
+
+```
+lfo  = triangle at rate, 0..1
+f    = 174 Hz · (4000/174)^(depth · lfo)         log sweep, from a table
+a    = (tan(π f/fs) − 1) / (tan(π f/fs) + 1)     the all-pass coefficient
+v    = x + res · wet[n−1]                        saturated
+wet  = AP(AP(AP(AP(v))))                         AP: y = a (v − y[n−1]) + v[n−1]
+y    = x · (1 − mix) + wet · mix
+```
+
+| slot | knob | scale | range | default | meaning |
+|---|---|---|---|---|---|
+| 0 | `rate` | raw, factor 0.01 | 0.05..10.00 Hz | 0.5 Hz | LFO speed |
+| 1 | `depth` | q16 | 0..1 | 0.7 | how far the sweep travels: 0 parks it at 174 Hz, 1 reaches 4 kHz |
+| 2 | `res` | q16 | 0..1 | 0.3 | resonance (feedback), capped at 0.9 inside |
+| 3 | `mix` | q16 | 0..1 | 0.5 | dry/wet; 0.5, equal parts, gives the deepest notches |
+
+**Latency:** 8 clocks, one all-pass stage per clock through one multiplier.
+**Memory:** none; the 257-entry coefficient table is LUT ROM.
+
+**Notes:**
+- **`phaser_coef_table.svh` is generated** by `effects/phaser/gen_coef_table.py`
+  (tan() can't be synthesized). Rerun it after changing its sweep range.
+- The sweep's start, 174 Hz, is fixed in `phaser.sv` (`SWEEP_START`); a `manual`
+  knob could expose it.
+- The all-pass products are rounded to nearest, not truncated: truncation's bias
+  builds up in the recursion.
+- **Tested:** with the sweep parked, the notches land on the predicted frequencies
+  at −80 dB, the corner frequency passes at 0.00 dB, and a floating-point model
+  agrees within 32 LSB, `res` at its cap included.
+
+## vibrato (id 10)
+
+`effects/vibrato/rtl/vibrato.sv`, `vibrato_top.sv`
+
+In the spirit of the Boss VB-2: a short delay swung smoothly by an LFO, with only the
+delayed signal at the output. A lengthening delay plays back flat and a shortening
+one sharp, so the pitch wavers, with no dry signal to beat against.
+
+```
+lfo   = parabolic sine at rate, −1..1             4p(1−p) per half cycle
+delay = 0.5 ms + depth · (1 + lfo)                fractional samples
+y     = buf[n − delay]                            linear interpolation, wet only
+```
+
+| slot | knob | scale | range | default | meaning |
+|---|---|---|---|---|---|
+| 0 | `rate` | raw, factor 0.01 | 0.10..10.00 Hz | 5.0 Hz | LFO speed |
+| 1 | `depth` | raw, factor 0.01 | 0..5 ms | 1.0 ms | swing either side of the centre delay |
+
+**The pitch swings ±8 × rate × depth:** 5 Hz and 1 ms is ±4%, about two thirds of a
+semitone; the full 10 Hz and 5 ms is a wild ±40%.
+
+**Why not a triangle LFO,** as the flanger has: the pitch follows the delay's slope, so
+a triangle would make it jump between two values. The parabolic sine is within 6% of
+a true sine and its slope is continuous, so the pitch glides; it costs one multiply
+and no table.
+
+**Latency:** 7 clocks, plus the delay itself (0.5 ms + `depth`). **Memory:** a 512 ×
+24-bit line in LUT RAM (about 200 LUTs).
+
+**Tested:** a 1 kHz tone at the defaults swings 960..1040 Hz, exactly the predicted
+±4%; depth 0 is a clean 24-sample delay; a floating-point model agrees within 1 LSB.
 ---
 
 ## Behavior shared by all effects

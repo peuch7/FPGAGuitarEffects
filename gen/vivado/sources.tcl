@@ -21,12 +21,20 @@ set fx_rtl {
     effects/distortion/rtl/distortion_top.sv
     effects/delay/rtl/delay.sv
     effects/delay/rtl/delay_top.sv
-    effects/echo/rtl/echo.sv
-    effects/echo/rtl/echo_top.sv
     effects/chorus/rtl/chorus.sv
     effects/chorus/rtl/chorus_top.sv
     effects/reverb/rtl/reverb.sv
     effects/reverb/rtl/reverb_top.sv
+    effects/flanger/rtl/flanger.sv
+    effects/flanger/rtl/flanger_top.sv
+    effects/lowpass/rtl/lowpass.sv
+    effects/lowpass/rtl/lowpass_top.sv
+    effects/highpass/rtl/highpass.sv
+    effects/highpass/rtl/highpass_top.sv
+    effects/phaser/rtl/phaser.sv
+    effects/phaser/rtl/phaser_top.sv
+    effects/vibrato/rtl/vibrato.sv
+    effects/vibrato/rtl/vibrato_top.sv
     gen/rtl/effect_bank.sv
     rtl/bclk_div.sv
     rtl/i2s_rx.sv
@@ -38,6 +46,7 @@ set fx_headers {
     gen/rtl/router_patch.svh
     effects/overdrive/rtl/tanh_lut.svh
     effects/chorus/rtl/chorus_sine_table.svh
+    effects/phaser/rtl/phaser_coef_table.svh
 }
 
 set fx_include_dirs {
@@ -45,6 +54,7 @@ set fx_include_dirs {
     gen/rtl
     effects/overdrive/rtl
     effects/chorus/rtl
+    effects/phaser/rtl
 }
 
 proc fx_abs {rel} {

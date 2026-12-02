@@ -1,18 +1,11 @@
+
 `timescale 1ns / 1ps
 `include "effect_contract.svh"
 
-// echo_top — contract wrapper for echo.sv.
-//
-// No DSP here. It presents the standard interface from
-// router/rtl/effect_contract.svh and slices the parameter bus onto the port
-// names echo.sv uses. Slot numbers match effects/echo/effect.json.
-//
-//   slot 0  delay_samples  Spacing between repeats.
-//   slot 1  decay          Amplitude ratio between consecutive repeats.
-//   slot 2  taps           How many repeats are generated.
-//   slot 3  mix            Dry/wet balance.
+// Wrapper for the adjustable low-pass filter.
+// Parameter slot 0 contains cutoff_hz.
 
-module echo_top (
+module lowpass_top (
     input  logic                            clk,
     input  logic                            rst_n,
     input  logic signed [`SAMPLE_WIDTH-1:0] sample_in,
@@ -23,15 +16,15 @@ module echo_top (
     output logic                            sample_out_valid
 );
 
-    echo u_echo (
+    // Extract cutoff frequency from parameter slot 0.
+    wire [15:0] cutoff_hz = params[15:0];
+
+    lowpass u_lowpass (
         .clk              (clk),
         .rst_n            (rst_n),
         .sample_in        (sample_in),
         .sample_in_valid  (sample_in_valid),
-        .delay_samples    (`PARAM(0)),
-        .decay            (`PARAM(1)),
-        .taps             (`PARAM(2)),
-        .mix              (`PARAM(3)),
+        .cutoff_hz        (cutoff_hz),
 
         .sample_out       (sample_out),
         .sample_out_valid (sample_out_valid)

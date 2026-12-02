@@ -144,7 +144,7 @@ The result must lie in the knob's raw `min`..`max`.
   "name": "pedalboard",
   "description": "Overdrive (8x) into delay into reverb.",
   "stages": [
-    {"effect": "overdrive", "params": {"drive": 2048, "tone": 0.55, "level": 0.7}},
+    {"effect": "overdrive", "params": {"drive": 2048, "level": 0.7}},
     {"effect": "delay", "params": {"delay_samples": 14400, "feedback": 0.35, "mix": 0.3}}
   ]
 }
@@ -166,7 +166,8 @@ stable. `effects/registry.json` holds them:
 ```json
 {
   "power_on": "clean",
-  "effects": {"overdrive": 1, "distortion": 2, "delay": 3, "echo": 4, "chorus": 5, "reverb": 6},
+  "effects": {"overdrive": 1, "distortion": 2, "delay": 3, "chorus": 4, "reverb": 5, "flanger": 6, "lowpass": 7, "highpass": 8,
+              "phaser": 9, "vibrato": 10},
   "retired": {}
 }
 ```
@@ -207,14 +208,14 @@ change, so a change has to be deliberate.
     sample and requires no overrun.
 
 ```
-specs, registry and presets: ok (6 effects)
+specs, registry and presets: ok (10 effects)
 gen/: up to date
 verilator lint: 13 warnings
 empty patch: 6 clocks per sample
   overdrive    id 1      11 clocks/stage  ok
   ...
-worst patch (chorus -> reverb -> overdrive -> delay -> distortion -> echo): about 84 of 256 clocks per sample: fits
-  run at 256 clocks/sample: busy 84 clocks, no overrun
+worst patch (chorus -> flanger -> phaser -> vibrato -> reverb -> overdrive -> distortion): about 118 of 256 clocks per sample: fits
+  run at 256 clocks/sample: busy 118 clocks, no overrun
 check passed
 ```
 

@@ -8,7 +8,7 @@
 // names delay.sv actually uses. The slot numbers match effects/delay/effect.json.
 //
 //   slot 0  delay_samples   0..48000 samples of delay
-//   slot 1  feedback        Q16: how much of the delayed signal is fed back
+//   slot 1  feedback        Q16: how much of the delayed signal is fed back (max 50%)
 //   slot 2  mix             Q16: 0 = dry only, 65535 = delayed only
 
 module delay_top (
@@ -29,7 +29,7 @@ module delay_top (
         .sample_in_valid  (sample_in_valid),
 
         .delay_samples    (`PARAM(0)),
-        .feedback         (`PARAM(1)),
+        .feedback         (`PARAM(1) > 16'd32768 ? 16'd32768 : `PARAM(1)),
         .mix              (`PARAM(2)),
 
         .sample_out       (sample_out),

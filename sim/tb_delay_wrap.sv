@@ -8,7 +8,8 @@
 // expose stale audio. It must never walk past the 48000-sample buffer.
 //
 // Fails ($fatal) if the pointer leaves the buffer, or if, once wrapped, the
-// output is not the input delayed by the new length.
+// output is not the dry input plus the input delayed by the new length (the
+// dry signal always passes at full level; mix only sets the delayed one's).
 
 module tb_delay_wrap;
 
@@ -37,7 +38,7 @@ module tb_delay_wrap;
         .sample_out_valid (sample_out_valid)
     );
 
-    // delay_samples in slot 0, feedback 0, mix 65535 (delayed signal only)
+    // delay_samples in slot 0, feedback 0, mix 65535 (dry plus the delayed signal)
     function automatic logic [`PARAM_BUS_WIDTH-1:0] knobs(input int delay_samples);
         logic [`PARAM_BUS_WIDTH-1:0] p = '0;
         p[15:0]  = 16'(delay_samples);
@@ -49,17 +50,24 @@ module tb_delay_wrap;
         if (dut.u_delay.cur_addr >= LONG)
             $fatal(1, "write pointer at %0d, outside the %0d-sample buffer", dut.u_delay.cur_addr, LONG);
 
+    // Distinct, deterministic values, small enough (|x| < 2^21) that dry plus
+    // delayed never reaches full scale, where the output would saturate.
+    function automatic logic signed [`SAMPLE_WIDTH-1:0] test_value(input int k);
+        return `SAMPLE_WIDTH'((k * 977) % 4194304 - 2097152);
+    endfunction
+
     int n = 0;
     logic signed [`SAMPLE_WIDTH-1:0] history [0:4*SHORT-1];
     int checked = 0;
+    int expected;
 
     task automatic play(input int count);
         for (int i = 0; i < count; i++) begin
-            sample_in       <= `SAMPLE_WIDTH'(n * 977);     // distinct, deterministic values
+            sample_in       <= test_value(n);
             sample_in_valid <= 1'b1;
             @(posedge clk);
             sample_in_valid <= 1'b0;
-            history[n % (4 * SHORT)] = `SAMPLE_WIDTH'(n * 977);
+            history[n % (4 * SHORT)] = test_value(n);
             n++;
             repeat (CPS - 1) @(posedge clk);
         end
@@ -89,20 +97,20 @@ module tb_delay_wrap;
 
         // Now the output must be the input from exactly SHORT samples ago.
         for (int i = 0; i < SHORT; i++) begin
-            sample_in       <= `SAMPLE_WIDTH'(n * 977);
+            sample_in       <= test_value(n);
             sample_in_valid <= 1'b1;
             @(posedge clk);
             sample_in_valid <= 1'b0;
-            history[n % (4 * SHORT)] = `SAMPLE_WIDTH'(n * 977);
+            history[n % (4 * SHORT)] = test_value(n);
             @(posedge clk);             // sample_out_valid follows two clocks after the strobe
             @(posedge clk);
             if (!sample_out_valid)
                 $fatal(1, "no output for sample %0d", n);
-            // mix = 65535 leaves a 1/65536 share of the dry signal: allow 1 LSB per 2^16.
-            if (sample_out - history[(n - SHORT) % (4 * SHORT)] > 300
-                    || history[(n - SHORT) % (4 * SHORT)] - sample_out > 300)
-                $fatal(1, "sample %0d: got %0d, expected about %0d (input %0d samples ago)",
-                       n, sample_out, history[(n - SHORT) % (4 * SHORT)], SHORT);
+            // Both scale by 65535/65536 rather than 1: allow 1 LSB per 2^16 of each.
+            expected = int'(history[n % (4 * SHORT)]) + int'(history[(n - SHORT) % (4 * SHORT)]);
+            if (int'(sample_out) - expected > 300 || expected - int'(sample_out) > 300)
+                $fatal(1, "sample %0d: got %0d, expected about %0d (dry + input %0d samples ago)",
+                       n, sample_out, expected, SHORT);
             checked++;
             n++;
         end

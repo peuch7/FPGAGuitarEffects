@@ -16,7 +16,7 @@ The pedal is a Zynq-7010 (Digilent Zybo Z7-10).
   SSM2603 ADC ─ ac_recdat┼──►│ i2s_rx  ├─ sample ─────────►│ router_pl               │        │
    (LINE IN)             │   └─────────┘  + valid          │  routing.sv   walks the │        │
                          │   ┌─────────┐                   │               patch      │        │
-  SSM2603 DAC ◄ ac_pbdat ┼───┤ i2s_tx  │◄─ sample ─────────│  effect_bank  6 effects │        │
+  SSM2603 DAC ◄ ac_pbdat ┼───┤ i2s_tx  │◄─ sample ─────────│  effect_bank 10 effects │        │
    (HPH OUT)             │   └─────────┘  + valid          │  patch_ram    1 KB BRAM │        │
                          │   bclk_div: BCLK, edge strobes  └────────────▲────────────┘        │
                          │                                              │ BRAM port A          │
@@ -66,7 +66,7 @@ the audio side has no derived clocks to time.
 **Why the router runs on MCLK rather than a faster clock:**
 - The I2S modules already produce and consume samples in that domain, so audio
   never needs a clock-domain crossing.
-- 256 clocks per sample is plenty: the full six-effect chain takes 84.
+- 256 clocks per sample is plenty: the measured worst seven-stage chain takes 118.
 - Timing closure at 12.288 MHz is trivial.
 
 ## Resets
@@ -123,7 +123,7 @@ many effects there are.
 **Time: 256 MCLK clocks per sample.**
 - The router spends 6 clocks per sample, plus about 9 clocks per effect in the chain,
   plus each effect's own latency.
-- The six current effects, all in one chain, take 84 clocks.
+- The measured worst seven-stage chain takes 118 clocks.
 - A chain holds at most 7 effects.
 - `fx.py check` measures every effect and checks the worst possible chain.
 
@@ -132,9 +132,14 @@ many effects there are.
   - delay: about 36 (48000 × 24 bits);
   - reverb: about 10 (eight delay lines, 32-bit);
   - chorus: about 2.5 (2048-sample buffer and a 1024-entry sine ROM);
+  - flanger, phaser, vibrato: none (their short lines and the phaser's table are
+    LUT RAM and ROM, since block RAM is full);
+  - overdrive, distortion, lowpass, highpass: none;
   - patch RAM: 0.5.
-- That is about 50 of 60. Vivado's real figure is printed by `vivado/build.tcl`
-  and saved in `build/reports/utilization.rpt`.
+- That is about 50 of 60 on paper, but the last build reported all 60 in use: the
+  delay line's 24-bit words leave part of each block empty, and reverb's fourth comb
+  went to LUT RAM. Vivado's real figure is printed by `vivado/build.tcl` and saved
+  in `build/reports/utilization.rpt`.
 - Overdrive's 256-entry tanh table is read combinationally, so it maps to LUTs, not
   BRAM.
 
