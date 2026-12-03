@@ -1,0 +1,31 @@
+{
+  "name": "leslie",
+  "description": "A Leslie speaker on fast, approximately: a quick pitch throb and swirl over a lightly driven organ-style tone.",
+  "stages": [
+    {
+      "effect": "overdrive",
+      "params": {
+        "drive": 2.0,
+        "level": "100.0%",
+        "asymmetry": "20%"
+      }
+    },
+    {
+      "effect": "chorus",
+      "params": {
+        "rate": 6.0,
+        "depth": 0.6,
+        "mix": "50%",
+        "delay": 5.0
+      }
+    },
+    {
+      "effect": "reverb",
+      "params": {
+        "decay": "40%",
+        "damping": "50%",
+        "mix": "20%"
+      }
+    }
+  ]
+}

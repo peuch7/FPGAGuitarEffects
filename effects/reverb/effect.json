@@ -30,7 +30,7 @@
     {
       "name": "mix",
       "index": 2,
-      "default": 0.25,
+      "default": 0.3,
       "scale": "q16",
       "unit": "%",
       "step": 0.001,

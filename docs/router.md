@@ -109,8 +109,20 @@ there too.
 ## Output ceiling
 
 `router_pl` clamps the final sample to ±0x720000 (0.891 of full scale, −1 dBFS) on its
-way to `sample_out`. The clamp is combinational, so it costs no clocks, and it
-applies to every chain, the empty one included.
+way to `sample_out`. The clamp is registered, so the sample leaves one clock (81 ns)
+later than it did without it; `i2s_tx` latches on `sample_out_valid`, so the codec
+frame timing is unchanged. It applies to every chain, the empty one included.
+
+**It uses no signed arithmetic.** The first version was the obvious
+`(x > LIM) ? LIM : (x < -LIM) ? -LIM : x`. It was right in Verilator and in Icarus
+Verilog, but on the board, built by Vivado, the negative limit came out near −0.44:
+the positive peaks clamped at +0.891 as intended, and every negative peak past −0.44
+was mangled, even on the dry path. The current version flips the sign bit, which
+turns two's complement into offset binary (0 is −1.0, 0x800000 is 0, 0xFFFFFF is
++1.0). Offset binary orders like plain unsigned numbers, so both limits are unsigned
+compares against constants. **After a rebuild, check it on the board:** a dry sine
+just below full scale, through the empty chain, should come out clean on both
+halves (see [board_test_checklist.md](board_test_checklist.md)).
 
 **Why:** the SSM2603's DAC wraps instead of saturating when a clipped waveform comes
 too close to full scale. Its interpolation filter overshoots each clipped edge by a few

@@ -22,7 +22,7 @@
     {
       "name": "depth",
       "index": 1,
-      "default": 1.0,
+      "default": 0.6,
       "scale": "raw",
       "min": 0,
       "max": 400,

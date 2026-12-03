@@ -1,6 +1,6 @@
 {
   "name": "eruption",
-  "description": "Eddie Van Halen, Eruption: an MXR Phase 90 at a slow setting in front of a cranked Marshall Plexi (the brown sound), with a little echo and a big room.",
+  "description": "Van Halen, Eruption: a slow MXR Phase 90 into a cranked Marshall Plexi (the brown sound), with a big room.",
   "stages": [
     {
       "effect": "phaser",
@@ -15,7 +15,7 @@
       "effect": "overdrive",
       "params": {
         "drive": 40.0,
-        "level": "91.2%",
+        "level": "77.1%",
         "asymmetry": "25%"
       }
     },

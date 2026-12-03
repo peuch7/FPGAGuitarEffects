@@ -1,0 +1,26 @@
+{
+  "name": "grunge",
+  "description": "90s grunge rhythm: a Boss DS-1 into a cranked amp, tight lows, no ambience at all.",
+  "stages": [
+    {
+      "effect": "highpass",
+      "params": {
+        "cutoff": 120
+      }
+    },
+    {
+      "effect": "distortion",
+      "params": {
+        "drive": 60,
+        "tone": "55%",
+        "level": "56.8%"
+      }
+    },
+    {
+      "effect": "lowpass",
+      "params": {
+        "cutoff": 6000
+      }
+    }
+  ]
+}

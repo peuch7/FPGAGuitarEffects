@@ -65,7 +65,7 @@ It never boosts: at drive 1.0 and below it is exactly 1.
 | slot | knob | scale | range | default | step | meaning |
 |---|---|---|---|---|---|---|
 | 0 | `drive` | raw, factor 0.00390625 | 1.0x..255.0x | 6.0x | 0.1x | Gain into the soft clipper, 1x to 255x (0 to 48 dB). The output level is compensated, so more drive means more grit, not more volume. |
-| 1 | `level` | q16, shown in % | 0.0%..100.0% | 70.0% | 0.1% | Output level. |
+| 1 | `level` | q16, shown in % | 0.0%..100.0% | 100.0% | 0.1% | Output level. |
 | 2 | `asymmetry` | q16, shown in % | 0.0%..100.0% | 20.0% | 0.1% | 0% clips both halves alike; more drives the positive half harder for even harmonics, like a tube amp. |
 
 **Latency:** 4 clocks. **Memory:** the tanh and compensation tables are read
@@ -78,6 +78,10 @@ combinationally, so Vivado builds them from LUTs.
   overdrive; above about 50x the tanh is a near-square wave, closer to a fuzz. There
   is no tone control, so at high drive it is bright: follow it with `lowpass`
   (around 4–6 kHz) to tame the fizz, as an amp's speaker would.
+- **Level against bypass,** measured on the board with guitar recordings (December
+  2026): at drive 6x, `level` 100% is as loud as bypass, and the default. At 30x and
+  up the compression makes it about 1 dB louder at the same level; the presets set
+  `level` 65–95%.
 - `asymmetry` also adds a small DC offset (even harmonics include one). It is
   inaudible, but feedback effects later in the chain carry it.
 
@@ -103,10 +107,14 @@ It is exactly 1 at drive 1.
 |---|---|---|---|---|---|---|
 | 0 | `drive` | raw | 1x..255x | 16x | 1x | Gain into the hard clipper, 1x to 255x (0 to 48 dB), as the overdrive. The output level is compensated. |
 | 1 | `tone` | q16, shown in % | 0.0%..100.0% | 50.0% | 0.1% | 0% is dark (about 800 Hz), 100% open (about 12 kHz). |
-| 2 | `level` | q16, shown in % | 0.0%..100.0% | 70.0% | 0.1% | Output level, after clipping. |
+| 2 | `level` | q16, shown in % | 0.0%..100.0% | 90.0% | 0.1% | Output level, after clipping. |
 
 **Latency:** 3 clocks: the clipper and tone filter, the compensation, the level.
 **Memory:** none.
+
+**Level against bypass,** measured on the board with guitar recordings (December
+2026), tone 50%: `level` 90% at 16x (the default) and about 63% at 40x are as loud as
+bypass. Higher drive compresses more, so it needs less level.
 
 **Using it:** a hard clipper only clips once `drive` × the signal reaches full scale.
 With a guitar peaking around 0.1–0.3 of full scale, that starts at about 4x–10x;
@@ -230,7 +238,7 @@ and results saturated.
 |---|---|---|---|---|---|---|
 | 0 | `decay` | q16, shown in % | 0.0%..98.0% | 70.0% | 0.1% | How long the tail rings. Capped at 98%. |
 | 1 | `damping` | q16, shown in % | 0.0%..70.0% | 30.0% | 0.1% | How fast the highs die away inside the tail: 0% is bright, 70% (the cap) dark and warm. |
-| 2 | `mix` | q16, shown in % | 0.0%..100.0% | 25.0% | 0.1% | Reverb level, added to the dry signal, which always passes at full level. |
+| 2 | `mix` | q16, shown in % | 0.0%..100.0% | 30.0% | 0.1% | Reverb level, added to the dry signal, which always passes at full level. |
 
 **Latency:** about 5 clocks (combs, all-pass 1, all-pass 2, mix). **Memory:**
 8236 × 32 bits across six delay lines, about 10 RAMB36 after rounding each line up to
@@ -441,7 +449,7 @@ y     = buf[n − delay]                            linear interpolation, wet on
 | slot | knob | scale | range | default | step | meaning |
 |---|---|---|---|---|---|---|
 | 0 | `rate` | raw, factor 0.01 | 1.00 Hz..15.00 Hz | 5.00 Hz | 0.01 Hz | LFO speed, 1 to 15 Hz. |
-| 1 | `depth` | raw, factor 0.01 | 0.00 ms..4.00 ms | 1.00 ms | 0.01 ms | Swing either side of the centre delay, 0 to 4 ms. The pitch swings +-8 x rate x depth: 5 Hz and 1 ms is +-4%. |
+| 1 | `depth` | raw, factor 0.01 | 0.00 ms..4.00 ms | 0.60 ms | 0.01 ms | Swing either side of the centre delay, 0 to 4 ms. The pitch swings +-8 x rate x depth: 5 Hz and 1 ms is +-4%. |
 
 **The pitch swings ±8 × rate × depth:** 5 Hz and 1 ms is ±4%, about two thirds of a
 semitone; the full 15 Hz and 4 ms is a wild ±48%.
@@ -472,11 +480,12 @@ y = sat(x · 10^(gain / 20))              gain 0 to +12 dB, 0.5 dB steps
 
 | slot | knob | scale | range | default | step | meaning |
 |---|---|---|---|---|---|---|
-| 0 | `gain` | raw, factor 0.5 | 0.0 dB..12.0 dB | 6.0 dB | 0.5 dB | Gain, 0 to +12 dB. At the end of a chain it makes up level; before a drive it pushes the clipper harder. |
+| 0 | `gain` | raw, factor 0.5 | 0.0 dB..12.0 dB | 3.0 dB | 0.5 dB | Gain, 0 to +12 dB. At the end of a chain it makes up level; before a drive it pushes the clipper harder. |
 
 **Latency:** 1 clock. **Memory:** none; the gain is a 25-entry table.
 
 **Using it:**
+- The default, +3 dB, is a solo boost.
 - At the end of a preset, to bring it back to the dry signal's loudness. The other
   effects never add gain, so a chain of modulation and reverb can only be as loud as
   bypass or quieter.

@@ -37,6 +37,28 @@ def _ports(path: Path, module: str) -> Dict[str, vp.Port]:
         raise FxError(f"{exc} (fx.py reads ANSI-style port lists only)") from None
 
 
+# The front panel shows a preset's description in 4 lines of 39 characters,
+# word-wrapped (sw/fx_cli/ui.c: DESC_LINES, COLS - 1, wrap()).
+PANEL_DESC_LINES = 4
+PANEL_DESC_WIDTH = 39
+
+
+def panel_fits(text: str) -> bool:
+    """Whether ui.c's wrap() shows all of `text` (same algorithm)."""
+    s = text
+    for _ in range(PANEL_DESC_LINES):
+        s = s.lstrip(" ")
+        n = min(len(s), PANEL_DESC_WIDTH)
+        cut = n
+        if n < len(s):
+            for i in range(n, 0, -1):
+                if s[i] == " ":
+                    cut = i
+                    break
+        s = s[cut:]
+    return not s.strip()
+
+
 class Project:
     def __init__(self, layout: Optional[Layout] = None):
         self.layout = layout or Layout.default()
@@ -219,7 +241,10 @@ class Project:
         if not (self.layout.presets / f"{self.registry.power_on}.json").exists():
             raise FxError(f"power-on preset {self.registry.power_on!r} (effects/registry.json) "
                           f"has no presets/{self.registry.power_on}.json")
-        self.presets()      # raises on a bad preset
+        for name, description, _ in self.presets():      # raises on a bad preset
+            if not panel_fits(description):
+                warnings.append(f"presets/{name}.json: the description runs past the panel's "
+                                f"{PANEL_DESC_LINES} lines of {PANEL_DESC_WIDTH} characters and is cut off there")
         return warnings
 
     # -- generation --------------------------------------------------------

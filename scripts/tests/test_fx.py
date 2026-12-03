@@ -405,3 +405,17 @@ def test_corrupt_registry_is_an_error_not_a_crash(repo):
 def test_list(repo):
     res = fx(repo, "list")
     assert res.returncode == 0 and "reverb" in res.stdout
+
+
+def test_panel_fits_matches_the_panel_wrap():
+    from fxlib.project import panel_fits
+    assert panel_fits("A short description.")
+    assert panel_fits(" ".join(["word"] * 28))        # 4 lines of 7 five-character words
+    assert not panel_fits(" ".join(["word"] * 40))
+    assert not panel_fits("x" * 157)                  # unbroken: 4 x 39 = 156 shown
+
+
+def test_presets_fit_the_panel():
+    from fxlib.project import panel_fits
+    for name, description, _ in Project().presets():
+        assert panel_fits(description), f"presets/{name}.json: description too long for the panel"

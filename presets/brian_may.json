@@ -1,6 +1,6 @@
 {
   "name": "brian_may",
-  "description": "Brian May (Queen), the Bohemian Rhapsody and Killer Queen lead: a treble booster (the lows cut before the amp) into a cranked Vox AC30, its speakers rounding off the top, with a touch of echo and room.",
+  "description": "Brian May, Bohemian Rhapsody solo: a treble booster into a cranked Vox AC30, a soft echo and some room.",
   "stages": [
     {
       "effect": "highpass",

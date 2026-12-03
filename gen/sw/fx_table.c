@@ -4,14 +4,14 @@
 
 static const fx_knob_t knobs_overdrive[] = {
     { "drive", 0, FX_SCALE_RAW, 256, 65280, 1536, 0.00390625, 0.0, 0.1, "x", "Gain into the soft clipper, 1x to 255x (0 to 48 dB). The output level is compensated, so more drive means more grit, not more volume." },
-    { "level", 1, FX_SCALE_Q16, 0, 65535, 45874, 1.0, 0.0, 0.001, "%", "Output level." },
+    { "level", 1, FX_SCALE_Q16, 0, 65535, 65535, 1.0, 0.0, 0.001, "%", "Output level." },
     { "asymmetry", 2, FX_SCALE_Q16, 0, 65535, 13107, 1.0, 0.0, 0.001, "%", "0% clips both halves alike; more drives the positive half harder for even harmonics, like a tube amp." },
 };
 
 static const fx_knob_t knobs_distortion[] = {
     { "drive", 0, FX_SCALE_RAW, 1, 255, 16, 1.0, 0.0, 1.0, "x", "Gain into the hard clipper, 1x to 255x (0 to 48 dB), as the overdrive. The output level is compensated." },
     { "tone", 1, FX_SCALE_Q16, 0, 65535, 32768, 1.0, 0.0, 0.001, "%", "0% is dark (about 800 Hz), 100% open (about 16 kHz)." },
-    { "level", 2, FX_SCALE_Q16, 0, 65535, 45874, 1.0, 0.0, 0.001, "%", "Output level, after clipping." },
+    { "level", 2, FX_SCALE_Q16, 0, 65535, 58982, 1.0, 0.0, 0.001, "%", "Output level, after clipping." },
 };
 
 static const fx_knob_t knobs_delay[] = {
@@ -30,7 +30,7 @@ static const fx_knob_t knobs_chorus[] = {
 static const fx_knob_t knobs_reverb[] = {
     { "decay", 0, FX_SCALE_Q16, 0, 64224, 45874, 1.0, 0.0, 0.001, "%", "How long the tail rings. Capped at 98%." },
     { "damping", 1, FX_SCALE_Q16, 0, 45875, 19660, 1.0, 0.0, 0.001, "%", "How fast the highs die away inside the tail: 0% is bright, 70% (the cap) dark and warm." },
-    { "mix", 2, FX_SCALE_Q16, 0, 65535, 16384, 1.0, 0.0, 0.001, "%", "Reverb level, added to the dry signal, which always passes at full level." },
+    { "mix", 2, FX_SCALE_Q16, 0, 65535, 19660, 1.0, 0.0, 0.001, "%", "Reverb level, added to the dry signal, which always passes at full level." },
 };
 
 static const fx_knob_t knobs_flanger[] = {
@@ -57,11 +57,11 @@ static const fx_knob_t knobs_phaser[] = {
 
 static const fx_knob_t knobs_vibrato[] = {
     { "rate", 0, FX_SCALE_RAW, 100, 1500, 500, 0.01, 0.0, 0.01, "Hz", "LFO speed, 1 to 15 Hz." },
-    { "depth", 1, FX_SCALE_RAW, 0, 400, 100, 0.01, 0.0, 0.01, "ms", "Swing either side of the centre delay, 0 to 4 ms. The pitch swings +-8 x rate x depth: 5 Hz and 1 ms is +-4%." },
+    { "depth", 1, FX_SCALE_RAW, 0, 400, 60, 0.01, 0.0, 0.01, "ms", "Swing either side of the centre delay, 0 to 4 ms. The pitch swings +-8 x rate x depth: 5 Hz and 1 ms is +-4%." },
 };
 
 static const fx_knob_t knobs_boost[] = {
-    { "gain", 0, FX_SCALE_RAW, 0, 24, 12, 0.5, 0.0, 0.5, "dB", "Gain, 0 to +12 dB. At the end of a chain it makes up level; before a drive it pushes the clipper harder." },
+    { "gain", 0, FX_SCALE_RAW, 0, 24, 6, 0.5, 0.0, 0.5, "dB", "Gain, 0 to +12 dB. At the end of a chain it makes up level; before a drive it pushes the clipper harder." },
 };
 
 const fx_effect_t fx_effects[] = {
@@ -81,26 +81,32 @@ const unsigned fx_n_effects = 11;
 
 const fx_preset_t fx_presets[] = {
     { "ambient", "Chorus into a long, soft delay into a big wash of reverb.", 3, { { 4, { 60, 200, 26214, 80, 0, 0, 0, 0 } }, { 3, { 21600, 29491, 16384, 0, 0, 0, 0, 0 } }, { 5, { 58982, 19660, 32768, 0, 0, 0, 0, 0 } } } },
-    { "brian_may", "Brian May (Queen), the Bohemian Rhapsody and Killer Queen lead: a treble booster (the lows cut before the amp) into a cranked Vox AC30, its speakers rounding off the top, with a touch of echo and room.", 5, { { 8, { 300, 0, 0, 0, 0, 0, 0, 0 } }, { 1, { 8192, 59899, 19660, 0, 0, 0, 0, 0 } }, { 7, { 5000, 0, 0, 0, 0, 0, 0, 0 } }, { 3, { 18240, 9830, 9830, 0, 0, 0, 0, 0 } }, { 5, { 36044, 26214, 21627, 0, 0, 0, 0, 0 } } } },
+    { "brian_may", "Brian May, Bohemian Rhapsody solo: a treble booster into a cranked Vox AC30, a soft echo and some room.", 5, { { 8, { 300, 0, 0, 0, 0, 0, 0, 0 } }, { 1, { 8192, 59899, 19660, 0, 0, 0, 0, 0 } }, { 7, { 5000, 0, 0, 0, 0, 0, 0, 0 } }, { 3, { 18240, 9830, 9830, 0, 0, 0, 0, 0 } }, { 5, { 36044, 26214, 21627, 0, 0, 0, 0, 0 } } } },
     { "clean", "No effects: the dry signal, straight through.", 0, { { 0 } } },
     { "cobain", "Kurt Cobain (Nirvana), Come As You Are: a clean amp through a Small Clone with the depth switch up, a deep, watery warble (about 1.6% pitch swing).", 2, { { 4, { 100, 250, 32768, 80, 0, 0, 0, 0 } }, { 5, { 22937, 32768, 21627, 0, 0, 0, 0, 0 } } } },
-    { "eruption", "Eddie Van Halen, Eruption: an MXR Phase 90 at a slow setting in front of a cranked Marshall Plexi (the brown sound), with a little echo and a big room.", 5, { { 9, { 45, 45874, 6554, 32768, 0, 0, 0, 0 } }, { 1, { 10240, 59768, 16384, 0, 0, 0, 0, 0 } }, { 7, { 5500, 0, 0, 0, 0, 0, 0, 0 } }, { 3, { 14400, 6554, 7864, 0, 0, 0, 0, 0 } }, { 5, { 45874, 22937, 26869, 0, 0, 0, 0, 0 } } } },
-    { "gilmour", "David Gilmour (Pink Floyd), Comfortably Numb solo: Big Muff sustain into an eighth-note delay (470 ms, the song is about 64 BPM) with three or four repeats, and a big hall.", 3, { { 2, { 50, 26214, 42663, 0, 0, 0, 0, 0 } }, { 3, { 22560, 26214, 16384, 0, 0, 0, 0, 0 } }, { 5, { 55705, 22937, 25559, 0, 0, 0, 0, 0 } } } },
-    { "hendrix", "Jimi Hendrix, Machine Gun (Band of Gypsys): a Fuzz Face (soft, lopsided fuzz) into a Uni-Vibe's throbbing four-stage swirl, then a Marshall's top end. Approximate settings.", 4, { { 1, { 20480, 45154, 32768, 0, 0, 0, 0, 0 } }, { 9, { 150, 45874, 6554, 32768, 0, 0, 0, 0 } }, { 7, { 5000, 0, 0, 0, 0, 0, 0, 0 } }, { 5, { 26214, 32768, 20971, 0, 0, 0, 0, 0 } } } },
+    { "doubler", "Double tracking: a second, slightly drifting copy 25 ms behind, as if the part were played twice.", 3, { { 4, { 20, 50, 32768, 250, 0, 0, 0, 0 } }, { 11, { 2, 0, 0, 0, 0, 0, 0, 0 } }, { 5, { 26214, 32768, 9830, 0, 0, 0, 0, 0 } } } },
+    { "eighties_lead", "An 80s arena lead: high-gain distortion, a touch of chorus, a quarter-note echo and a big hall.", 4, { { 2, { 40, 36044, 45940, 0, 0, 0, 0, 0 } }, { 4, { 60, 150, 19660, 100, 0, 0, 0, 0 } }, { 3, { 20160, 19660, 16384, 0, 0, 0, 0, 0 } }, { 5, { 52428, 22937, 22937, 0, 0, 0, 0, 0 } } } },
+    { "eruption", "Van Halen, Eruption: a slow MXR Phase 90 into a cranked Marshall Plexi (the brown sound), with a big room.", 5, { { 9, { 45, 45874, 6554, 32768, 0, 0, 0, 0 } }, { 1, { 10240, 50527, 16384, 0, 0, 0, 0, 0 } }, { 7, { 5500, 0, 0, 0, 0, 0, 0, 0 } }, { 3, { 14400, 6554, 7864, 0, 0, 0, 0, 0 } }, { 5, { 45874, 22937, 26869, 0, 0, 0, 0, 0 } } } },
+    { "gilmour", "David Gilmour, Comfortably Numb solo: Big Muff sustain, a 470 ms echo with 3-4 repeats, a big hall.", 3, { { 2, { 50, 26214, 42663, 0, 0, 0, 0, 0 } }, { 3, { 22560, 26214, 16384, 0, 0, 0, 0, 0 } }, { 5, { 55705, 22937, 25559, 0, 0, 0, 0, 0 } } } },
+    { "grunge", "90s grunge rhythm: a Boss DS-1 into a cranked amp, tight lows, no ambience at all.", 3, { { 8, { 120, 0, 0, 0, 0, 0, 0, 0 } }, { 2, { 60, 36044, 37224, 0, 0, 0, 0, 0 } }, { 7, { 6000, 0, 0, 0, 0, 0, 0, 0 } } } },
+    { "hendrix", "Jimi Hendrix, Machine Gun: a Fuzz Face into a Uni-Vibe's throbbing swirl, into a Marshall. Approximate.", 4, { { 1, { 20480, 46989, 32768, 0, 0, 0, 0, 0 } }, { 9, { 150, 45874, 6554, 32768, 0, 0, 0, 0 } }, { 7, { 5000, 0, 0, 0, 0, 0, 0, 0 } }, { 5, { 26214, 32768, 20971, 0, 0, 0, 0, 0 } } } },
     { "jet_flanger", "A slow, resonant flanger on distortion: the jet plane taking off.", 2, { { 2, { 32, 36044, 32636, 0, 0, 0, 0, 0 } }, { 6, { 12, 65535, 55705, 30, 0, 0, 0, 0 } } } },
+    { "leslie", "A Leslie speaker on fast, approximately: a quick pitch throb and swirl over a lightly driven organ-style tone.", 3, { { 1, { 512, 65535, 13107, 0, 0, 0, 0, 0 } }, { 4, { 600, 60, 32768, 50, 0, 0, 0, 0 } }, { 5, { 26214, 32768, 13107, 0, 0, 0, 0, 0 } } } },
     { "lofi_tape", "A worn tape: the highs rolled off, a little tape saturation and a slow pitch warble.", 4, { { 1, { 512, 65535, 13107, 0, 0, 0, 0, 0 } }, { 7, { 2500, 0, 0, 0, 0, 0, 0, 0 } }, { 10, { 100, 100, 0, 0, 0, 0, 0, 0 } }, { 5, { 32768, 39321, 22937, 0, 0, 0, 0, 0 } } } },
     { "metal", "Tight high gain: a high-pass before the clipper tightens the lows, a low-pass after tames the fizz.", 4, { { 8, { 150, 0, 0, 0, 0, 0, 0, 0 } }, { 2, { 100, 32768, 33161, 0, 0, 0, 0, 0 } }, { 7, { 5500, 0, 0, 0, 0, 0, 0, 0 } }, { 5, { 19660, 32768, 15073, 0, 0, 0, 0, 0 } } } },
     { "pedalboard", "Overdrive into delay into reverb: a classic three-pedal board.", 3, { { 1, { 2048, 61603, 13107, 0, 0, 0, 0, 0 } }, { 3, { 16800, 19660, 13107, 0, 0, 0, 0, 0 } }, { 5, { 45874, 26214, 23593, 0, 0, 0, 0, 0 } } } },
+    { "post_rock", "Post-rock swells: clean, a slow chorus, long dotted-eighth repeats (540 ms) and a huge reverb.", 3, { { 4, { 30, 150, 19660, 120, 0, 0, 0, 0 } }, { 3, { 25920, 29491, 19660, 0, 0, 0, 0, 0 } }, { 5, { 58982, 19660, 22937, 0, 0, 0, 0, 0 } } } },
     { "seasick", "A slow, deep pitch drift: about 7% either way, two and a half times a second.", 1, { { 10, { 250, 350, 0, 0, 0, 0, 0, 0 } } } },
     { "shoegaze", "A wall of sound, in the spirit of My Bloody Valentine: saturated fuzz, a deep chorus, long repeats and a huge reverb.", 4, { { 2, { 64, 26214, 30474, 0, 0, 0, 0, 0 } }, { 4, { 50, 300, 32768, 120, 0, 0, 0, 0 } }, { 3, { 21600, 29491, 16384, 0, 0, 0, 0, 0 } }, { 5, { 60292, 19660, 34734, 0, 0, 0, 0, 0 } } } },
     { "slapback", "Rockabilly slapback, Sun Records style: one 120 ms tape-like repeat on a lightly driven amp.", 3, { { 1, { 768, 58195, 9830, 0, 0, 0, 0, 0 } }, { 3, { 5760, 0, 29491, 0, 0, 0, 0, 0 } }, { 5, { 22937, 32768, 19005, 0, 0, 0, 0, 0 } } } },
-    { "slash", "Slash (Guns N' Roses), Sweet Child O' Mine intro: a cranked Marshall, singing but not saturated, with a quiet quarter-note echo (480 ms at about 125 BPM) and some room. Approximate settings.", 4, { { 1, { 5632, 61603, 19660, 0, 0, 0, 0, 0 } }, { 7, { 5000, 0, 0, 0, 0, 0, 0, 0 } }, { 3, { 23040, 9830, 7864, 0, 0, 0, 0, 0 } }, { 5, { 32768, 29491, 22282, 0, 0, 0, 0, 0 } } } },
+    { "slash", "Slash, Sweet Child O' Mine: a cranked Marshall, singing but not fuzzy, a quiet 480 ms echo and some room.", 4, { { 1, { 5632, 61603, 19660, 0, 0, 0, 0, 0 } }, { 7, { 5000, 0, 0, 0, 0, 0, 0, 0 } }, { 3, { 23040, 9830, 7864, 0, 0, 0, 0, 0 } }, { 5, { 32768, 29491, 22282, 0, 0, 0, 0, 0 } } } },
+    { "srv", "Stevie Ray Vaughan, Pride and Joy: a Tube Screamer pushing a loud Fender, mids forward, a little room.", 5, { { 8, { 250, 0, 0, 0, 0, 0, 0, 0 } }, { 1, { 1280, 65535, 13107, 0, 0, 0, 0, 0 } }, { 7, { 6000, 0, 0, 0, 0, 0, 0, 0 } }, { 11, { 3, 0, 0, 0, 0, 0, 0, 0 } }, { 5, { 32768, 26214, 16384, 0, 0, 0, 0, 0 } } } },
     { "summers", "In the style of Andy Summers (The Police): a shimmering chorus into echo, for clean arpeggios (approximate settings).", 3, { { 4, { 70, 250, 29491, 100, 0, 0, 0, 0 } }, { 3, { 15840, 19660, 16384, 0, 0, 0, 0, 0 } }, { 5, { 29491, 26214, 25559, 0, 0, 0, 0, 0 } } } },
     { "surf", "Surf, Dick Dale style: a loud clean amp drenched in bright, splashy reverb.", 2, { { 1, { 640, 56163, 6554, 0, 0, 0, 0, 0 } }, { 5, { 52428, 6554, 51773, 0, 0, 0, 0, 0 } } } },
-    { "the_edge", "The Edge (U2), Where the Streets Have No Name: a chiming, barely broken-up AC30 into a dotted-eighth delay at 126 BPM (357 ms), the repeats loud and three or four of them, and a little room.", 4, { { 8, { 150, 0, 0, 0, 0, 0, 0, 0 } }, { 1, { 1024, 61800, 9830, 0, 0, 0, 0, 0 } }, { 3, { 17136, 22937, 29491, 0, 0, 0, 0, 0 } }, { 5, { 32768, 26214, 22282, 0, 0, 0, 0, 0 } } } },
-    { "unchained", "Van Halen, Unchained: an MXR flanger, slow and deep with the regeneration up, in front of the brown sound.", 4, { { 6, { 15, 58982, 45874, 60, 0, 0, 0, 0 } }, { 1, { 10240, 47447, 16384, 0, 0, 0, 0, 0 } }, { 7, { 5500, 0, 0, 0, 0, 0, 0, 0 } }, { 5, { 29491, 26214, 20316, 0, 0, 0, 0, 0 } } } },
+    { "the_edge", "The Edge, Where the Streets Have No Name: a chiming AC30 into loud dotted-eighth repeats (357 ms, 126 BPM).", 4, { { 8, { 150, 0, 0, 0, 0, 0, 0, 0 } }, { 1, { 1024, 61800, 9830, 0, 0, 0, 0, 0 } }, { 3, { 17136, 22937, 29491, 0, 0, 0, 0, 0 } }, { 5, { 32768, 26214, 22282, 0, 0, 0, 0, 0 } } } },
+    { "unchained", "Van Halen, Unchained: an MXR flanger, slow and deep with the regeneration up, in front of the brown sound.", 4, { { 6, { 15, 58982, 45874, 60, 0, 0, 0, 0 } }, { 1, { 10240, 42598, 16384, 0, 0, 0, 0, 0 } }, { 7, { 5500, 0, 0, 0, 0, 0, 0, 0 } }, { 5, { 29491, 26214, 20316, 0, 0, 0, 0, 0 } } } },
     { "vintage_phase", "A slow, vocal phaser on a clean tone, with a little room.", 2, { { 9, { 40, 52428, 26214, 32768, 0, 0, 0, 0 } }, { 5, { 29491, 26214, 22937, 0, 0, 0, 0, 0 } } } },
 };
-const unsigned fx_n_presets = 20;
+const unsigned fx_n_presets = 26;
 
 const char fx_power_on_preset[] = "clean";

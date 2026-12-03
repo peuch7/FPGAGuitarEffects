@@ -1,6 +1,6 @@
 {
   "name": "slash",
-  "description": "Slash (Guns N' Roses), Sweet Child O' Mine intro: a cranked Marshall, singing but not saturated, with a quiet quarter-note echo (480 ms at about 125 BPM) and some room. Approximate settings.",
+  "description": "Slash, Sweet Child O' Mine: a cranked Marshall, singing but not fuzzy, a quiet 480 ms echo and some room.",
   "stages": [
     {
       "effect": "overdrive",

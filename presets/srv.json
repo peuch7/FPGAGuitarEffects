@@ -1,0 +1,40 @@
+{
+  "name": "srv",
+  "description": "Stevie Ray Vaughan, Pride and Joy: a Tube Screamer pushing a loud Fender, mids forward, a little room.",
+  "stages": [
+    {
+      "effect": "highpass",
+      "params": {
+        "cutoff": 250
+      }
+    },
+    {
+      "effect": "overdrive",
+      "params": {
+        "drive": 5.0,
+        "level": "100.0%",
+        "asymmetry": "20%"
+      }
+    },
+    {
+      "effect": "lowpass",
+      "params": {
+        "cutoff": 6000
+      }
+    },
+    {
+      "effect": "boost",
+      "params": {
+        "gain": 1.5
+      }
+    },
+    {
+      "effect": "reverb",
+      "params": {
+        "decay": "50%",
+        "damping": "40%",
+        "mix": "25%"
+      }
+    }
+  ]
+}

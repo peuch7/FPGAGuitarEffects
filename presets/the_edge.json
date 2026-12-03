@@ -1,6 +1,6 @@
 {
   "name": "the_edge",
-  "description": "The Edge (U2), Where the Streets Have No Name: a chiming, barely broken-up AC30 into a dotted-eighth delay at 126 BPM (357 ms), the repeats loud and three or four of them, and a little room.",
+  "description": "The Edge, Where the Streets Have No Name: a chiming AC30 into loud dotted-eighth repeats (357 ms, 126 BPM).",
   "stages": [
     {
       "effect": "highpass",

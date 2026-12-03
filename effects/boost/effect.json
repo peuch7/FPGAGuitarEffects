@@ -9,7 +9,7 @@
     {
       "name": "gain",
       "index": 0,
-      "default": 6.0,
+      "default": 3.0,
       "scale": "raw",
       "min": 0,
       "max": 24,

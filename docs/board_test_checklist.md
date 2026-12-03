@@ -172,6 +172,11 @@ Wire it with the power off ([front_panel.md](front_panel.md#wiring)).
 - [ ] If the panel is wired: on the MASTER row, knob 2 changes the volume one dB per
       click, smoothly, and knob 1 the input gain.
 - [ ] `gain 6`, then `gain 0`: the input level changes.
+- [ ] **Output clamp, both halves:** `clear`, `gain 12`, then music or a test tone
+      loud enough to nearly clip. It stays clean, with no crackle. With a December
+      2026 build whose clamp was miscompiled, the dry signal crackled from about
+      half of full scale; its negative peaks were mangled. If it crackles, see
+      [router.md](router.md#output-ceiling).
 
 ## 5. Guitar
 
@@ -245,7 +250,8 @@ must stay off throughout.
 - [ ] **Expo presets:** play each one (`preset` lists them): `slash`, `gilmour`,
       `the_edge` (play to 126 BPM), `eruption`, `unchained`, `cobain`, `hendrix`,
       `brian_may`, `summers`, `jet_flanger`, `vintage_phase`, `shoegaze`, `slapback`,
-      `surf`, `lofi_tape`, `seasick`, `metal`. The delays should sit behind the
+      `surf`, `lofi_tape`, `seasick`, `metal`, `srv`, `eighties_lead`, `grunge`,
+      `leslie`, `post_rock`, `doubler`. The delays should sit behind the
       playing, except `the_edge`, whose dotted-eighth repeats are part of the part.
       Switching between any preset and `clean` should keep about the same volume;
       the lead presets (`brian_may`, `eruption`, `gilmour`, `hendrix`, `slash`) are

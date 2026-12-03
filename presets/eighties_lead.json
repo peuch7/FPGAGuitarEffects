@@ -1,0 +1,39 @@
+{
+  "name": "eighties_lead",
+  "description": "An 80s arena lead: high-gain distortion, a touch of chorus, a quarter-note echo and a big hall.",
+  "stages": [
+    {
+      "effect": "distortion",
+      "params": {
+        "drive": 40,
+        "tone": "55%",
+        "level": "70.1%"
+      }
+    },
+    {
+      "effect": "chorus",
+      "params": {
+        "rate": 0.6,
+        "depth": 1.5,
+        "mix": "30%",
+        "delay": 10.0
+      }
+    },
+    {
+      "effect": "delay",
+      "params": {
+        "time": 420.0,
+        "feedback": "30%",
+        "mix": "25%"
+      }
+    },
+    {
+      "effect": "reverb",
+      "params": {
+        "decay": "80%",
+        "damping": "35%",
+        "mix": "35%"
+      }
+    }
+  ]
+}

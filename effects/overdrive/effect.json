@@ -23,7 +23,7 @@
     {
       "name": "level",
       "index": 1,
-      "default": 0.7,
+      "default": 1.0,
       "scale": "q16",
       "unit": "%",
       "step": 0.001,

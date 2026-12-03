@@ -87,8 +87,9 @@ ordinary source: edit it in place.
 <!-- fx:effects-table:end -->
 
 Presets live in `presets/`: `clean` (the power-on default), a few general ones (`pedalboard`,
-`ambient`, `metal`, `shoegaze`, `surf`, ...) and artist tones (`brian_may`, `gilmour`, `the_edge`,
-`slash`, `eruption`, ...). `preset` on the command line lists all of them.
+`ambient`, `metal`, `grunge`, `post_rock`, `shoegaze`, `surf`, ...) and artist tones (`brian_may`,
+`gilmour`, `the_edge`, `slash`, `eruption`, `srv`, ...). `preset` on the command line lists all of
+them; [docs/demo_guide.md](docs/demo_guide.md) is a one-page guide to playing them.
 
 ## Adding or updating an effect
 
