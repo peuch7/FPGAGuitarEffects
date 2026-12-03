@@ -113,11 +113,14 @@ create_bd_cell -type module -reference bclk_div  bclk_div_0
 create_bd_cell -type module -reference i2s_rx    i2s_rx_0
 create_bd_cell -type module -reference i2s_tx    i2s_tx_0
 create_bd_cell -type module -reference router_pl router_pl_0
+create_bd_cell -type module -reference mclk_fwd  mclk_fwd_0     ;# MCLK to its pin through an ODDR
+set_property CONFIG.INVERT 0 [get_bd_cells mclk_fwd_0]  ;# 1: MCLK inverted at the pin (docs/audio_io.md)
 set_property CONFIG.BRAM_ADDR_W 12 [get_bd_cells router_pl_0]
 
 connect_bd_net [get_bd_pins clk_wiz_0/clk_out1] \
     [get_bd_pins bclk_div_0/mclk] [get_bd_pins i2s_rx_0/mclk] [get_bd_pins i2s_tx_0/mclk] \
-    [get_bd_pins router_pl_0/clk] [get_bd_pins rst_audio/slowest_sync_clk]
+    [get_bd_pins router_pl_0/clk] [get_bd_pins rst_audio/slowest_sync_clk] \
+    [get_bd_pins mclk_fwd_0/mclk]
 connect_bd_net [get_bd_pins rst_audio/peripheral_aresetn] [get_bd_pins router_pl_0/rst_n]
 
 connect_bd_net [get_bd_pins bclk_div_0/bclk_rise_en] [get_bd_pins i2s_rx_0/bclk_rise_en] [get_bd_pins i2s_tx_0/bclk_rise_en]
@@ -159,7 +162,7 @@ foreach port {ac_bclk ac_mclk ac_muten ac_pbdat ac_pblrc ac_reclrc} {
 create_bd_port -dir I ac_recdat
 create_bd_port -dir O -from 3 -to 0 led
 
-connect_bd_net [get_bd_pins clk_wiz_0/clk_out1] [get_bd_ports ac_mclk]
+connect_bd_net [get_bd_pins mclk_fwd_0/mclk_out] [get_bd_ports ac_mclk]
 connect_bd_net [get_bd_pins bclk_div_0/bclk]    [get_bd_ports ac_bclk]
 connect_bd_net [get_bd_ports ac_recdat]         [get_bd_pins i2s_rx_0/sda]
 connect_bd_net [get_bd_pins i2s_rx_0/lrc]       [get_bd_ports ac_reclrc]

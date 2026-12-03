@@ -33,3 +33,4 @@ gen/rtl/effect_bank.sv
 rtl/bclk_div.sv
 rtl/i2s_rx.sv
 rtl/i2s_tx.sv
+rtl/mclk_fwd.sv

@@ -29,7 +29,7 @@ set fx_xpr   [file join $fx_proj_dir $fx_proj_name.xpr]
 # The block design's module references (design_1.tcl). Their source may have
 # changed since the project was made: effects added or removed under router_pl.
 proc fx_refresh_module_refs {} {
-    foreach cell {bclk_div_0 i2s_rx_0 i2s_tx_0 router_pl_0} {
+    foreach cell {bclk_div_0 i2s_rx_0 i2s_tx_0 router_pl_0 mclk_fwd_0} {
         set ip [get_ips -quiet design_1_${cell}_0]
         if {$ip ne ""} {
             update_module_reference $ip

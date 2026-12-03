@@ -20,8 +20,8 @@
       "effect": "delay",
       "params": {
         "time": 357.0,
-        "feedback": "35%",
-        "mix": "45%"
+        "feedback": "40%",
+        "mix": "27%"
       }
     },
     {

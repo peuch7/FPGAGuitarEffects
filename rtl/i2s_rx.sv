@@ -28,14 +28,21 @@ module i2s_rx(
     input logic bclk_rise_en,
     input logic bclk_fall_en,
     input logic sda,
-    output logic lrc, //combinational
+    output logic lrc, //a register of its own, packed into the pin's I/O flip-flop (see the XDC)
     output logic [23:0] sample_out = 'd0,
     output logic sample_out_valid = 'd0
     );
     //lrc is supposed to switch on falling edges, sampling happens on rising edges
     //lrc is bclk/64, so 6 bits to count to 64
     logic [5:0] lrc_counter = 'd0;
-    assign lrc = lrc_counter[5]; 
+    logic [5:0] lrc_counter_next;
+    assign lrc_counter_next = lrc_counter + 6'd1;
+
+    //lrc equals lrc_counter[5] on every clock, but comes from a flip-flop that drives
+    //only the pin, so it can sit in the I/O flip-flop (same timing in every build).
+    //keep stops synthesis merging it back into lrc_counter[5].
+    (* keep = "true" *) logic lrc_q = 'd0;
+    assign lrc = lrc_q;
 
     
     always_ff @(posedge mclk) begin 
@@ -57,7 +64,8 @@ module i2s_rx(
         //update counter
         if (bclk_fall_en) begin
             //This if statement happens only on falling edge of bclk (lhs values are updated just after)
-            lrc_counter <= lrc_counter + 6'd1;
+            lrc_counter <= lrc_counter_next;
+            lrc_q       <= lrc_counter_next[5];
         end
         
     end

@@ -21,6 +21,12 @@ set_property -dict { PACKAGE_PIN T19   IOSTANDARD LVCMOS33 } [get_ports { ac_pbl
 set_property -dict { PACKAGE_PIN R16   IOSTANDARD LVCMOS33 } [get_ports { ac_recdat }]; #IO_L19P_T3_34 Sch=ac_recdat
 set_property -dict { PACKAGE_PIN Y18   IOSTANDARD LVCMOS33 } [get_ports { ac_reclrc }]; #IO_L17P_T2_34 Sch=ac_reclrc
 
+## The codec's clocks and data leave from the flip-flops in the pins' own I/O tiles
+## (MCLK from an ODDR there, rtl/mclk_fwd.sv), so their timing at the codec is the
+## same in every build instead of depending on placement. ac_recdat is left to the
+## fabric: it is sampled in the middle of its bit, far from any edge.
+set_property IOB TRUE [get_ports { ac_bclk ac_pblrc ac_pbdat ac_reclrc }]
+
 ## Codec I2C, from the PS's I2C0 over EMIO (IIC_0_0 in the block design)
 set_property -dict { PACKAGE_PIN N18   IOSTANDARD LVCMOS33 } [get_ports { IIC_0_0_scl_io }]; #IO_L13P_T2_MRCC_34 Sch=ac_scl
 set_property -dict { PACKAGE_PIN N17   IOSTANDARD LVCMOS33 } [get_ports { IIC_0_0_sda_io }]; #IO_L23P_T3_34 Sch=ac_sda

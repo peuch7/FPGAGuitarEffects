@@ -47,6 +47,26 @@ if {$fx_wns < 0} {
     puts "fx: WARNING: timing not met; see build/reports/timing.rpt"
 }
 
+# The codec pins must leave from the I/O tiles (OLOGIC): MCLK from its ODDR, the
+# rest from I/O flip-flops (IOB in the XDC). Anywhere else, their timing changes
+# from build to build.
+foreach port {ac_mclk ac_bclk ac_pblrc ac_pbdat ac_reclrc} {
+    if {[catch {
+        set obuf [get_cells -of_objects [get_nets -of_objects [get_ports $port]] -filter {REF_NAME =~ OBUF*}]
+        set net  [get_nets -of_objects [get_pins $obuf/I]]
+        set drv  [get_cells -of_objects [get_pins -leaf -of_objects $net -filter {DIRECTION == OUT}]]
+        set loc  [get_property LOC $drv]
+    } err]} {
+        puts "fx: WARNING: could not check $port: $err"
+        continue
+    }
+    if {[string match OLOGIC* $loc]} {
+        puts "fx: $port leaves from the I/O tile ($loc)"
+    } else {
+        puts "fx: WARNING: $port is driven from $loc, not its I/O tile: its timing will vary between builds"
+    }
+}
+
 write_hw_platform -fixed -include_bit -force -file [file join $fx_repo build design_1_wrapper.xsa]
 file copy -force [file join $fx_repo build vivado digital_effects.runs impl_1 design_1_wrapper.bit] \
     [file join $fx_repo build design_1_wrapper.bit]
