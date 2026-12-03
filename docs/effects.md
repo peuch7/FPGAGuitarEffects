@@ -34,6 +34,7 @@ about 9 clocks of router overhead plus the effect's own latency, as measured by
 | 8 | highpass | first-order high-pass filter | 10 | 0 | complete |
 | 9 | phaser | four swept all-pass stages with resonance | 17 | 0 (LUT ROM) | complete |
 | 10 | vibrato | pitch wobble from a smoothly swept delay | 16 | 0 (LUT RAM) | complete |
+| 11 | boost | clean gain, 0 to +12 dB | 10 | 0 | complete |
 
 ---
 
@@ -170,7 +171,7 @@ single user of block RAM.
 lfo   = sin(2π · rate · t)                         1024-point table, interpolated
 delay = delay + depth · lfo                        fractional samples
 wet   = buf[n − delay]                             linear interpolation between taps
-y     = x · (1 − mix) + wet · mix
+y     = sat(x · cos(mix · π/2) + wet · sin(mix · π/2))     equal power (fx_mix.svh)
 ```
 
 A 13-state sequencer handles each sample:
@@ -184,7 +185,7 @@ A 13-state sequencer handles each sample:
 |---|---|---|---|---|---|---|
 | 0 | `rate` | raw, factor 0.01 | 0.10 Hz..8.00 Hz | 0.80 Hz | 0.01 Hz | LFO speed, 0.1 to 8 Hz. |
 | 1 | `depth` | raw, factor 0.01 | 0.00 ms..5.00 ms | 2.00 ms | 0.01 ms | How far the delay swings either side of its centre, 0 to 5 ms. |
-| 2 | `mix` | q16, shown in % | 0.0%..100.0% | 50.0% | 0.1% | Dry/wet balance; 50% is the classic chorus. |
+| 2 | `mix` | q16, shown in % | 0.0%..100.0% | 50.0% | 0.1% | Dry/wet, an equal-power crossfade: 50% is the classic chorus, as loud as the dry signal. |
 | 3 | `delay` | raw, factor 0.1 | 5.0 ms..30.0 ms | 8.0 ms | 0.1 ms | The centre delay, 5 to 30 ms. Shorter is tighter; above about 20 ms it doubles. Never below the depth, so the sweep stays smooth. |
 
 **Latency:** 13 clocks. **Memory:** 2048 × 24-bit buffer (42.7 ms, enough for
@@ -202,6 +203,11 @@ A 13-state sequencer handles each sample:
   delays (5–8 ms) sound tighter, 15–30 ms more like a doubled part. Rate above about
   4 Hz with depth over 2 ms is a seasick warble, and mix 100% turns it into a
   vibrato.
+- **The mix is an equal-power crossfade,** as a chorus pedal is voiced: at 50% dry
+  and wet are both 0.707, equal but together as loud as the dry signal on average.
+  The gains come from `router/rtl/fx_mix.svh`, shared with the phaser. Until
+  December 2026 it was `x · (1 − mix) + wet · mix`, 3 dB quieter than bypass at 50%.
+  The sum can pass full scale on a correlated input, so it is saturated.
 
 ## reverb (id 5)
 
@@ -211,8 +217,9 @@ A 13-state sequencer handles each sample:
 comb_k  = damped feedback comb, k = 0..3, delays 1687 / 1801 / 2113 / 2311 samples (35–48 ms):
           lp = (1 − damping) · buf[n − L] + damping · lp      one-pole low-pass in the loop
           buf[n] = x + decay · lp                             so the highs die first
+          comb_k = buf[n − L]                                 the delayed sample, as in Freeverb
 wet     = allpass_83( allpass_241( (comb_0 + comb_1 + comb_2 + comb_3) / 4 ) )    g = 0.5
-y       = x · (1 − mix) + wet · mix
+y       = sat(x + wet · mix)                            the dry always at full level
 ```
 
 Delay-line samples are Q23 kept in 32 bits, which gives 8 bits of headroom so comb
@@ -223,7 +230,7 @@ and results saturated.
 |---|---|---|---|---|---|---|
 | 0 | `decay` | q16, shown in % | 0.0%..98.0% | 70.0% | 0.1% | How long the tail rings. Capped at 98%. |
 | 1 | `damping` | q16, shown in % | 0.0%..70.0% | 30.0% | 0.1% | How fast the highs die away inside the tail: 0% is bright, 70% (the cap) dark and warm. |
-| 2 | `mix` | q16, shown in % | 0.0%..100.0% | 25.0% | 0.1% | Dry/wet balance. |
+| 2 | `mix` | q16, shown in % | 0.0%..100.0% | 25.0% | 0.1% | Reverb level, added to the dry signal, which always passes at full level. |
 
 **Latency:** about 5 clocks (combs, all-pass 1, all-pass 2, mix). **Memory:**
 8236 × 32 bits across six delay lines, about 10 RAMB36 after rounding each line up to
@@ -238,13 +245,34 @@ whole blocks.
   filters the tail again, so its effect builds: at 50% the tail is rolled off above
   about 2 kHz within half a second. It stops at 70% because higher settings leave
   only the bass.
-- **Using it:** decay 60–80% and damping 30–50% with mix 20–35% is a natural room or
-  hall; mix above 50% is a washed-out ambient sound. At decay above 90% with a loud
-  input and a high mix the tail can reach full scale; the output saturates.
-- **Tested** against a floating-point model of the same algorithm on a noise burst at
-  decay 98%: within 193 LSB of a 1.9-million peak (rounding in the four loops). The
-  tail's 4–12 kHz content falls steadily from +10 dB to −46 dB relative to its
-  0.1–1 kHz content as damping goes from 0 to 70%.
+- **The wet signal starts 35 ms after the dry,** when the shortest comb first answers:
+  each comb's output is its delayed sample. Until December 2026 the combs output the
+  sample being written, `x + decay · lp`. That put the dry input into the wet path
+  with no delay, so the mix added the dry signal to an all-passed copy of itself.
+  On the board, with decay 0 to isolate it, that notched the dry tone by up to 6 dB
+  at mix 25% and 30 dB at mix 50% (at 0.8, 1.2 and 5.6 kHz), like a parked phaser.
+  It also made the wet signal about 5 dB louder than the tail alone, so mixes set
+  before the fix give less reverb after it.
+- **`mix` adds the reverb; the dry signal always passes at full level,** as on a
+  reverb pedal's effect-level knob, and as the delay adds its repeats. Until December
+  2026 it was a crossfade, `x · (1 − mix) + wet · mix`, so turning the reverb up
+  turned the guitar down. There is no fully wet setting any more.
+- **How loud the tail is:** with mix 100% the tail alone, on a guitar, is about
+  −5 dB against the dry at decay 30–50%, −3 dB at 70%, −1 dB at 85% and +1 dB at 90%.
+  So mix 30% at decay 50% puts the tail about 15 dB under the playing, a touch of
+  room; mix 40% at decay 85% about 9 dB under, a lead hall; mix 60–80% at decay
+  80–90% is drenched (surf, ambient). These come from a model of the RTL, checked
+  against the board before the change.
+- **Using it:** decay 50–80% and damping 30–50% with mix 25–40% is a natural room or
+  hall. At decay above 90% with a loud input and a high mix the sum can pass full
+  scale; the output saturates.
+- **Measured on the board** (before the comb-output fix, which doesn't change the
+  tail's decay): RT60 0.24 s at decay 30%, 0.42 s at 50%, 0.80 s at 70%, 2.6 s at 90%,
+  about 12 s at 98%. With damping at 70% the tail's 4–12 kHz content sits 46 dB
+  below its 0.1–1 kHz content.
+- **Tested** in `tb_router` after the fix: at mix 100% an impulse produces nothing
+  for the first 35.1 ms. Before it, against a floating-point model of the old
+  algorithm on a noise burst at decay 98%: within 193 LSB of a 1.9-million peak.
 
 
 ## flanger (id 6)
@@ -261,7 +289,7 @@ lfo   = triangle at rate, 0..1                    40-bit phase accumulator
 delay = manual + depth · lfo · 5 ms               fractional samples, at least 1
 wet   = buf[n − delay]                            linear interpolation between taps
 buf[n] = x + res · wet                            saturated to 24 bits
-y     = (x + wet) / 2                             equal parts: the deepest notches
+y     = sat((x + wet) · 0.707)                   equal parts (the deepest notches), equal power
 ```
 
 | slot | knob | scale | range | default | step | meaning |
@@ -285,8 +313,12 @@ full-scale squares, with `res` at its cap: within 12 LSB.
 
 **Using it:** rate 0.2–0.5 Hz, depth 50–80% and res 40–70% is the classic jet sweep;
 res 0–20% is subtler, closer to a chorus. A low `manual` (0.1–1 ms) sweeps the
-notches high and metallic, a higher one lower and darker. Like the BF-3 it is
-about 3 dB quieter than bypass on average, since dry and wet are each at half level.
+notches high and metallic, a higher one lower and darker.
+
+**Level:** dry and wet are each scaled by 0.707, so on average it is as loud as
+bypass, as a flanger pedal is voiced. Until December 2026 the output was
+`(x + wet) / 2`, about 3 dB quieter. In phase the sum can pass full scale, so it is
+saturated.
 
 ## lowpass (id 7)
 
@@ -358,7 +390,7 @@ f    = 174 Hz · (4000/174)^(depth · lfo)         log sweep, from a table
 a    = (tan(π f/fs) − 1) / (tan(π f/fs) + 1)     the all-pass coefficient
 v    = x + res · wet[n−1]                        saturated
 wet  = AP(AP(AP(AP(v))))                         AP: y = a (v − y[n−1]) + v[n−1]
-y    = x · (1 − mix) + wet · mix
+y    = sat(x · cos(mix · π/2) + wet · sin(mix · π/2))   equal power (fx_mix.svh)
 ```
 
 | slot | knob | scale | range | default | step | meaning |
@@ -366,7 +398,7 @@ y    = x · (1 − mix) + wet · mix
 | 0 | `rate` | raw, factor 0.01 | 0.10 Hz..10.00 Hz | 0.50 Hz | 0.01 Hz | LFO speed, 0.1 to 10 Hz. |
 | 1 | `depth` | q16, shown in % | 0.0%..100.0% | 70.0% | 0.1% | How far the sweep travels: 0% parks it at about 175 Hz, 100% reaches 4 kHz. |
 | 2 | `res` | q16, shown in % | 0.0%..90.0% | 30.0% | 0.1% | Resonance: feedback around the all-passes. Higher is more vocal. Capped at 90%. |
-| 3 | `mix` | q16, shown in % | 0.0%..100.0% | 50.0% | 0.1% | Dry/wet balance; 50% gives the deepest notches. |
+| 3 | `mix` | q16, shown in % | 0.0%..100.0% | 50.0% | 0.1% | Dry/wet, an equal-power crossfade: 50% gives the deepest notches, as loud as the dry signal. |
 
 **Latency:** 8 clocks, one all-pass stage per clock through one multiplier.
 **Memory:** none; the 257-entry coefficient table is LUT ROM.
@@ -382,6 +414,10 @@ y    = x · (1 − mix) + wet · mix
   0.94 of full scale at the cap; play harder and it saturates.
 - **Using it:** rate 0.3–0.8 Hz, depth 60–100%, res 0–30% and mix 50% is the classic
   slow swirl; res 50–80% is more vocal; rate 3–6 Hz is a fast, rotary-like throb.
+- **The mix is an equal-power crossfade** (`router/rtl/fx_mix.svh`, as the chorus): at
+  50% dry and wet are both 0.707, equal, so the notches are as deep as ever, and the
+  result is as loud as bypass on average. Until December 2026 it was
+  `x · (1 − mix) + wet · mix`, 3 dB quieter at 50%. The sum is saturated.
 - The all-pass products are rounded to nearest, not truncated: truncation's bias
   builds up in the recursion.
 - **Tested:** with the sweep parked, the notches land on the predicted frequencies
@@ -425,6 +461,35 @@ and no table.
 third to a full semitone); a slow 1–2 Hz rate with more depth is a seasick, tape-like
 warble. Above about ±10% (rate × depth over 12.5 Hz·ms) it stops sounding like
 vibrato and becomes a siren.
+
+## boost (id 11)
+
+`effects/boost/rtl/boost.sv`
+
+```
+y = sat(x · 10^(gain / 20))              gain 0 to +12 dB, 0.5 dB steps
+```
+
+| slot | knob | scale | range | default | step | meaning |
+|---|---|---|---|---|---|---|
+| 0 | `gain` | raw, factor 0.5 | 0.0 dB..12.0 dB | 6.0 dB | 0.5 dB | Gain, 0 to +12 dB. At the end of a chain it makes up level; before a drive it pushes the clipper harder. |
+
+**Latency:** 1 clock. **Memory:** none; the gain is a 25-entry table.
+
+**Using it:**
+- At the end of a preset, to bring it back to the dry signal's loudness. The other
+  effects never add gain, so a chain of modulation and reverb can only be as loud as
+  bypass or quieter.
+- As a solo boost: +2 to +4 dB at the end of the chain.
+- In front of the overdrive or distortion, as a boost pedal in front of an amp:
+  more saturation, without changing the drive's own setting.
+
+It saturates at full scale, and the router clamps its output to −1 dBFS
+([router.md](router.md#output-ceiling)), so too much boost sounds like clipping.
+
+**Tested** in `tb_router`: 0.000, +6.000 and +12.000 dB on a sine; on a loud input
+it saturates cleanly.
+
 ---
 
 ## Behavior shared by all effects
@@ -438,6 +503,27 @@ vibrato and becomes a siren.
   lines (chorus, reverb, flanger, vibrato) start at zero when the FPGA is programmed
   and are cleared only by reprogramming. The delay effect is the exception in
   effect: after a reset it refills its line before playing any repeat.
+
+## Measured on the board
+
+December 2026, through the codec (line in at +12 dB, line out), with test tones and
+recordings played from a computer and recorded with an audio interface. Before the
+reverb, chorus, phaser and flanger mix changes above:
+
+| effect | measured |
+|---|---|
+| dry path | unity gain, 0.05% THD at −20 dBFS, idle noise −79 dBFS |
+| lowpass | −3 dB within 0.4% of the knob, 500 Hz to 10 kHz |
+| highpass | matches its formula within 0.01 dB, 100 Hz to 2 kHz |
+| overdrive | output level within 0.9 dB from 1x to 255x drive (0.1 FS sine); asymmetry adds even harmonics, 0% to 7.5% at 16x |
+| distortion | clean to 8x, clipping from 10x on a 0.1 FS sine; tone −3 dB at 0.8, 1.6, 3.1, 6.4 and 16 kHz for 0–100% |
+| delay | repeats within one sample of `time`; levels within 0.1 dB of `mix · feedback^n` |
+| chorus | rate and pitch swing within 1% of `rate` and ±2π · rate · depth; centre delay exact |
+| vibrato | rate exact; swing as documented |
+| flanger | triangle sweep from `manual` to `manual + depth · 5 ms` at `rate` |
+| phaser | parked notches at 70 and 422 Hz (predicted 72 and 420) |
+| reverb | RT60 0.24 / 0.42 / 0.80 / 2.6 / 12 s at decay 30 / 50 / 70 / 90 / 98% |
+| router | the slowest 7-stage chain ran 10 s with no dropped samples and no flags |
 
 ## Testing an effect
 

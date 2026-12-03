@@ -5,8 +5,8 @@
     {
       "effect": "chorus",
       "params": {
-        "rate": 0.6,
-        "depth": 3.0,
+        "rate": 0.7,
+        "depth": 2.5,
         "mix": "45%",
         "delay": 10.0
       }
@@ -15,8 +15,8 @@
       "effect": "delay",
       "params": {
         "time": 330.0,
-        "feedback": "35%",
-        "mix": "23%"
+        "feedback": "30%",
+        "mix": "25%"
       }
     },
     {
@@ -24,7 +24,7 @@
       "params": {
         "decay": "45%",
         "damping": "40%",
-        "mix": "20%"
+        "mix": "39%"
       }
     }
   ]

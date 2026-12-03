@@ -1,21 +1,21 @@
 {
   "name": "surf",
-  "description": "Surf: a clean amp drenched in bright reverb.",
+  "description": "Surf, Dick Dale style: a loud clean amp drenched in bright, splashy reverb.",
   "stages": [
     {
       "effect": "overdrive",
       "params": {
-        "drive": 2.0,
-        "level": "70%",
+        "drive": 2.5,
+        "level": "85.7%",
         "asymmetry": "10%"
       }
     },
     {
       "effect": "reverb",
       "params": {
-        "decay": "85%",
-        "damping": "15%",
-        "mix": "50%"
+        "decay": "80%",
+        "damping": "10%",
+        "mix": "79%"
       }
     }
   ]

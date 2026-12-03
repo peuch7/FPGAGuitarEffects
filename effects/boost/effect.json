@@ -1,0 +1,22 @@
+{
+  "name": "boost",
+  "description": "Clean boost, 0 to +12 dB, saturating",
+  "top": "boost",
+  "sources": [
+    "rtl/boost.sv"
+  ],
+  "params": [
+    {
+      "name": "gain",
+      "index": 0,
+      "default": 6.0,
+      "scale": "raw",
+      "min": 0,
+      "max": 24,
+      "unit": "dB",
+      "factor": 0.5,
+      "step": 0.5,
+      "doc": "Gain, 0 to +12 dB. At the end of a chain it makes up level; before a drive it pushes the clipper harder."
+    }
+  ]
+}

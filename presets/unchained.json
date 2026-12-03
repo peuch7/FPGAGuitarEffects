@@ -1,15 +1,7 @@
 {
   "name": "unchained",
-  "description": "In the style of Van Halen's Unchained: a slow, deep flanger on a high-gain rhythm (approximate settings).",
+  "description": "Van Halen, Unchained: an MXR flanger, slow and deep with the regeneration up, in front of the brown sound.",
   "stages": [
-    {
-      "effect": "overdrive",
-      "params": {
-        "drive": 24.0,
-        "level": "70%",
-        "asymmetry": "25%"
-      }
-    },
     {
       "effect": "flanger",
       "params": {
@@ -20,11 +12,25 @@
       }
     },
     {
+      "effect": "overdrive",
+      "params": {
+        "drive": 40.0,
+        "level": "72.4%",
+        "asymmetry": "25%"
+      }
+    },
+    {
+      "effect": "lowpass",
+      "params": {
+        "cutoff": 5500
+      }
+    },
+    {
       "effect": "reverb",
       "params": {
-        "decay": "40%",
-        "damping": "50%",
-        "mix": "15%"
+        "decay": "45%",
+        "damping": "40%",
+        "mix": "31%"
       }
     }
   ]

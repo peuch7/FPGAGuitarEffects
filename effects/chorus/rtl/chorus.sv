@@ -25,7 +25,8 @@
 //          -> delay = (base_ms + depth_ms * lfo) samples, Q12
 //             -> read buf[n - floor(delay)] and buf[n - floor(delay) - 1]
 //                -> interpolate -> wet
-//                   -> out = x*(1-mix) + wet*mix
+//                   -> out = x*cos(mix*pi/2) + wet*sin(mix*pi/2), saturated
+//                      (equal power: fx_mix.svh)
 //
 // Timing budget. On the board the router runs on the 12.288 MHz codec clock:
 // 256 clocks per 48 kHz sample, shared by every effect in the chain. This
@@ -210,11 +211,12 @@ module chorus (
     assign interp = s_near * $signed({1'b0, (FRAC_BITS+1)'(FRAC_ONE - delay_frac)})
                   + s_far  * $signed({1'b0, (FRAC_BITS+1)'(delay_frac)});
 
-    // Dry/wet, using the same 65535-vs-65536 convention as delay.sv. The
-    // endpoint attenuation is one part in 65536; see docs/fixed_point.md.
-    logic signed [40:0] mixed;
-    assign mixed = sample_x * $signed({1'b0, (16'hFFFF - mix)})
-                 + wet      * $signed({1'b0, mix});
+    // Dry/wet as an equal-power crossfade, as a chorus pedal is voiced: at mix
+    // 50% dry and wet are both 0.707, so the result is as loud as the dry signal
+    // rather than 3 dB quieter. Saturated: the sum can pass full scale.
+    `include "fx_mix.svh"
+    logic signed [23:0] mixed;
+    assign mixed = fx_mix_out(sample_x, wet, mix);
 
     // ------------------------------------------------------------- sequencer
 
@@ -323,7 +325,7 @@ module chorus (
                 end
 
                 S_MIX: begin
-                    sample_out       <= 24'(mixed >>> 16);
+                    sample_out       <= mixed;
                     sample_out_valid <= 1'b1;
                     wr_addr          <= wr_addr + 1'b1;   // only now is wr_addr free
                     state            <= S_IDLE;

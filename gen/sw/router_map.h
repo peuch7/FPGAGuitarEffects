@@ -32,6 +32,7 @@
 #define ROUTER_FX_HIGHPASS   8u
 #define ROUTER_FX_PHASER     9u
 #define ROUTER_FX_VIBRATO    10u
+#define ROUTER_FX_BOOST      11u
 
 #define ROUTER_SLOTS        8u
 #define ROUTER_CTRL_WORD    0u

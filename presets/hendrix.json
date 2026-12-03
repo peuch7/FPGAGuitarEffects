@@ -1,22 +1,28 @@
 {
   "name": "hendrix",
-  "description": "In the style of Jimi Hendrix's Machine Gun: a Fuzz Face into a Uni-Vibe's phaser-like swirl (approximate settings).",
+  "description": "Jimi Hendrix, Machine Gun (Band of Gypsys): a Fuzz Face (soft, lopsided fuzz) into a Uni-Vibe's throbbing four-stage swirl, then a Marshall's top end. Approximate settings.",
   "stages": [
     {
-      "effect": "distortion",
+      "effect": "overdrive",
       "params": {
-        "drive": 48,
-        "tone": "35%",
-        "level": "70%"
+        "drive": 80.0,
+        "level": "68.9%",
+        "asymmetry": "50%"
       }
     },
     {
       "effect": "phaser",
       "params": {
         "rate": 1.5,
-        "depth": "60%",
-        "res": "20%",
+        "depth": "70%",
+        "res": "10%",
         "mix": "50%"
+      }
+    },
+    {
+      "effect": "lowpass",
+      "params": {
+        "cutoff": 5000
       }
     },
     {
@@ -24,7 +30,7 @@
       "params": {
         "decay": "40%",
         "damping": "50%",
-        "mix": "15%"
+        "mix": "32%"
       }
     }
   ]

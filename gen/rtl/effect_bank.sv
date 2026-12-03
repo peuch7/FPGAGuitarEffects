@@ -261,6 +261,29 @@ module effect_bank (
         .sample_out_valid (vibrato_out_valid)
     );
 
+    // ---- boost (id 11) ----------------------------------------------
+    logic [`PARAM_BUS_WIDTH-1:0]     boost_knobs;
+    logic signed [`SAMPLE_WIDTH-1:0] boost_out;
+    logic                            boost_out_valid;
+    wire                             boost_selected = (fx_sel == `FX_BOOST);
+
+    always_ff @(posedge clk) begin
+        if (!rst_n)
+            boost_knobs <= '0;
+        else if (fx_params_load && boost_selected)
+            boost_knobs <= fx_params;
+    end
+
+    boost u_boost (
+        .clk              (clk),
+        .rst_n            (rst_n),
+        .sample_in        (fx_sample),
+        .sample_in_valid  (fx_valid && boost_selected),
+        .params           (boost_knobs),
+        .sample_out       (boost_out),
+        .sample_out_valid (boost_out_valid)
+    );
+
     always_comb begin
         case (fx_sel)
             `FX_OVERDRIVE:   begin fx_result = overdrive_out; fx_result_valid = overdrive_out_valid; end
@@ -273,6 +296,7 @@ module effect_bank (
             `FX_HIGHPASS:    begin fx_result = highpass_out; fx_result_valid = highpass_out_valid; end
             `FX_PHASER:      begin fx_result = phaser_out; fx_result_valid = phaser_out_valid; end
             `FX_VIBRATO:     begin fx_result = vibrato_out; fx_result_valid = vibrato_out_valid; end
+            `FX_BOOST:       begin fx_result = boost_out; fx_result_valid = boost_out_valid; end
             default:         begin fx_result = fx_sample; fx_result_valid = fx_valid; end
         endcase
     end

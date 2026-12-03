@@ -26,7 +26,8 @@
 //   rate    LFO speed, 0.01 Hz steps
 //   depth   how far the sweep travels, Q0.16 of the span from its start to 4 kHz
 //   res     resonance: the feedback, Q0.16, capped at 0.9
-//   mix     dry/wet, Q0.16: 0.5 (equal parts) gives the deepest notches
+//   mix     dry/wet, Q0.16, an equal-power crossfade (fx_mix.svh): 0.5 gives
+//           equal parts, the deepest notches, at the dry signal's loudness
 //
 // Timing: 8 clocks per sample, one stage per clock through one multiplier.
 //
@@ -151,12 +152,14 @@ module phaser (
     assign ap_prod = ap_diff * a;
     assign ap_sum  = (VW+3)'((ap_prod + (VW+CW+1)'(1 << 15)) >>> 16) + (VW+3)'(xs[k]);
 
-    // The output: dry and wet, using the same 65535-vs-65536 convention as
-    // delay.sv and chorus.sv. A convex combination, so it can't overflow.
+    // The output: dry and wet as an equal-power crossfade, as a phaser pedal is
+    // voiced: at mix 50% both are 0.707, equal (the deepest notches) and, on
+    // average, as loud as the dry signal. Saturated: the sum can pass full scale.
+    `include "fx_mix.svh"
     logic signed [23:0] wet;
-    logic signed [40:0] mixed;
+    logic signed [23:0] mixed;
     assign wet   = sat24(v);
-    assign mixed = x * $signed({1'b0, 16'hFFFF - mix_x}) + wet * $signed({1'b0, mix_x});
+    assign mixed = fx_mix_out(x, wet, mix_x);
 
     // ------------------------------------------------------------- sequencer
 
@@ -218,7 +221,7 @@ module phaser (
 
                 S_OUT: begin
                     wet_prev         <= wet;
-                    sample_out       <= 24'(mixed >>> 16);
+                    sample_out       <= mixed;
                     sample_out_valid <= 1'b1;
                     phase_acc        <= phase_acc + phase_inc;
                     state            <= S_IDLE;

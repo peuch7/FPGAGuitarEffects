@@ -35,6 +35,7 @@ set fx_rtl {
     effects/phaser/rtl/phaser_top.sv
     effects/vibrato/rtl/vibrato.sv
     effects/vibrato/rtl/vibrato_top.sv
+    effects/boost/rtl/boost.sv
     gen/rtl/effect_bank.sv
     rtl/bclk_div.sv
     rtl/i2s_rx.sv
@@ -43,6 +44,7 @@ set fx_rtl {
 
 set fx_headers {
     router/rtl/effect_contract.svh
+    router/rtl/fx_mix.svh
     gen/rtl/router_patch.svh
     effects/overdrive/rtl/tanh_lut.svh
     effects/chorus/rtl/chorus_sine_table.svh

@@ -82,10 +82,13 @@ ordinary source: edit it in place.
 | 8 | highpass | `cutoff` | Adjustable first-order high-pass filter. |
 | 9 | phaser | `rate`, `depth`, `res`, `mix` | Four-stage swept all-pass phaser with resonance and mix |
 | 10 | vibrato | `rate`, `depth` | Pitch vibrato: a smoothly swept delay, wet only |
+| 11 | boost | `gain` | Clean boost, 0 to +12 dB, saturating |
 
 <!-- fx:effects-table:end -->
 
-Presets live in `presets/`: `clean` (the power-on default), `pedalboard` and `ambient`.
+Presets live in `presets/`: `clean` (the power-on default), a few general ones (`pedalboard`,
+`ambient`, `metal`, `shoegaze`, `surf`, ...) and artist tones (`brian_may`, `gilmour`, `the_edge`,
+`slash`, `eruption`, ...). `preset` on the command line lists all of them.
 
 ## Adding or updating an effect
 
@@ -149,6 +152,9 @@ to build for the board.
   removed and added back later first plays the rest of its old tail. The delay is the
   exception: it refills its line before playing any repeat.
 - **Sticky flags:** overrun and timeout stay latched until the next FPGA reset.
+- **Output ceiling:** the router clamps its output to −1 dBFS, because the codec's
+  DAC wraps (a loud crackle) on clipped waveforms closer to full scale
+  ([docs/router.md](docs/router.md#output-ceiling)).
 - **Block RAM budget:** the 1 s delay line takes most of the Z7-10's 60 RAMB36. The
   effects use about 50 and the last build used all 60, so the flanger and vibrato keep
   their short lines in LUT RAM, and a second long delay line won't fit.

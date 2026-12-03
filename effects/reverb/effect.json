@@ -34,7 +34,7 @@
       "scale": "q16",
       "unit": "%",
       "step": 0.001,
-      "doc": "Dry/wet balance."
+      "doc": "Reverb level, added to the dry signal, which always passes at full level."
     }
   ]
 }

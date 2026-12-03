@@ -11,7 +11,8 @@
     "lowpass": 7,
     "highpass": 8,
     "phaser": 9,
-    "vibrato": 10
+    "vibrato": 10,
+    "boost": 11
   },
   "retired": {}
 }

@@ -105,7 +105,8 @@ def test_registry_ids_are_pinned():
     # has to be deliberate: update this test along with it.
     reg = Project().registry
     assert reg.effects == {"overdrive": 1, "distortion": 2, "delay": 3, "chorus": 4, "reverb": 5,
-                           "flanger": 6, "lowpass": 7, "highpass": 8, "phaser": 9, "vibrato": 10}
+                           "flanger": 6, "lowpass": 7, "highpass": 8, "phaser": 9, "vibrato": 10,
+                           "boost": 11}
 
 
 # -- generation ------------------------------------------------------------------
@@ -177,11 +178,11 @@ def test_ids_are_append_only(repo, tmp_path):
     assert repo.remove_effect("distortion") == 2
     assert repo.registry.retired == {"distortion": 2}
     fx_id = repo.import_effect(Spec.load(tremolo_spec(tmp_path)))
-    assert fx_id == 11, "a retired id must not be reused"
+    assert fx_id == 12, "a retired id must not be reused"
     assert repo.import_effect(Spec.load(repo.layout.spec_path("distortion"))) == 2
     repo.gen()
     svh = (repo.layout.gen_rtl / "router_patch.svh").read_text()
-    assert "`define ROUTER_N_FX        11" in svh
+    assert "`define ROUTER_N_FX        12" in svh
 
 
 def test_remove_refuses_effect_used_by_a_preset(repo):
@@ -372,9 +373,9 @@ def test_add_from_bare_rtl_on_the_command_line(repo, tmp_path):
     (tmp_path / "tremolo.sv").write_text(TREMOLO_CONTRACT_SV)
     res = fx(repo, "add", tmp_path / "tremolo.sv")
     assert res.returncode == 0, res.stderr
-    assert "added tremolo as id 11" in res.stdout
+    assert "added tremolo as id 12" in res.stdout
     assert (repo.layout.gen_rtl / "tremolo_top.sv").exists()
-    assert '"tremolo", 11' in (repo.layout.gen_sw / "fx_table.c").read_text()
+    assert '"tremolo", 12' in (repo.layout.gen_sw / "fx_table.c").read_text()
 
 
 def test_re_adding_an_effect_from_its_own_folder_keeps_it(repo):

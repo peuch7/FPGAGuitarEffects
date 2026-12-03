@@ -1,29 +1,29 @@
 {
   "name": "gilmour",
-  "description": "David Gilmour (Pink Floyd), Comfortably Numb solo: Big Muff sustain into a 480 ms delay with four or five repeats, and a big hall.",
+  "description": "David Gilmour (Pink Floyd), Comfortably Numb solo: Big Muff sustain into an eighth-note delay (470 ms, the song is about 64 BPM) with three or four repeats, and a big hall.",
   "stages": [
     {
       "effect": "distortion",
       "params": {
-        "drive": 40,
-        "tone": "45%",
-        "level": "70%"
+        "drive": 50,
+        "tone": "40%",
+        "level": "65.1%"
       }
     },
     {
       "effect": "delay",
       "params": {
-        "time": 480.0,
+        "time": 470.0,
         "feedback": "40%",
-        "mix": "21%"
+        "mix": "25%"
       }
     },
     {
       "effect": "reverb",
       "params": {
         "decay": "85%",
-        "damping": "40%",
-        "mix": "30%"
+        "damping": "35%",
+        "mix": "39%"
       }
     }
   ]

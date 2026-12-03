@@ -46,7 +46,7 @@
       "scale": "q16",
       "unit": "%",
       "step": 0.001,
-      "doc": "Dry/wet balance; 50% gives the deepest notches."
+      "doc": "Dry/wet, an equal-power crossfade: 50% gives the deepest notches, as loud as the dry signal."
     }
   ]
 }

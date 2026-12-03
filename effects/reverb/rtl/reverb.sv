@@ -16,7 +16,7 @@
 //                  all-pass #2
 //                       |
 //                       v
-//                  dry / wet mix
+//                  dry (full level) + wet * mix
 //
 // The delay lengths are tuned for 48 kHz.
 // Internal delay-line samples are kept as signed Q23 values with 32 total bits
@@ -36,7 +36,7 @@ module reverb (
     input  logic                            sample_in_valid,
     input  logic [15:0]                     decay,    // Comb feedback. Higher = longer tail.
     input  logic [15:0]                     damping,  // Lowpass inside the comb loop, so highs decay first.
-    input  logic [15:0]                     mix,      // Dry/wet balance.
+    input  logic [15:0]                     mix,      // Reverb level, added to the full-level dry.
 
     output logic signed [23:0]              sample_out,
     output logic                            sample_out_valid
@@ -211,11 +211,15 @@ module reverb (
     wire signed [31:0] c2_next = sat32(c2_sum_wide);
     wire signed [31:0] c3_next = sat32(c3_sum_wide);
 
+    // Each comb's output is its delayed sample y[n-L], not the y[n] being
+    // written (Schroeder/Freeverb). Taking y[n] would put the dry input, with no
+    // delay, into the wet path; through the all-passes that copy beats against
+    // the dry signal in the final mix and notches it (up to -30 dB at mix 50%).
     wire signed [33:0] comb_sum =
-          {{2{c0_next[31]}}, c0_next}
-        + {{2{c1_next[31]}}, c1_next}
-        + {{2{c2_next[31]}}, c2_next}
-        + {{2{c3_next[31]}}, c3_next};
+          {{2{c0_delayed[31]}}, c0_delayed}
+        + {{2{c1_delayed[31]}}, c1_delayed}
+        + {{2{c2_delayed[31]}}, c2_delayed}
+        + {{2{c3_delayed[31]}}, c3_delayed};
 
     wire signed [31:0] comb_average = comb_sum >>> 2;
     logic signed [31:0] wet_comb = '0;
@@ -290,7 +294,11 @@ module reverb (
 
     //final mix
 
-    wire signed [31:0] mixed_q23 = blend_q16_32(sample_x, wet_ap2, mix_x);
+    // The dry signal passes at full level and mix adds the reverb, as a reverb
+    // pedal's effect-level knob does (and as delay.sv adds its repeats). Kept in
+    // 32 bits and saturated to 24 on the way out (sat24_from32).
+    wire signed [31:0] wet_scaled = mul_q16_32(wet_ap2, mix_x);
+    wire signed [31:0] mixed_q23  = sat32({sample_x[31], sample_x} + {wet_scaled[31], wet_scaled});
 
     //state machine
 

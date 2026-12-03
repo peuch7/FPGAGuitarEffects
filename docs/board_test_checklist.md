@@ -196,17 +196,26 @@ must stay off throughout.
   - [ ] `set delay feedback=50%` (the most it takes) gives long trails;
         `set delay feedback=0` gives one repeat.
   - [ ] `set delay mix=1.0` while playing loud: the repeats are as loud as the dry
-        sound, and the peaks clip cleanly rather than crackling (the output
-        saturates instead of wrapping).
+        sound, and the peaks clip cleanly rather than crackling. A crackle is the
+        codec's DAC wrapping; the router's −1 dBFS output clamp should prevent it.
+  - [ ] The same with `gain 24`, so the codec's input clips: distorted, but no
+        crackle. Put the gain back afterwards.
 - [ ] **reverb:** `add reverb decay=85% mix=40%` gives a room or hall tail.
       `set reverb damping=65%` makes it darker without shortening it.
+  - [ ] `set reverb decay=0% mix=50%`: the guitar sounds exactly like the dry
+        signal, plus faint echoes, not hollow or phasey. A hollow sound means the
+        dry signal is leaking into the wet path.
+  - [ ] Turning `mix` up adds reverb without turning the guitar down.
 - [ ] **chorus:** `add chorus rate=1.0 depth=3.0 mix=50%` gives a gentle wobble or
       shimmer. `set chorus rate=5.0` makes it faster.
+  - [ ] `bypass chorus` on and off while playing: about the same loudness either
+        way (the equal-power mix), not a drop when it comes in.
 - [ ] **flanger:** `add flanger` gives the slow jet-plane sweep. `set flanger res=90%`
       makes it ring and whoosh; `set flanger depth=0 manual=2.0` parks it on one
       hollow tone. `set flanger rate=4.0` gives a fast warble.
 - [ ] **phaser:** `add phaser` gives the slow, swirling sweep. `set phaser res=80%`
-      makes it vocal; `set phaser mix=0%` is dry, `mix=50%` the deepest.
+      makes it vocal; `set phaser mix=0%` is dry, `mix=50%` the deepest. At 50% it
+      is about as loud as bypassed.
 - [ ] **vibrato:** `add vibrato` wobbles the pitch, like a whammy bar shaken gently.
       `set vibrato depth=3.0` is seasick; `set vibrato depth=0` is just the dry
       sound, 0.5 ms late.
@@ -218,6 +227,10 @@ must stay off throughout.
       more even harmonics.
 - [ ] **distortion, overdrive:** sweeping `drive` from low to high changes the
       gain, not the volume, much.
+- [ ] **boost:** `add boost gain=6.0` is clearly louder and otherwise unchanged;
+      `gain=0.0` matches bypass. `insert 1 boost gain=12.0` in front of an overdrive
+      gives more saturation. `gain=12.0` at the end with loud playing clips, but
+      never crackles.
 - [ ] **lowpass:** `add lowpass cutoff=500` muffles the sound; `cutoff=8000` only
       softens the top.
 - [ ] **highpass:** `add highpass cutoff=800` thins the sound out; `cutoff=100` only
@@ -233,9 +246,12 @@ must stay off throughout.
       `the_edge` (play to 126 BPM), `eruption`, `unchained`, `cobain`, `hendrix`,
       `brian_may`, `summers`, `jet_flanger`, `vintage_phase`, `shoegaze`, `slapback`,
       `surf`, `lofi_tape`, `seasick`, `metal`. The delays should sit behind the
-      playing; `brian_may`'s repeats are meant to answer it like a second guitar.
-      Note any whose volume jumps against the others, or whose repeats stand out
-      too much (tune its `level` or `mix` in `presets/<name>.json`): ____
+      playing, except `the_edge`, whose dotted-eighth repeats are part of the part.
+      Switching between any preset and `clean` should keep about the same volume;
+      the lead presets (`brian_may`, `eruption`, `gilmour`, `hendrix`, `slash`) are
+      set about 1.5 dB louder, like a solo boost. Note any whose volume jumps or
+      whose repeats stand out too much (tune its `level` or `mix` in
+      `presets/<name>.json`): ____
 - [ ] `mv reverb 1`, `insert 2 chorus`, `rm delay`: each change is audible and `show`
       matches.
 - [ ] **Bypass:** `preset pedalboard`, then `bypass delay` while repeats are sounding.

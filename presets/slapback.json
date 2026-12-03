@@ -1,21 +1,21 @@
 {
   "name": "slapback",
-  "description": "Rockabilly slapback: a single 110 ms repeat on a lightly driven amp.",
+  "description": "Rockabilly slapback, Sun Records style: one 120 ms tape-like repeat on a lightly driven amp.",
   "stages": [
     {
       "effect": "overdrive",
       "params": {
         "drive": 3.0,
-        "level": "70%",
+        "level": "88.8%",
         "asymmetry": "15%"
       }
     },
     {
       "effect": "delay",
       "params": {
-        "time": 110.0,
+        "time": 120.0,
         "feedback": "0%",
-        "mix": "50%"
+        "mix": "45%"
       }
     },
     {
@@ -23,7 +23,7 @@
       "params": {
         "decay": "35%",
         "damping": "50%",
-        "mix": "15%"
+        "mix": "29%"
       }
     }
   ]

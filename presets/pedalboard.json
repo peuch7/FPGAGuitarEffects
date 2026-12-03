@@ -6,24 +6,24 @@
       "effect": "overdrive",
       "params": {
         "drive": 8.0,
-        "level": "70%",
+        "level": "94.0%",
         "asymmetry": "20%"
       }
     },
     {
       "effect": "delay",
       "params": {
-        "time": 300.0,
-        "feedback": "35%",
+        "time": 350.0,
+        "feedback": "30%",
         "mix": "20%"
       }
     },
     {
       "effect": "reverb",
       "params": {
-        "decay": "75%",
+        "decay": "70%",
         "damping": "40%",
-        "mix": "25%"
+        "mix": "36%"
       }
     }
   ]

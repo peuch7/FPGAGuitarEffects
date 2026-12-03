@@ -136,6 +136,12 @@ the waveform crosses zero, without a click. The line input has no such bit, so a
 A guitar's output is well below line level, so `gain 6` to `gain 12` is a sensible
 start. Raise it until the loudest playing stays just short of clipping.
 
+**Clipping the input used to crackle.** A clipped waveform near full scale makes the
+SSM2603's DAC wrap from +full scale to −full scale instead of saturating. The router
+now clamps its output to −1 dBFS so the DAC never sees one
+([router.md](router.md#output-ceiling)). An input clipped at the ADC still sounds
+distorted, so keep the gain below that point.
+
 ## Changing the input channel
 
 To take the **left** channel instead, change `i2s_rx` to:

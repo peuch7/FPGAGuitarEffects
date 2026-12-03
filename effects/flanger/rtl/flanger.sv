@@ -9,7 +9,7 @@
 // sound.
 //
 //   x --+---------------------------------------------+
-//       +--> (+) --> delay line, 512 samples --> tap --+--> (x + wet) / 2 --> y
+//       +--> (+) --> delay line, 512 samples --> tap --+--> (x + wet) * 0.707 --> y
 //             ^                                  |
 //             +---------- res * wet <------------+
 //
@@ -138,9 +138,20 @@ module flanger (
     assign line_sat = line_in > 26'sd8388607  ? 24'sh7FFFFF
                     : line_in < -26'sd8388608 ? 24'sh800000 : line_in[23:0];
 
-    // The output: dry and wet in equal parts, which is what digs the notches.
+    // The output: dry and wet in equal parts, which is what digs the notches,
+    // each at 0.707 (equal power) so that on average it is as loud as the dry
+    // signal, as a flanger pedal is voiced; (x + wet) / 2 was 3 dB quieter.
+    // Saturated: in phase, the sum can pass full scale.
+    localparam logic [15:0] EQ_POWER = 16'd46341;      // round(65536 / sqrt(2))
     logic signed [24:0] dry_wet;
-    assign dry_wet = 25'(x) + 25'(wet);
+    logic signed [41:0] dw_prod;
+    logic signed [41:0] dw_round;
+    logic signed [23:0] dry_wet_out;
+    assign dry_wet  = 25'(x) + 25'(wet);
+    assign dw_prod  = dry_wet * $signed({1'b0, EQ_POWER});
+    assign dw_round = (dw_prod + 42'sd32768) >>> 16;
+    assign dry_wet_out = dw_round >  42'sd8388607 ? 24'sh7FFFFF
+                       : dw_round < -42'sd8388608 ? 24'sh800000 : dw_round[23:0];
 
     // ------------------------------------------------------------- sequencer
 
@@ -219,7 +230,7 @@ module flanger (
                 end
 
                 S_OUT: begin
-                    sample_out       <= 24'(dry_wet >>> 1);
+                    sample_out       <= dry_wet_out;
                     sample_out_valid <= 1'b1;
                     wr_addr          <= wr_addr + 1'b1;
                     phase_acc        <= phase_acc + phase_inc;

@@ -25,7 +25,7 @@
       "scale": "q16",
       "unit": "%",
       "step": 0.001,
-      "doc": "0% is dark (about 800 Hz), 100% open (about 12 kHz)."
+      "doc": "0% is dark (about 800 Hz), 100% open (about 16 kHz)."
     },
     {
       "name": "level",

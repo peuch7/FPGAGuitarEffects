@@ -1,27 +1,27 @@
 {
   "name": "the_edge",
-  "description": "The Edge (U2), Where the Streets Have No Name: a chiming, barely broken-up amp and a dotted-eighth delay at 126 BPM (357 ms), about 45% wet.",
+  "description": "The Edge (U2), Where the Streets Have No Name: a chiming, barely broken-up AC30 into a dotted-eighth delay at 126 BPM (357 ms), the repeats loud and three or four of them, and a little room.",
   "stages": [
     {
       "effect": "highpass",
       "params": {
-        "cutoff": 200
+        "cutoff": 150
       }
     },
     {
       "effect": "overdrive",
       "params": {
-        "drive": 2.0,
-        "level": "70%",
-        "asymmetry": "10%"
+        "drive": 4.0,
+        "level": "94.3%",
+        "asymmetry": "15%"
       }
     },
     {
       "effect": "delay",
       "params": {
         "time": 357.0,
-        "feedback": "40%",
-        "mix": "27%"
+        "feedback": "35%",
+        "mix": "45%"
       }
     },
     {
@@ -29,7 +29,7 @@
       "params": {
         "decay": "50%",
         "damping": "40%",
-        "mix": "20%"
+        "mix": "34%"
       }
     }
   ]

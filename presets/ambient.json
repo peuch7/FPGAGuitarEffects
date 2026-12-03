@@ -1,13 +1,14 @@
 {
   "name": "ambient",
-  "description": "Chorus into a long, soft delay into a big reverb.",
+  "description": "Chorus into a long, soft delay into a big wash of reverb.",
   "stages": [
     {
       "effect": "chorus",
       "params": {
-        "rate": 0.8,
-        "depth": 2.5,
-        "mix": "40%"
+        "rate": 0.6,
+        "depth": 2.0,
+        "mix": "40%",
+        "delay": 8.0
       }
     },
     {
@@ -15,7 +16,7 @@
       "params": {
         "time": 450.0,
         "feedback": "45%",
-        "mix": "22%"
+        "mix": "25%"
       }
     },
     {
@@ -23,7 +24,7 @@
       "params": {
         "decay": "90%",
         "damping": "30%",
-        "mix": "45%"
+        "mix": "50%"
       }
     }
   ]

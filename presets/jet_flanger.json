@@ -5,9 +5,9 @@
     {
       "effect": "distortion",
       "params": {
-        "drive": 16,
-        "tone": "60%",
-        "level": "70%"
+        "drive": 32,
+        "tone": "55%",
+        "level": "49.8%"
       }
     },
     {
@@ -15,7 +15,7 @@
       "params": {
         "rate": 0.12,
         "depth": "100%",
-        "res": "90%",
+        "res": "85%",
         "manual": 0.3
       }
     }

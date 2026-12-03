@@ -42,7 +42,7 @@ CONTRACT_PORTS = ("clk", "rst_n", "sample_in", "sample_in_valid", "params",
 # Contract ports a core module may rename; only rst_n may be absent.
 CORE_PORTS = ("clk", "rst_n", "sample_in", "sample_in_valid", "sample_out", "sample_out_valid")
 # Headers the router provides to every effect; never copied with an effect.
-PROVIDED_HEADERS = ("effect_contract.svh", "router_patch.svh")
+PROVIDED_HEADERS = ("effect_contract.svh", "router_patch.svh", "fx_mix.svh")
 
 NAME_RE = re.compile(r"^[a-z][a-z0-9_]*$")
 HEADER_EXTS = (".svh", ".vh")

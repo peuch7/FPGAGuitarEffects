@@ -106,6 +106,27 @@ IDLE ─sample_in_valid─► CTRL ─► BANK ─► STATUS ─► ID ─► DE
 An effect that answers in the DISPATCH clock itself (zero latency) is accepted
 there too.
 
+## Output ceiling
+
+`router_pl` clamps the final sample to ±0x720000 (0.891 of full scale, −1 dBFS) on its
+way to `sample_out`. The clamp is combinational, so it costs no clocks, and it
+applies to every chain, the empty one included.
+
+**Why:** the SSM2603's DAC wraps instead of saturating when a clipped waveform comes
+too close to full scale. Its interpolation filter overshoots each clipped edge by a few
+percent, overflows, and the output jumps from +full scale to −full scale: a loud
+crackle. Measured on the board through the line out, with flat-topped waveforms:
+clean with the flat tops at 93% of full scale, wrapped at 94%. Signals that never
+clip, such as a pure sine, were clean right up to the codec's input limit.
+
+Before the clamp it happened whenever the output reached full scale:
+- the input gain set high enough to clip the codec's ADC;
+- dry plus delay repeats adding past full scale on loud playing;
+- a reverb at high decay, or a phaser or flanger at high resonance, saturating.
+
+With the clamp those sound like ordinary clipping. The cost is 1 dB of headroom,
+below anything a guitar needs.
+
 ## Bank switching
 
 The ARM must never rewrite the bank the router is reading. The protocol (implemented

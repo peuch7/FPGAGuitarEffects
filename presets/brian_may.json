@@ -1,35 +1,41 @@
 {
   "name": "brian_may",
-  "description": "Brian May (Queen), Brighton Rock: a treble booster into a cranked amp, with 800 ms repeats that play back against the live part like a second guitar. Mix 100% makes them as loud as the dry signal, as on the record.",
+  "description": "Brian May (Queen), the Bohemian Rhapsody and Killer Queen lead: a treble booster (the lows cut before the amp) into a cranked Vox AC30, its speakers rounding off the top, with a touch of echo and room.",
   "stages": [
     {
       "effect": "highpass",
       "params": {
-        "cutoff": 400
+        "cutoff": 300
       }
     },
     {
       "effect": "overdrive",
       "params": {
-        "drive": 16.0,
-        "level": "70%",
-        "asymmetry": "20%"
+        "drive": 32.0,
+        "level": "91.4%",
+        "asymmetry": "30%"
+      }
+    },
+    {
+      "effect": "lowpass",
+      "params": {
+        "cutoff": 5000
       }
     },
     {
       "effect": "delay",
       "params": {
-        "time": 800.0,
-        "feedback": "30%",
-        "mix": "50%"
+        "time": 380.0,
+        "feedback": "15%",
+        "mix": "15%"
       }
     },
     {
       "effect": "reverb",
       "params": {
-        "decay": "50%",
+        "decay": "55%",
         "damping": "40%",
-        "mix": "15%"
+        "mix": "33%"
       }
     }
   ]

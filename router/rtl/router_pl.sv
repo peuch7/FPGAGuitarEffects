@@ -53,6 +53,16 @@ module router_pl #(
 
     localparam int AW = `ROUTER_RAM_AW;
 
+    // Output ceiling, -1 dBFS. The SSM2603's DAC wraps (+full scale jumps to
+    // -full scale) when a clipped waveform's flat tops come within about 6 % of
+    // full scale: its interpolation filter overshoots the edges and overflows.
+    // Measured on the board: flat tops at 93 % clean, at 94 % wrapped. Clamping
+    // here keeps every chain, the empty one included, out of that range.
+    localparam logic signed [`SAMPLE_WIDTH-1:0] OUT_LIMIT = 24'sh72_0000;   // 0.891
+    logic signed [`SAMPLE_WIDTH-1:0] routed_out;
+    assign sample_out = (routed_out >  OUT_LIMIT) ?  OUT_LIMIT :
+                        (routed_out < -OUT_LIMIT) ? -OUT_LIMIT : routed_out;
+
     // The controller resets its own side; the RAM contents must survive it.
     wire unused_bram_rst = bram_rst;
 
@@ -73,7 +83,7 @@ module router_pl #(
         .rst_n            (rst_n),
         .sample_in        (sample_in),
         .sample_in_valid  (sample_in_valid),
-        .sample_out       (sample_out),
+        .sample_out       (routed_out),
         .sample_out_valid (sample_out_valid),
         .ram_addr         (ram_addr),
         .ram_we           (ram_we),

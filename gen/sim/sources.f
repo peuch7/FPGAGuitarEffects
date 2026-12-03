@@ -28,6 +28,7 @@ effects/phaser/rtl/phaser.sv
 effects/phaser/rtl/phaser_top.sv
 effects/vibrato/rtl/vibrato.sv
 effects/vibrato/rtl/vibrato_top.sv
+effects/boost/rtl/boost.sv
 gen/rtl/effect_bank.sv
 rtl/bclk_div.sv
 rtl/i2s_rx.sv

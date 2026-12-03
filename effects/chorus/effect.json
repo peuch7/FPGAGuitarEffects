@@ -39,7 +39,7 @@
       "scale": "q16",
       "unit": "%",
       "step": 0.001,
-      "doc": "Dry/wet balance; 50% is the classic chorus."
+      "doc": "Dry/wet, an equal-power crossfade: 50% is the classic chorus, as loud as the dry signal."
     },
     {
       "name": "delay",
