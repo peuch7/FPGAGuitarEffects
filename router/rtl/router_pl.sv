@@ -53,48 +53,6 @@ module router_pl #(
 
     localparam int AW = `ROUTER_RAM_AW;
 
-    // Output ceiling, -1 dBFS. The SSM2603's DAC wraps (+full scale jumps to
-    // -full scale) when a clipped waveform's flat tops come within about 6 % of
-    // full scale: its interpolation filter overshoots the edges and overflows.
-    // Measured on the board: flat tops at 93 % clean, at 94 % wrapped. Clamping
-    // here keeps every chain, the empty one included, out of that range.
-    //
-    // Written so no tool can read it two ways. A first version,
-    //   (x > LIM) ? LIM : (x < -LIM) ? -LIM : x
-    // simulated correctly in Verilator and Icarus but came out of Vivado with
-    // the negative limit near -0.44 instead of -0.891: every negative peak past
-    // it was mangled, the dry path included. So no signed arithmetic at all:
-    // flipping the sign bit turns two's complement into offset binary
-    // (0 = -1.0, 0x800000 = 0, 0xFFFFFF = +1.0), which orders the same way as
-    // plain unsigned numbers, and both limits are compared as unsigned
-    // constants. The result is registered: one clock of latency, and i2s_tx
-    // latches on sample_out_valid, so the codec frame timing does not change.
-    localparam logic [`SAMPLE_WIDTH-1:0] OUT_HI = 24'h72_0000;   // +0.891 (two's complement)
-    localparam logic [`SAMPLE_WIDTH-1:0] OUT_LO = 24'h8E_0000;   // -0.891 (two's complement)
-    localparam logic [`SAMPLE_WIDTH-1:0] HI_OB  = 24'hF2_0000;   // +0.891 in offset binary
-    localparam logic [`SAMPLE_WIDTH-1:0] LO_OB  = 24'h0E_0000;   // -0.891 in offset binary
-    logic signed [`SAMPLE_WIDTH-1:0] routed_out;
-    logic                            routed_valid;
-    logic        [`SAMPLE_WIDTH-1:0] out_ob;
-    logic                            above_hi, below_lo;
-    assign out_ob   = {~routed_out[`SAMPLE_WIDTH-1], routed_out[`SAMPLE_WIDTH-2:0]};
-    assign above_hi = out_ob > HI_OB;
-    assign below_lo = out_ob < LO_OB;
-
-    always_ff @(posedge clk) begin
-        if (!rst_n) begin
-            sample_out       <= '0;
-            sample_out_valid <= 1'b0;
-        end else begin
-            sample_out_valid <= routed_valid;
-            if (routed_valid) begin
-                if (above_hi)      sample_out <= OUT_HI;
-                else if (below_lo) sample_out <= OUT_LO;
-                else               sample_out <= routed_out;
-            end
-        end
-    end
-
     // The controller resets its own side; the RAM contents must survive it.
     wire unused_bram_rst = bram_rst;
 
@@ -115,8 +73,8 @@ module router_pl #(
         .rst_n            (rst_n),
         .sample_in        (sample_in),
         .sample_in_valid  (sample_in_valid),
-        .sample_out       (routed_out),
-        .sample_out_valid (routed_valid),
+        .sample_out       (sample_out),
+        .sample_out_valid (sample_out_valid),
         .ram_addr         (ram_addr),
         .ram_we           (ram_we),
         .ram_wdata        (ram_wdata),
