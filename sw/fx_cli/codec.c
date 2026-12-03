@@ -28,9 +28,14 @@
 
 #define LINE_IN_0DB      0x17       /* 1.5 dB steps: 0x00 = -34.5 dB, 0x3F = +33 dB */
 #define HP_0DB           0x79       /* 1 dB steps: 0x30 = -73 dB, 0x7F = +6 dB */
-#define HP_ZERO_CROSS    0x80       /* apply a new volume at the next zero crossing, not mid-wave (no click) */
+/* Bit 7 of R2/R3 (zero-cross detect) is left clear: with it set, the codec
+ * acknowledged every volume write but the level never changed, even with a
+ * tone playing. codec_set_headphone_db() avoids clicks by moving 1 dB at a
+ * time instead. */
+#define HP_STEP_US       1000       /* between 1 dB steps: a 20 dB move takes ~30 ms */
 
 static XIicPs g_iic;
+static int    g_hp_db;              /* the headphone volume last written, dB */
 
 #define I2C_IDLE_WAIT_US 10000         /* a 2-byte write takes ~0.3 ms at 100 kHz */
 
@@ -72,6 +77,7 @@ int codec_init(void)
     rc |= codec_write_reg(R_RIGHT_LINE_IN, LINE_IN_0DB);
     rc |= codec_write_reg(R_LEFT_HP, HP_0DB);
     rc |= codec_write_reg(R_RIGHT_HP, HP_0DB);
+    g_hp_db = 0;
     rc |= codec_write_reg(R_ANALOG_PATH, 0x012);    /* DAC to output, line in to ADC, mic muted */
     rc |= codec_write_reg(R_DIGITAL_PATH, 0x000);   /* DAC unmuted, ADC high-pass on */
     /* Bit 6 (MS) = 0: the codec is the I2S SLAVE. The FPGA drives BCLK and both
@@ -94,8 +100,18 @@ int codec_set_line_in_db(int tenths_db)
 
 int codec_set_headphone_db(int db)
 {
+    int rc = 0;
     if (db < -73 || db > 6)
         return -1;
-    u16 val = (u16)(HP_ZERO_CROSS | (HP_0DB + db));
-    return codec_write_reg(R_LEFT_HP, val) | codec_write_reg(R_RIGHT_HP, val);
+    /* One 1 dB step per write: a jump of many dB mid-note would click. */
+    while (g_hp_db != db && rc == 0) {
+        int next = g_hp_db + (db > g_hp_db ? 1 : -1);
+        u16 val = (u16)(HP_0DB + next);
+        rc = codec_write_reg(R_LEFT_HP, val) | codec_write_reg(R_RIGHT_HP, val);
+        if (rc == 0)
+            g_hp_db = next;
+        if (g_hp_db != db)
+            usleep(HP_STEP_US);
+    }
+    return rc;
 }
