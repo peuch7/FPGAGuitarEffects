@@ -4,7 +4,8 @@
   "top": "lowpass_top",
   "sources": [
     "rtl/lowpass.sv",
-    "rtl/lowpass_top.sv"
+    "rtl/lowpass_top.sv",
+    "rtl/lowpass_alpha_table.svh"
   ],
   "params": [
     {

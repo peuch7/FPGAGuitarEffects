@@ -81,17 +81,22 @@ module tb_delay_wrap;
         params = knobs(SHORT);
         play(3 * SHORT);                // must have wrapped and refilled the short loop
 
-        // Two sample periods with no valid strobe must reset history and pointer.
+        // Two sample periods with no valid strobe must reset history and pointer:
+        // while the short loop refills, only the dry signal may come out.
         repeat (INACTIVE_RESET_CYCLES) @(posedge clk);
         for (int i = 0; i < SHORT; i++) begin
-            sample_in       <= `SAMPLE_WIDTH'(n * 977);
+            sample_in       <= test_value(n);
             sample_in_valid <= 1'b1;
             @(posedge clk);
             sample_in_valid <= 1'b0;
-            history[n % (4 * SHORT)] = `SAMPLE_WIDTH'(n * 977);
-            repeat (CPS - 1) @(posedge clk);
-            if (sample_out_valid && (sample_out > 300 || sample_out < -300))
-                $fatal(1, "stale wet output after inactivity reset at sample %0d", n);
+            history[n % (4 * SHORT)] = test_value(n);
+            @(posedge clk);             // sample_out_valid follows two clocks after the strobe
+            @(posedge clk);
+            if (!sample_out_valid)
+                $fatal(1, "no output for sample %0d", n);
+            if (int'(sample_out) - int'(test_value(n)) > 300 || int'(test_value(n)) - int'(sample_out) > 300)
+                $fatal(1, "stale wet output after inactivity reset at sample %0d: got %0d, dry %0d",
+                       n, sample_out, test_value(n));
             n++;
         end
 

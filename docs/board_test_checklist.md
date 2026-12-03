@@ -199,7 +199,7 @@ must stay off throughout.
         sound, and the peaks clip cleanly rather than crackling (the output
         saturates instead of wrapping).
 - [ ] **reverb:** `add reverb decay=85% mix=40%` gives a room or hall tail.
-      `set reverb damping=80%` makes it darker.
+      `set reverb damping=65%` makes it darker without shortening it.
 - [ ] **chorus:** `add chorus rate=1.0 depth=3.0 mix=50%` gives a gentle wobble or
       shimmer. `set chorus rate=5.0` makes it faster.
 - [ ] **flanger:** `add flanger` gives the slow jet-plane sweep. `set flanger res=90%`
@@ -232,8 +232,10 @@ must stay off throughout.
 - [ ] **Expo presets:** play each one (`preset` lists them): `slash`, `gilmour`,
       `the_edge` (play to 126 BPM), `eruption`, `unchained`, `cobain`, `hendrix`,
       `brian_may`, `summers`, `jet_flanger`, `vintage_phase`, `shoegaze`, `slapback`,
-      `surf`, `lofi_tape`, `seasick`, `metal`. Note any whose volume jumps against the
-      others (tune its `level` or `mix` in `presets/<name>.json`): ____
+      `surf`, `lofi_tape`, `seasick`, `metal`. The delays should sit behind the
+      playing; `brian_may`'s repeats are meant to answer it like a second guitar.
+      Note any whose volume jumps against the others, or whose repeats stand out
+      too much (tune its `level` or `mix` in `presets/<name>.json`): ____
 - [ ] `mv reverb 1`, `insert 2 chorus`, `rm delay`: each change is audible and `show`
       matches.
 - [ ] **Bypass:** `preset pedalboard`, then `bypass delay` while repeats are sounding.

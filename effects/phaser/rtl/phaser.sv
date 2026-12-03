@@ -67,6 +67,9 @@ module phaser (
     // Where the sweep starts, along the table's 100 Hz..4 kHz log span:
     // 0.15 -> 100 * 40^0.15 = 174 Hz, low enough to reach a guitar's fundamentals.
     localparam logic [15:0] SWEEP_START = 16'd9830;
+    // The rest of the span, so full depth ends exactly at 4 kHz rather than
+    // running past it and sitting flat at the top for part of each cycle.
+    localparam logic [15:0] SWEEP_SPAN  = 16'd55705;    // 65535 - SWEEP_START
 
     // ------------------------------------------------------- coefficient ROM
 
@@ -115,11 +118,14 @@ module phaser (
         else                  return t[23:0];
     endfunction
 
-    // The position: the sweep's start plus depth times the triangle, stopping at the top.
+    // The position: the sweep's start plus depth times the triangle times the
+    // span, so it reaches 65535 (4 kHz) at full depth and never passes it.
     logic [31:0] sweep_prod;
+    logic [31:0] span_prod;
     logic [16:0] pos_sum;
     assign sweep_prod = depth_x * tri_v;
-    assign pos_sum    = 17'(SWEEP_START) + 17'(sweep_prod[31:16]);
+    assign span_prod  = sweep_prod[31:16] * SWEEP_SPAN;
+    assign pos_sum    = 17'(SWEEP_START) + 17'(span_prod[31:16]);
 
     // The coefficient, interpolated between the two table points around pos.
     logic [7:0]           idx, pfrac;

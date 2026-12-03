@@ -73,6 +73,12 @@ combinationally, so Vivado builds them from LUTs.
 **Notes:**
 - `drive` is a gain in natural units: `drive=8.0` is 8x. A plain integer is the raw
   Q8.8 field (256 = 1x), so `drive=8` is refused as below the 1x minimum.
+- **Using it:** 2x–8x is a light, touch-sensitive crunch; 10x–30x a classic
+  overdrive; above about 50x the tanh is a near-square wave, closer to a fuzz. There
+  is no tone control, so at high drive it is bright: follow it with `lowpass`
+  (around 4–6 kHz) to tame the fizz, as an amp's speaker would.
+- `asymmetry` also adds a small DC offset (even harmonics include one). It is
+  inaudible, but feedback effects later in the chain carry it.
 
 ## distortion (id 2)
 
@@ -101,6 +107,12 @@ It is exactly 1 at drive 1.
 **Latency:** 3 clocks: the clipper and tone filter, the compensation, the level.
 **Memory:** none.
 
+**Using it:** a hard clipper only clips once `drive` × the signal reaches full scale.
+With a guitar peaking around 0.1–0.3 of full scale, that starts at about 4x–10x;
+below it the output is clean (the compensation keeps the level). 16x–40x is a
+classic distortion, 60x and up a saturated lead sound. `tone` around 30–50% (2–3
+kHz) keeps it from sounding harsh.
+
 ## delay (id 3)
 
 `effects/delay/rtl/delay.sv`, `delay_top.sv`
@@ -110,7 +122,7 @@ A circular buffer of 48000 samples (1 s):
 ```
 d   = buf[n]                             the sample written `time` ago (in samples: time × 48)
 y   = sat(x + d · mix)                   the dry signal always at full level
-buf[n] ← x · (1 − feedback) + d' · feedback
+buf[n] ← sat(x + d' · feedback)
 ```
 
 | slot | knob | scale | range | default | step | meaning |
@@ -128,9 +140,11 @@ single user of block RAM.
   `time`; later repeats are spaced one sample further apart. That's
   inaudible, but a reference model that feeds back the current read differs from
   this RTL by that one sample.
-- **Changing `time` while running is safe.** When the delay shrinks, the
-  write pointer wraps immediately if it is already past the new end. The regression
-  test is `make -C sim delay`.
+- **Changing `time` restarts the line.** The buffer is cleared and refilled, so the
+  repeats stop and the first new one comes `time` later: nothing stale from the old
+  setting is heard. The same happens when the audio stops for more than two sample
+  periods. Turning the knob is therefore heard as the echoes dropping out, not a
+  tape-style pitch bend. The regression test is `make -C sim delay`.
 - **Mix adds the repeats; it doesn't trade the dry signal for them.** Dry plus
   repeats can reach twice full scale, so the output saturates there rather than
   wrapping to the opposite rail.
@@ -138,6 +152,13 @@ single user of block RAM.
 - **`time` is in milliseconds** (the factor is 1/48, so the RTL still gets samples:
   350 ms is 16800). Its range, 20 ms to 1 s, is the knob's; the RTL clamps above 48000
   samples, and 0 would give a one-sample delay.
+- **How loud the repeats are:** the first is `mix` × the dry level, and each later one
+  `feedback` × the one before. Mix 100% makes the first repeat as loud as the playing
+  itself, which sounds like a second guitarist a beat behind (Brian May's
+  "Brighton Rock" canon); a repeat that sits behind the playing needs much less.
+- **Using it:** 80–130 ms with one repeat (feedback 0–15%) is a slapback; 300–500 ms
+  with feedback 25–40% and mix 15–30% sits behind a lead; set `time` to the song's
+  beat (60000 / BPM ms per quarter note, × 0.75 for a dotted eighth).
 - `MAX_DELAY_SAMPLES` in `delay.sv` sets the buffer size. Halving it frees about 18
   RAMB36 if you need room for another memory-hungry effect.
 
@@ -147,7 +168,7 @@ single user of block RAM.
 
 ```
 lfo   = sin(2π · rate · t)                         1024-point table, interpolated
-delay = delay + depth · lfo                        fractional samples, at least 1
+delay = delay + depth · lfo                        fractional samples
 wet   = buf[n − delay]                             linear interpolation between taps
 y     = x · (1 − mix) + wet · mix
 ```
@@ -164,7 +185,7 @@ A 13-state sequencer handles each sample:
 | 0 | `rate` | raw, factor 0.01 | 0.10 Hz..8.00 Hz | 0.80 Hz | 0.01 Hz | LFO speed, 0.1 to 8 Hz. |
 | 1 | `depth` | raw, factor 0.01 | 0.00 ms..5.00 ms | 2.00 ms | 0.01 ms | How far the delay swings either side of its centre, 0 to 5 ms. |
 | 2 | `mix` | q16, shown in % | 0.0%..100.0% | 50.0% | 0.1% | Dry/wet balance; 50% is the classic chorus. |
-| 3 | `delay` | raw, factor 0.1 | 1.0 ms..30.0 ms | 8.0 ms | 0.1 ms | The centre delay, 1 to 30 ms. Shorter is tighter; above about 20 ms it doubles. |
+| 3 | `delay` | raw, factor 0.1 | 5.0 ms..30.0 ms | 8.0 ms | 0.1 ms | The centre delay, 5 to 30 ms. Shorter is tighter; above about 20 ms it doubles. Never below the depth, so the sweep stays smooth. |
 
 **Latency:** 13 clocks. **Memory:** 2048 × 24-bit buffer (42.7 ms, enough for
 `delay` + `depth` = 35 ms) and a 1024 × 24-bit sine table: about 2.5 RAMB36.
@@ -175,14 +196,21 @@ A 13-state sequencer handles each sample:
   increment per centi-hertz. **Rerun it if you change those knobs** in `effect.json`.
 - **No back-pressure.** A sample arriving less than 13 clocks after the previous one
   is dropped. The router never does that.
+- **`delay` starts at 5 ms, the most `depth` can be,** so the swing never reaches
+  zero delay, where the RTL would have to hold it at one sample and flatten the sine.
+- **Using it:** rate 0.5–1 Hz with depth 1–3 ms is a classic lush chorus; shorter
+  delays (5–8 ms) sound tighter, 15–30 ms more like a doubled part. Rate above about
+  4 Hz with depth over 2 ms is a seasick warble, and mix 100% turns it into a
+  vibrato.
 
 ## reverb (id 5)
 
 `effects/reverb/rtl/reverb.sv`, `reverb_top.sv`
 
 ```
-comb_k  = damped feedback comb, k = 0..3, delays 1687 / 1801 / 2113 / 2311 samples (35–48 ms)
-          (a one-pole low-pass inside each loop, so highs die first)
+comb_k  = damped feedback comb, k = 0..3, delays 1687 / 1801 / 2113 / 2311 samples (35–48 ms):
+          lp = (1 − damping) · buf[n − L] + damping · lp      one-pole low-pass in the loop
+          buf[n] = x + decay · lp                             so the highs die first
 wet     = allpass_83( allpass_241( (comb_0 + comb_1 + comb_2 + comb_3) / 4 ) )    g = 0.5
 y       = x · (1 − mix) + wet · mix
 ```
@@ -194,14 +222,29 @@ and results saturated.
 | slot | knob | scale | range | default | step | meaning |
 |---|---|---|---|---|---|---|
 | 0 | `decay` | q16, shown in % | 0.0%..98.0% | 70.0% | 0.1% | How long the tail rings. Capped at 98%. |
-| 1 | `damping` | q16, shown in % | 0.0%..99.0% | 30.0% | 0.1% | How fast the highs die away inside the tail. Capped at 99%. |
+| 1 | `damping` | q16, shown in % | 0.0%..70.0% | 30.0% | 0.1% | How fast the highs die away inside the tail: 0% is bright, 70% (the cap) dark and warm. |
 | 2 | `mix` | q16, shown in % | 0.0%..100.0% | 25.0% | 0.1% | Dry/wet balance. |
 
 **Latency:** about 5 clocks (combs, all-pass 1, all-pass 2, mix). **Memory:**
 8236 × 32 bits across six delay lines, about 10 RAMB36 after rounding each line up to
 whole blocks.
 
-**Note:** the clamps keep the combs stable (feedback below 1) regardless of the knob.
+**Notes:**
+- The clamps keep the combs stable (feedback below 1) regardless of the knob.
+- **`decay` sets the tail length,** steeply near the top: 30% rings about 0.25 s,
+  50% 0.4 s, 70% 0.8 s (a room), 90% 2.7 s (a hall), 98% about 14 s.
+- **`damping` is a low-pass in the loop,** with a gain of 1 at low frequencies, so it
+  darkens the tail without shortening it. Each pass through a comb (about 40 ms)
+  filters the tail again, so its effect builds: at 50% the tail is rolled off above
+  about 2 kHz within half a second. It stops at 70% because higher settings leave
+  only the bass.
+- **Using it:** decay 60–80% and damping 30–50% with mix 20–35% is a natural room or
+  hall; mix above 50% is a washed-out ambient sound. At decay above 90% with a loud
+  input and a high mix the tail can reach full scale; the output saturates.
+- **Tested** against a floating-point model of the same algorithm on a noise burst at
+  decay 98%: within 193 LSB of a 1.9-million peak (rounding in the four loops). The
+  tail's 4–12 kHz content falls steadily from +10 dB to −46 dB relative to its
+  0.1–1 kHz content as damping goes from 0 to 70%.
 
 
 ## flanger (id 6)
@@ -240,12 +283,17 @@ its stereo outputs and its bass input.
 **Tested** against a floating-point model of the same algorithm, on noise, sines and
 full-scale squares, with `res` at its cap: within 12 LSB.
 
+**Using it:** rate 0.2–0.5 Hz, depth 50–80% and res 40–70% is the classic jet sweep;
+res 0–20% is subtler, closer to a chorus. A low `manual` (0.1–1 ms) sweeps the
+notches high and metallic, a higher one lower and darker. Like the BF-3 it is
+about 3 dB quieter than bypass on average, since dry and wet are each at half level.
+
 ## lowpass (id 7)
 
-`effects/lowpass/rtl/lowpass.sv`, `lowpass_top.sv`
+`effects/lowpass/rtl/lowpass.sv`, `lowpass_top.sv`, `lowpass_alpha_table.svh`
 
 ```
-y = y + α (x − y)              α = f / (f + fs/2π),  fs/2π = 7639
+y = y + α (x − y)              α from a table: exactly −3 dB at the cutoff
 ```
 
 | slot | knob | scale | range | default | step | meaning |
@@ -255,18 +303,23 @@ y = y + α (x − y)              α = f / (f + fs/2π),  fs/2π = 7639
 **Latency:** 1 clock. **Memory:** none.
 
 **Notes:**
-- α is computed in Q15 by a combinational division, every clock. It is exact at low
-  settings and runs low at the top: the real −3 dB point is about 940 Hz at a
-  setting of 1000 Hz, 3.8 kHz at 5000 Hz, and 6.4 kHz at 10000 Hz.
-- The division is a large block of logic in one clock. See the timing note under
-  highpass.
+- **α comes from a table,** one entry every 256 Hz, interpolated with the cutoff's
+  low byte. Each entry is the exact one-pole coefficient for that −3 dB point:
+  α = 1 − p, p = b − √(b² − 1), b = 2 − cos(2π f / fs).
+- **`lowpass_alpha_table.svh` is generated** by `effects/lowpass/gen_alpha_table.py`.
+- The shortcut α = f / (f + fs/2π) it replaces put the cutoff well below the knob near
+  the top (a 10 kHz setting cut at 6.8 kHz), and needed a divider every clock.
+- **Tested:** at every setting tried from 500 Hz to 10 kHz the gain at the knob's
+  frequency is −3.01 dB.
+- **Using it:** 4–6 kHz after a drive tames fizz like a guitar speaker; 1–2 kHz is a
+  dark, muffled tone.
 
 ## highpass (id 8)
 
-`effects/highpass/rtl/highpass.sv`, `highpass_top.sv`
+`effects/highpass/rtl/highpass.sv`, `highpass_top.sv`, `highpass_alpha_table.svh`
 
 ```
-y = α (y + x − x[n−1])         α = (fs/2π) / (f + fs/2π)
+y = α (y + x − x[n−1])         α from a table: exactly −3 dB at the cutoff
 ```
 
 | slot | knob | scale | range | default | step | meaning |
@@ -278,12 +331,16 @@ y = α (y + x − x[n−1])         α = (fs/2π) / (f + fs/2π)
 **Notes:**
 - Rounds symmetrically and saturates to 24 bits: a high-pass overshoots on sharp
   edges.
-- α is the same approximation as the low-pass's, so the cutoff also reads high at the
-  top of the range.
-- **Timing:** each filter divides 32 bits by 32 bits combinationally, every clock, to
-  get α. That is a long chain of logic for one 81 ns clock. If Vivado reports
-  negative slack on these paths, compute α with a small sequential divider (the
-  effect has 256 clocks per sample), or with a table, as the phaser does.
+- **α comes from a table,** one entry every 64 Hz, interpolated: the exact
+  coefficient for each −3 dB point, α = (√((1 − c)(3 − c)) − c) / (3 − 4c),
+  c = cos(2π f / fs). **`highpass_alpha_table.svh` is generated** by
+  `effects/highpass/gen_alpha_table.py`. The shortcut it replaces put a 2 kHz
+  setting at 2.34 kHz and needed a divider every clock.
+- **Tested:** −3.00 to −3.01 dB at the knob's frequency from 100 Hz to 2 kHz. This
+  filter type loses up to 1 dB near 20 kHz at its top setting, far above the
+  guitar.
+- **Using it:** 80–150 Hz before a drive tightens the low end (like the bass cut in a
+  Tube Screamer); 500 Hz–1 kHz is a thin, telephone-like sound.
 
 ## phaser (id 9)
 
@@ -318,7 +375,13 @@ y    = x · (1 − mix) + wet · mix
 - **`phaser_coef_table.svh` is generated** by `effects/phaser/gen_coef_table.py`
   (tan() can't be synthesized). Rerun it after changing its sweep range.
 - The sweep's start, 174 Hz, is fixed in `phaser.sv` (`SWEEP_START`); a `manual`
-  knob could expose it.
+  knob could expose it. `depth` scales the rest of the span (`SWEEP_SPAN`), so 100%
+  ends exactly at 4 kHz.
+- **RES adds gain at the resonance:** the wet signal is up to 1 / (1 − res) louder
+  there, 10x at the 90% cap. On a loud chord (0.3 of full scale) the wet peaks near
+  0.94 of full scale at the cap; play harder and it saturates.
+- **Using it:** rate 0.3–0.8 Hz, depth 60–100%, res 0–30% and mix 50% is the classic
+  slow swirl; res 50–80% is more vocal; rate 3–6 Hz is a fast, rotary-like throb.
 - The all-pass products are rounded to nearest, not truncated: truncation's bias
   builds up in the recursion.
 - **Tested:** with the sweep parked, the notches land on the predicted frequencies
@@ -357,6 +420,11 @@ and no table.
 
 **Tested:** a 1 kHz tone at the defaults swings 960..1040 Hz, exactly the predicted
 ±4%; depth 0 is a clean 24-sample delay; a floating-point model agrees within 1 LSB.
+
+**Using it:** rate 4–7 Hz with depth 0.5–1.5 ms is a singer's vibrato (±2–6%, a
+third to a full semitone); a slow 1–2 Hz rate with more depth is a seasick, tape-like
+warble. Above about ±10% (rate × depth over 12.5 Hz·ms) it stops sounding like
+vibrato and becomes a siren.
 ---
 
 ## Behavior shared by all effects
@@ -367,8 +435,9 @@ and no table.
   latches knobs per effect just before dispatching it ([router.md](router.md)).
   Effects don't smooth knob changes, so a large jump (delay length, say) can click.
 - **Reset** (`rst_n`, from `rst_audio`) clears registers, not memories. The delay
-  lines (delay, chorus, reverb, flanger, vibrato) start at zero when the FPGA is
-  programmed and are cleared only by reprogramming.
+  lines (chorus, reverb, flanger, vibrato) start at zero when the FPGA is programmed
+  and are cleared only by reprogramming. The delay effect is the exception in
+  effect: after a reset it refills its line before playing any repeat.
 
 ## Testing an effect
 

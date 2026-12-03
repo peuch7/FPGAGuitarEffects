@@ -51,10 +51,12 @@ module reverb (
     localparam int AP1_LEN = 241;
     localparam int AP2_LEN = 83;
 
-    // The floating-point model clamps decay to 0.98 and damping to 0.99.
-    // Values below are round(0.98*65535) and round(0.99*65535).
+    // Decay stops at 0.98 (a 14 s tail) so the combs can't ring forever.
+    // Damping stops at 0.70: past that the loop lowpass leaves little but the
+    // bass (at 0.9 the tail is under 300 Hz within half a second).
+    // Values below are round(0.98*65535) and round(0.70*65535).
     localparam logic [15:0] DECAY_MAX = 16'd64224;
-    localparam logic [15:0] DAMP_MAX  = 16'd64880;
+    localparam logic [15:0] DAMP_MAX  = 16'd45875;
 
     localparam int C0_AW  = $clog2(C0_LEN);
     localparam int C1_AW  = $clog2(C1_LEN);
@@ -151,9 +153,12 @@ module reverb (
 
     //comb memories
 
-    // The four combs run in parallel.  Each buffer stores y[n].  For damping we
-    // need y[n-L] and y[n-L-1]; because each pointer advances by exactly one
-    // sample, y[n-L-1] is simply the delayed value read on the previous sample.
+    // The four combs run in parallel.  Each buffer stores y[n].  Damping is a
+    // one-pole lowpass inside each loop, as in Freeverb/Moorer:
+    //     lp[n] = (1 - damping) * y[n-L] + damping * lp[n-1]
+    //     y[n]  = x[n] + decay * lp[n]
+    // Its DC gain is 1, so damping never shortens the low-frequency tail; it
+    // only makes the highs die away faster, more so the higher it is set.
 
     (* ram_style = "block" *) logic signed [31:0] comb0_mem [0:C0_LEN-1];
     (* ram_style = "block" *) logic signed [31:0] comb1_mem [0:C1_LEN-1];
@@ -175,20 +180,21 @@ module reverb (
     logic signed [31:0] c2_rd = '0;
     logic signed [31:0] c3_rd = '0;
 
-    logic signed [31:0] c0_prev_delayed = '0;
-    logic signed [31:0] c1_prev_delayed = '0;
-    logic signed [31:0] c2_prev_delayed = '0;
-    logic signed [31:0] c3_prev_delayed = '0;
+    // Each loop lowpass's state, lp[n-1].
+    logic signed [31:0] c0_lp = '0;
+    logic signed [31:0] c1_lp = '0;
+    logic signed [31:0] c2_lp = '0;
+    logic signed [31:0] c3_lp = '0;
 
     wire signed [31:0] c0_delayed = (c0_filled == C0_CW'(C0_LEN)) ? c0_rd : 32'sd0;
     wire signed [31:0] c1_delayed = (c1_filled == C1_CW'(C1_LEN)) ? c1_rd : 32'sd0;
     wire signed [31:0] c2_delayed = (c2_filled == C2_CW'(C2_LEN)) ? c2_rd : 32'sd0;
     wire signed [31:0] c3_delayed = (c3_filled == C3_CW'(C3_LEN)) ? c3_rd : 32'sd0;
 
-    wire signed [31:0] c0_damped = blend_q16_32(c0_delayed, c0_prev_delayed, damping_x);
-    wire signed [31:0] c1_damped = blend_q16_32(c1_delayed, c1_prev_delayed, damping_x);
-    wire signed [31:0] c2_damped = blend_q16_32(c2_delayed, c2_prev_delayed, damping_x);
-    wire signed [31:0] c3_damped = blend_q16_32(c3_delayed, c3_prev_delayed, damping_x);
+    wire signed [31:0] c0_damped = blend_q16_32(c0_delayed, c0_lp, damping_x);
+    wire signed [31:0] c1_damped = blend_q16_32(c1_delayed, c1_lp, damping_x);
+    wire signed [31:0] c2_damped = blend_q16_32(c2_delayed, c2_lp, damping_x);
+    wire signed [31:0] c3_damped = blend_q16_32(c3_delayed, c3_lp, damping_x);
 
     wire signed [31:0] c0_fb = mul_q16_32(c0_damped, decay_x);
     wire signed [31:0] c1_fb = mul_q16_32(c1_damped, decay_x);
@@ -310,10 +316,10 @@ module reverb (
             c1_filled        <= '0;
             c2_filled        <= '0;
             c3_filled        <= '0;
-            c0_prev_delayed  <= '0;
-            c1_prev_delayed  <= '0;
-            c2_prev_delayed  <= '0;
-            c3_prev_delayed  <= '0;
+            c0_lp          <= '0;
+            c1_lp          <= '0;
+            c2_lp          <= '0;
+            c3_lp          <= '0;
 
             ap1_ptr          <= '0;
             ap1_filled       <= '0;
@@ -336,10 +342,10 @@ module reverb (
                 S_COMB: begin
                     wet_comb <= comb_average;
 
-                    c0_prev_delayed <= c0_delayed;
-                    c1_prev_delayed <= c1_delayed;
-                    c2_prev_delayed <= c2_delayed;
-                    c3_prev_delayed <= c3_delayed;
+                    c0_lp <= c0_damped;
+                    c1_lp <= c1_damped;
+                    c2_lp <= c2_damped;
+                    c3_lp <= c3_damped;
 
                     c0_ptr <= (c0_ptr == C0_AW'(C0_LEN-1)) ? '0 : c0_ptr + 1'b1;
                     c1_ptr <= (c1_ptr == C1_AW'(C1_LEN-1)) ? '0 : c1_ptr + 1'b1;

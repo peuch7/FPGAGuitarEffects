@@ -145,13 +145,9 @@ to build for the board.
 - **Knob values:** a value with a decimal point or `%` is in the knob's units
   (`drive=8.0` is 8x, `time=350.0` is 350 ms, `mix=35%`). A plain integer is the raw
   field: `drive=8` is 8/256x, which the knob refuses as below its 1x minimum.
-- **Lowpass and highpass:** their cutoff reads high at the top of the range (a setting
-  of 10000 Hz is about 6.4 kHz), and each computes its coefficient with a
-  combinational divider that may need reworking if it fails timing
-  ([effects.md](docs/effects.md#highpass-id-8)).
-- **Leftover audio:** an effect's state freezes while it is out of the chain. A delay
-  removed and added back later first plays what was in its buffer then. Set its
-  `mix` to 0 for a moment, or wait out the delay.
+- **Leftover audio:** an effect's state freezes while it is out of the chain. A reverb
+  removed and added back later first plays the rest of its old tail. The delay is the
+  exception: it refills its line before playing any repeat.
 - **Sticky flags:** overrun and timeout stay latched until the next FPGA reset.
 - **Block RAM budget:** the 1 s delay line takes most of the Z7-10's 60 RAMB36. The
   effects use about 50 and the last build used all 60, so the flanger and vibrato keep

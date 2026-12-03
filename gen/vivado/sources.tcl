@@ -46,6 +46,8 @@ set fx_headers {
     gen/rtl/router_patch.svh
     effects/overdrive/rtl/tanh_lut.svh
     effects/chorus/rtl/chorus_sine_table.svh
+    effects/lowpass/rtl/lowpass_alpha_table.svh
+    effects/highpass/rtl/highpass_alpha_table.svh
     effects/phaser/rtl/phaser_coef_table.svh
 }
 
@@ -54,6 +56,8 @@ set fx_include_dirs {
     gen/rtl
     effects/overdrive/rtl
     effects/chorus/rtl
+    effects/lowpass/rtl
+    effects/highpass/rtl
     effects/phaser/rtl
 }
 

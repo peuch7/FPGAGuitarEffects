@@ -4,7 +4,8 @@
   "top": "highpass_top",
   "sources": [
     "rtl/highpass.sv",
-    "rtl/highpass_top.sv"
+    "rtl/highpass_top.sv",
+    "rtl/highpass_alpha_table.svh"
   ],
   "params": [
     {

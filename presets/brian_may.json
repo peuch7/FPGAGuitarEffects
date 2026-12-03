@@ -1,6 +1,6 @@
 {
   "name": "brian_may",
-  "description": "Brian May (Queen), Brighton Rock: a treble booster into a cranked amp, with 800 ms repeats as loud as the dry signal.",
+  "description": "Brian May (Queen), Brighton Rock: a treble booster into a cranked amp, with 800 ms repeats that play back against the live part like a second guitar. Mix 100% makes them as loud as the dry signal, as on the record.",
   "stages": [
     {
       "effect": "highpass",
@@ -21,7 +21,7 @@
       "params": {
         "time": 800.0,
         "feedback": "30%",
-        "mix": "100%"
+        "mix": "50%"
       }
     },
     {

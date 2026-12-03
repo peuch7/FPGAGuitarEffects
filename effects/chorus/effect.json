@@ -46,13 +46,13 @@
       "index": 3,
       "default": 8.0,
       "scale": "raw",
-      "min": 10,
+      "min": 50,
       "max": 300,
       "unit": "ms",
       "factor": 0.1,
       "step": 0.1,
       "port": "base_ms",
-      "doc": "The centre delay, 1 to 30 ms. Shorter is tighter; above about 20 ms it doubles."
+      "doc": "The centre delay, 5 to 30 ms. Shorter is tighter; above about 20 ms it doubles. Never below the depth, so the sweep stays smooth."
     }
   ]
 }

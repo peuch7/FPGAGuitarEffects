@@ -9,7 +9,7 @@
 //
 //   slot 0  delay_samples   0..48000 samples of delay
 //   slot 1  feedback        Q16: how much of the delayed signal is fed back (max 50%)
-//   slot 2  mix             Q16: 0 = dry only, 65535 = delayed only
+//   slot 2  mix             Q16: level of the repeats; the dry always passes at full level
 
 module delay_top (
     input  logic                            clk,

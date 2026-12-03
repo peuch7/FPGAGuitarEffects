@@ -152,14 +152,15 @@ module delay (
             inactive_count <= '0;
 
             if (inactive_count >= INACTIVE_RESET_CYCLES) begin
-                cur_addr <= '0;
+                // First sample after the gap: stored at 0 and counted, as on a
+                // delay change, so the next one doesn't overwrite it.
                 old_sample <= '0;
-                cur_sample <= '0;
-                filled_count <= '0;
                 cur_sample <= sample_in;
                 ram_we <= 1'b1;
                 ram_write_addr <= '0;
                 ram_write_data <= input_unscaled_clipped >>> 16;
+                cur_addr <= (max_addr == 0) ? '0 : ADDR_WIDTH'(1);
+                filled_count <= (delay_samples_clipped != 0) ? 16'd1 : '0;
                 sample_out_unscaled_valid <= 1'b1;
             end else if (history_ready) begin
                 old_sample <= ram_rdata;

@@ -2,6 +2,8 @@
 +incdir+gen/rtl
 +incdir+effects/overdrive/rtl
 +incdir+effects/chorus/rtl
++incdir+effects/lowpass/rtl
++incdir+effects/highpass/rtl
 +incdir+effects/phaser/rtl
 router/rtl/patch_ram.sv
 router/rtl/router_pl.sv

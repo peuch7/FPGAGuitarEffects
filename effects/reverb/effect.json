@@ -22,10 +22,10 @@
       "index": 1,
       "default": 0.3,
       "scale": "q16",
-      "max": 64880,
+      "max": 45875,
       "unit": "%",
       "step": 0.001,
-      "doc": "How fast the highs die away inside the tail. Capped at 99%."
+      "doc": "How fast the highs die away inside the tail: 0% is bright, 70% (the cap) dark and warm."
     },
     {
       "name": "mix",
